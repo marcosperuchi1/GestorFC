@@ -8,7 +8,12 @@ def main():
  root=Path(sys.argv[1]);src=(root/'src/index.html').read_text(encoding='utf-8')
  a=src.index('/* FUTBR_PLAYER_TROPHIES_GROUPED_18384')
  b=src.index('window.GestorFC.render=render;',a)
+ # In 18.387 the new national-team gallery is an adjacent independent wrapper.
+ # This inherited 18.384 fixture must exercise only its own grouped-player code.
+ next_patch=src.find('/* FUTBR_NATION_CUPS_RETIRED_STARS_18387',a,b)
+ if next_patch>=0:b=next_patch
  code=src[a:b]
+ if 'v18387PreviousNationProfile' in code:raise RuntimeError('18.384 test includes unrelated 18.387 national modal code')
  m=re.search(r'<style id="futbr-player-honors-grouped-18384">([\s\S]*?)</style>',src)
  if not m:raise RuntimeError('Missing player grouped honors stylesheet')
  css=m.group(1)
