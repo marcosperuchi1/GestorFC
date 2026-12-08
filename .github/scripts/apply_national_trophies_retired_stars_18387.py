@@ -163,11 +163,11 @@ def main():
  replacement="'+player+v18387ScorerStarTag(s,row)+'</td><td>'+v18220NationHTML"
  block=once(block,needle,replacement,'scorer name cell')
  block=once(block,'/* FUTBR_SCORERS_IN_SCOPE_18220_START */',
-  '/* FUTBR_SCORERS_IN_SCOPE_18220_START */\\n'+STAR,'scorer source insertion')
+  '/* FUTBR_SCORERS_IN_SCOPE_18220_START */\n'+STAR,'scorer source insertion')
  s=before+block+after
- bridge='window.GestorFC.render=render;\\nwindow.GestorFC.fontSettings18376='
- s=once(s,bridge,NATIONAL+'\\n'+bridge,'national UI bridge')
- s=once(s,'</body>',STYLE+'\\n</body>','gallery CSS')
+ bridge='window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='
+ s=once(s,bridge,NATIONAL+'\n'+bridge,'national UI bridge')
+ s=once(s,'</body>',STYLE+'\n</body>','gallery CSS')
  if s.count(MARK)!=1:raise RuntimeError('18.387 UI marker duplicated or missing')
  for code,label in [(STAR,'scorers star'),(NATIONAL,'national trophy gallery')]:
   check=subprocess.run(['node','--check','-'],input=code,text=True,capture_output=True,timeout=30)
