@@ -48,6 +48,17 @@ jobs:
            for m in found[:limit]:
             p=m.start()
             print('EXCERPT',p,repr(s[max(0,p-180):p+width]))
+          print('\n==== FBR SYNC STRUCTURE ====')
+          relevant=s[70500000:71000000]
+          for pattern in (r'function\s+([A-Za-z_$][\w$]*)\s*\(',r'\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=',r'const\s+(Core|Store|API|Sources|Providers|Config|Update|Scheduler)\s*='):
+           found=[(m.group(1),70500000+m.start()) for m in re.finditer(pattern,relevant)]
+           print('DECLARATIONS',pattern,len(found),repr(found[:180]))
+          for pattern in ['fbrsync','FBR_SYNC','FBRSync','const Core=', 'const Store=', 'function consult(','function apply(','function restore(','function commit(','function publicJSON(','wikidata','espn','dbWrite','indexedDB','navigator.locks','Wikimedia','fetch(']:
+           offsets=[m.start() for m in re.finditer(re.escape(pattern),relevant,re.I)]
+           print('SEEK',pattern,len(offsets),'POSITIONS',[70500000+i for i in offsets[:18]])
+          for term,width in [('function consult(',7300),('async function consult(',9500),('async function apply(',8500),('function apply(',6500),('async function restore(',4300),('async function commit(',7500),('const Core=',5500),('const Store=',5500),('function open(',3000)]:
+           i=relevant.find(term)
+           if i>=0:print('CODE',term,70500000+i,repr(relevant[i:i+width]))
           # Filter list of JS functions for roster/update/sync implementation.
           for pref in ('v310','v142','v311','v312','v313'):
            fn=sorted(set(re.findall(r'\b(?:function|const|let|var)\s+('+pref+r'[A-Za-z0-9_]+)',s)))
