@@ -1,0 +1,51 @@
+name: Inspect national team honors and retired star badges 18.387
+on:
+  push:
+    branches: [fix/desktop-18387-national-trophies-star-legacy]
+    paths: ['.github/workflows/inspect-ui-18387.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Inspect original source UI structures, without network calls or credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,re
+          data=b''.join(Path(p).read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          from io import BytesIO
+          with zipfile.ZipFile(BytesIO(data)) as z:
+           names=z.namelist()
+           targets=[p for p in names if p.endswith('/src/index.html') or p=='src/index.html']
+           print('HTML_SOURCE_CANDIDATES',targets)
+           if not targets: raise RuntimeError('no base HTML source')
+           text=z.read(targets[0]).decode('utf-8-sig')
+          print('HTML_CHARS',len(text))
+          for prefix in ['v640','v59','v123','v18220','v615','v538']:
+           names=sorted(set(re.findall(r'(?:function|const|let|var)\s+('+prefix+r'[A-Za-z_0-9]+)',text)))
+           print('FN_NAMES',prefix,'COUNT',len(names),'NAMES',names[:170])
+          patterns=[
+           'function v640NationalProfile(', 'function v640TeamProfile(',
+           'function v640TeamCard(', 'function v59ClubHonors(',
+           'function v59ClubGallery(', 'function v123Honors(',
+           'function v18220ScorersContent(', 'function v18220Scorer',
+           'function v615Ranking','function v538Scorer',
+           'function v640National','function teamProfile(',
+           'function openNational','v640-team-profile',
+           'v59-club-gallery','Convocação projetada','Troféus','Taças',
+           'star-icon','star-badge','p.star','aposentado','retired'
+          ]
+          for pat in patterns:
+           offsets=[m.start() for m in re.finditer(re.escape(pat),text,re.I)]
+           print('PATTERN',pat,'MATCHES',len(offsets))
+           for pos in offsets[:3]:
+            print('SOURCE',pat,'AT',pos,repr(text[max(0,pos-180):pos+2700]))
+          PY
