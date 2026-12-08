@@ -1,0 +1,92 @@
+name: Validate FutBR club updater real reconciliation engine
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/test-club-updater-engine.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Extract original app source modules without modifying game or saved careers
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile
+          blobs=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(blobs)) as z:
+           text=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          markers=['/* FutBR Manager: pure, conservative roster reconciliation. No networking or career writes. */',
+                   '/* FutBR 18.151: conservative, pure coach reconciliation. No career mutation. */',
+                   '/* FutBR Manager 18.151 - official Wikimedia APIs, read-only, no public proxy.',
+                   '/* FutBR 18.152: deterministic palette extraction']
+          a,b,c,d=[text.index(m) for m in markers]
+          assert a<b<c<d
+          out=Path('/tmp/futbr-audit');out.mkdir(parents=True,exist_ok=True)
+          for name,section in [('core.js',text[a:b]),('coach.js',text[b:c]),('wikimedia.js',text[c:d])]:
+           (out/name).write_text(section,encoding='utf-8')
+           print('MODULE_READY',name,'CHARS',len(section))
+          assert 'data-action="fbrsync-open"' in text and 'function consult()' in text
+          PY
+      - name: Run original production code on controlled current and stale rosters
+        shell: bash
+        run: |
+          cat > /tmp/futbr-audit/run.cjs <<'JS'
+          const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+          const ctx=vm.createContext({URL,DOMException,setTimeout,clearTimeout,AbortController,console,TextDecoder,TextEncoder,Date,fetch:global.fetch});
+          for(const mod of ['core','coach','wikimedia'])vm.runInContext(fs.readFileSync('/tmp/futbr-audit/'+mod+'.js','utf8'),ctx,{filename:mod+'.js',timeout:15000});
+          const Core=ctx.FutBRRosterSyncCore,Coaches=ctx.FutBRCoachSyncCore,Wiki=ctx.FutBRWikimedia;
+          assert(Core?.validate&&Core?.buildPlan&&Core?.stage);
+          assert(Coaches?.buildPlan&&Coaches?.stage);
+          assert(Wiki?.createFeed&&Wiki?.parseSquad);
+          const now=new Date(),asOf=now.toISOString().slice(0,10),publishedAt=now.toISOString();
+          const players=Array.from({length:11},(_,i)=>({id:'en:'+(101+i),name:'Teste Exemplo '+(i+1),wikiTitle:'Teste_Exemplo_'+(i+1),wikiLang:'en',
+            pos:i===0?'GOL':i<5?'ZAG':'ATA',dob:'1995-01-'+String(i+1).padStart(2,'0'),natCode:'BRA',
+            externalIds:{wikipedia:'en:'+(101+i)},membership:{confirmed:true,status:'current'}}));
+          const base={players:[{...players[0],real:true,overall:84,wage:17000,contract:2}],coach:{name:'Treinador Original',natCode:'BRA'},status:'prebuilt'};
+          const snapshots={t0:base},clubs=[{id:'t0',name:'Flamengo',country:'bra',division:1}];
+          const adapter={clubs,getRoster:id=>snapshots[id],now:now.toISOString()};
+          const feed={schemaVersion:1,releaseId:'test-futbr-updater',revision:Date.now(),asOf,publishedAt,
+           expiresAt:new Date(+now+6*86400000).toISOString(),
+           sources:[{id:'wikipedia',name:'Wikimedia validated roster',authorized:true,rightsReference:'CC BY-SA 4.0; attribution preserved'}],
+           clubs:[{gameId:'t0',name:'Flamengo',country:'bra'}],
+           rosters:[{clubId:'t0',sourceId:'wikipedia',status:'ok',complete:true,observedAt:publishedAt,players}],
+           coaches:[],warnings:[]};
+          (async()=>{
+           assert.equal(Core.validate(feed).clubs.length,1);
+           const before=JSON.stringify(snapshots),plan=await Core.buildPlan(feed,adapter,{scope:()=>true});
+           const noCoaches=await Coaches.buildPlan(feed,adapter,{scope:()=>true});
+           assert.equal(noCoaches.operations.length,0);
+           assert(plan.coverage.some(x=>x.clubId==='t0'&&x.status==='ok'));
+           const changed=Coaches.stage(noCoaches,adapter,Core.stage(plan,adapter));
+           assert.equal(JSON.stringify(snapshots),before,'planning/staging must not mutate existing DB');
+           assert(changed.t0.players.some(p=>p.name==='Teste Exemplo 1'),'original identity retained');
+           assert(changed.t0.players.length>=base.players.length,'updates should not accidentally erase the original roster');
+           assert.equal(changed.t0.futbrSync.authoritative,true);
+           assert.equal(changed.t0.futbrSync.revision,feed.revision);
+           const unavailable=JSON.parse(JSON.stringify(feed));
+           unavailable.rosters[0].status='unavailable';unavailable.rosters[0].complete=false;
+           unavailable.rosters[0].players=[];
+           const noData=await Core.buildPlan(unavailable,adapter,{scope:()=>true});
+           assert.equal(noData.operations.length,0,'failed source should not mutate a roster');
+           assert.equal(JSON.stringify(snapshots),before,'no-data flow must preserve original');
+           const unknown=JSON.parse(JSON.stringify(feed));unknown.rosters[0].players.forEach(p=>{p.membership.confirmed=false;p.membership.status='unknown'});
+           const noProof=await Core.buildPlan(unknown,adapter,{scope:()=>true});
+           assert.equal(noProof.operations.length,0,'unverified footballers must not be imported');
+           assert.equal(JSON.stringify(snapshots),before,'unverified source must preserve original');
+           console.log(JSON.stringify({ok:true,version:'18.151 production code within 18.387 source',engineModulesBound:true,
+             rosterValidated:true,coachModuleBound:true,safeStaging:true,
+             originalRosterUnmodified:true,sourceUnavailablePreservesRoster:true,
+             unknownMembershipPreservesRoster:true,stagePlayerCount:changed.t0.players.length,
+             operations:plan.operations.length}));
+          })().catch(e=>{console.error(e?.stack||e);process.exitCode=1;});
+          JS
+          node /tmp/futbr-audit/run.cjs
