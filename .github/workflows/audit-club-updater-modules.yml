@@ -1,0 +1,51 @@
+name: Verify FutBR club updater modules and live Wikimedia endpoint
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/audit-club-updater-modules.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Source inspection of Wikimedia sync adapter and module dependencies
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          data=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           name=[x for x in z.namelist() if x.endswith('/src/index.html')][0]
+           s=z.read(name).decode('utf-8-sig')
+          patterns=['window.FutBRWikimedia','window.FutBRRosterSyncCore','window.FutBRCoachSyncCore','createFeed','async function query','https://en.wikipedia.org','https://www.wikidata.org','https://api.wikimedia.org','const Core=window.FutBRRosterSyncCore','FutBR Player data', 'function guard(){if(state)']
+          for p in patterns:
+           offs=[m.start() for m in re.finditer(re.escape(p),s)]
+           print('LOOKUP',p,len(offs),'LOCATIONS',offs[:14])
+           for pos in offs[:3]:
+            if pos<70300000 or pos>70900000:continue
+            print('CTX',p,repr(s[max(0,pos-400):pos+1400]))
+          q=70734648
+          scriptStarts=[m.start() for m in re.finditer(r'<script\b[^>]*>',s,re.I)]
+          for p in [q,70740249,70743719]:
+           a=max(x for x in scriptStarts if x<p)
+           b=s.find('</script>',p)
+           print('SCRIPT',p,a,b,'START',repr(s[a:a+280]),'TRAIL',repr(s[b-230:b]))
+          # Get actual named API module sources, not minified translations.
+          for p in ('window.FutBRWikimedia=', 'window.FutBRRosterSyncCore=', 'window.FutBRCoachSyncCore='):
+           i=s.find(p,70000000)
+           if i>=0:
+            a=max(x for x in scriptStarts if x<i)
+            b=s.find('</script>',i)
+            print('MODULE',p,'INDEX',i,'BYTES',b-a)
+            print('MODULE_HEAD',repr(s[a:a+6000]))
+            print('MODULE_TAIL',repr(s[max(a,b-2400):b]))
+          PY
