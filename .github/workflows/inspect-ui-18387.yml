@@ -29,6 +29,22 @@ jobs:
            if not targets: raise RuntimeError('no base HTML source')
            text=z.read(targets[0]).decode('utf-8-sig')
           print('HTML_CHARS',len(text))
+          # Targeted source excerpts for the v18.387 patch, excluding bundled data.
+          for term,length in [
+           ('function v737NationalProfileHTML(',6500),
+           ('v645OpenNationalProfile=function(',1400),
+           ('function v523ClubContent(',5700),
+           ('function v523ClubModalHTML(',2100),
+           ('function v51TrophyCard(',6000),
+           ('function v640FinishTournament(',5800),
+           ('function v640EnsureState(',2000),
+           ('function v640NationalPage(',1800),
+           ('function v59ClubHonors(',2100),
+           ('function v59ClubGallery(',700),
+           ('function v96Retired',1300)
+          ]:
+           pos=text.find(term)
+           print('EXCERPT',term,'POS',pos,'CHARS',length,repr(text[pos:pos+length]) if pos>=0 else 'NONE')
           for prefix in ['v640','v59','v123','v18220','v615','v538']:
            names=sorted(set(re.findall(r'(?:function|const|let|var)\s+('+prefix+r'[A-Za-z_0-9]+)',text)))
            print('FN_NAMES',prefix,'COUNT',len(names),'NAMES',names[:170])
