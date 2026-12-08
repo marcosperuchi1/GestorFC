@@ -25,6 +25,10 @@ jobs:
           for k in ('FutBRRosterSyncCore','FutBRCoachSyncCore','FutBRWikimedia','createFeed','fetchWiki','wikiSearch','wikiTitles','const G=', 'window.GestorFC','mediawiki','wikimedia.org/w/api.php'):
            mm=[m.start() for m in re.finditer(re.escape(k),s,re.I)]
            print('TOKEN',k,'TOTAL',len(mm),'LAST',mm[-25:])
+          for term in ['function validate(', 'async function buildPlan(', 'function buildPlan(', 'function stage(', 'function validateObservation(']:
+           places=[m.start() for m in re.finditer(re.escape(term),s) if 62585000<m.start()<62618282]
+           print('CORE_METHOD',term,places)
+           for p in places:print('CORE_CODE',term,repr(s[p:p+5600]))
           for offset in (62585214,62606827,62618282,62638492,62640997,62643981):
            print('MODULE_ANCHOR',offset,repr(s[offset-650:offset+450]))
           for p in (62585214,62606827,62618282):
