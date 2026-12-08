@@ -29,6 +29,22 @@ jobs:
            if not targets: raise RuntimeError('no base HTML source')
            text=z.read(targets[0]).decode('utf-8-sig')
           print('HTML_CHARS',len(text))
+          for term,length in [
+           ('function v96RetirementEntry(',3800),
+           ('function v96RetiredTeam(',4500),
+           ('function v96Archive',4000),
+           ('function v96Record',4000),
+           ('function v96Retire',4000),
+           ('v96RetirementEntry=',3600),
+           ('function v538ArchiveSeason(',3400),
+           ('function v18220ScorersContent(',5500),
+           ('function v640FinishTournament(',1700),
+           ('function starBadge(',1200),
+           ('function v527Star',1700),
+           ('function v166',1000)
+          ]:
+           pos=text.find(term)
+           print('EXCERPT2',term,'POS',pos,'CHARS',length,repr(text[pos:pos+length]) if pos>=0 else 'NONE')
           # Targeted source excerpts for the v18.387 patch, excluding bundled data.
           for term,length in [
            ('function v737NationalProfileHTML(',6500),
