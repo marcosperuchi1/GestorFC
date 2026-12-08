@@ -1,4 +1,4 @@
-name: FutBR Windows 18.387 - compact player base and instant login transition
+name: FutBR Windows 18.387 - national trophies and retired stars
 on:
   push:
     branches: [fix/desktop-18387-national-trophies-star-legacy]
@@ -8,6 +8,7 @@ on:
       - '.github/scripts/*18386.py'
       - '.github/scripts/*18387.py'
       - '.github/scripts/test_coach_honors_inline_scorers_18380.py'
+      - '.github/scripts/test_player_honors_18384.py'
       - '.github/scripts/flags_18383_*.b64'
       - '.github/scripts/build_desktop_support_18386.ps1'
   workflow_dispatch:
