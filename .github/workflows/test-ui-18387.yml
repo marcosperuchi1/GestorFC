@@ -2,7 +2,7 @@ name: Verify 18.387 UI patch and signed release scripts
 on:
   push:
     branches: [fix/desktop-18387-national-trophies-star-legacy]
-    paths: ['.github/workflows/test-ui-18387.yml']
+    paths: ['.github/workflows/test-ui-18387.yml', '.github/scripts/*18387.py']
   workflow_dispatch:
 permissions:
   contents: read
