@@ -1,0 +1,64 @@
+name: Smoke test FutBR updater with actual Wikipedia club page
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/test-club-updater-real-wiki.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Read Wikimedia parser and get one publicly available football squad
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io,zipfile,urllib.request,urllib.parse,json
+          from pathlib import Path
+          data=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           s=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          a=s.index('/* FutBR Manager: pure, conservative roster reconciliation.')
+          b=s.index('/* FutBR 18.151: conservative, pure coach reconciliation.',a)
+          c=s.index('/* FutBR Manager 18.151 - official Wikimedia APIs,',b)
+          d=s.index('/* FutBR 18.152: deterministic palette extraction',c)
+          p=Path('/tmp/futbr-wiki')
+          p.mkdir(exist_ok=True)
+          (p/'core.js').write_text(s[a:b],encoding='utf-8')
+          (p/'wiki.js').write_text(s[c:d],encoding='utf-8')
+          base='https://en.wikipedia.org/w/api.php'
+          params={'action':'parse','page':'Real Madrid CF','prop':'text|revid',
+                  'format':'json','formatversion':'2','origin':'*','maxlag':'5'}
+          req=urllib.request.Request(base+'?'+urllib.parse.urlencode(params),
+           headers={'User-Agent':'FutBR-Updater-Validation/2026-12-08 (https://futbrmanager.com.br)'} )
+          try:
+           with urllib.request.urlopen(req,timeout=25) as r:
+            obj=json.load(r);html=obj.get('parse',{}).get('text',{});html=html.get('*',html) if isinstance(html,dict) else html
+            print('LIVE_WIKIPEDIA',json.dumps({'status':r.status,'error':obj.get('error'),'revision':obj.get('parse',{}).get('revid'),'html_length':len(html or '')}))
+            if html:(p/'real-madrid.html').write_text(html,encoding='utf-8')
+          except Exception as e:print('LIVE_WIKIPEDIA_ERROR',type(e).__name__,str(e)[:500])
+          PY
+      - name: Apply real FutBR parser to page response, no game or save writes
+        shell: bash
+        run: |
+          cd /tmp/futbr-wiki
+          npm install --no-audit --no-fund --no-save jsdom@25
+          cat > /tmp/futbr-wiki/smoke.cjs <<'JS'
+          const {JSDOM}=require('jsdom'),fs=require('node:fs'),vm=require('node:vm');
+          const ctx=vm.createContext({console,URL,DOMException,AbortController,setTimeout,clearTimeout,Date,fetch,DOMParser:new JSDOM('').window.DOMParser});
+          vm.runInContext(fs.readFileSync('/tmp/futbr-wiki/core.js','utf8'),ctx);
+          vm.runInContext(fs.readFileSync('/tmp/futbr-wiki/wiki.js','utf8'),ctx);
+          const file='/tmp/futbr-wiki/real-madrid.html';
+          if(!fs.existsSync(file)){console.log(JSON.stringify({ok:false,reason:'Wikipedia page unavailable for this CI runner'}));process.exit(0);}
+          try{
+           const squad=ctx.FutBRWikimedia.parseSquad(fs.readFileSync(file,'utf8'),'en');
+           console.log(JSON.stringify({ok:true,players:squad.players.length,positions:squad.players.reduce((a,p)=>(a[p.group]=(a[p.group]||0)+1,a),{}),warnings:squad.warnings.slice(0,5),rosterDate:squad.sectionDate,parser:'production FutBRWikimedia.parseSquad'}));
+          }catch(e){console.log(JSON.stringify({ok:false,reason:e.message,parser:'production FutBRWikimedia.parseSquad'}));}
+          JS
+          node smoke.cjs
