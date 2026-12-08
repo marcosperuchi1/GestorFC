@@ -1,0 +1,30 @@
+name: Audit roster sync Wikimedia runtime bindings
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/audit-roster-runtime-bindings.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Verify embedded sync modules and provider URLs
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          data=b''.join(f.read_bytes() for f in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           s=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          for k in ('FutBRRosterSyncCore','FutBRCoachSyncCore','FutBRWikimedia','createFeed','fetchWiki','wikiSearch','wikiTitles','const G=', 'window.GestorFC','mediawiki','wikimedia.org/w/api.php'):
+           mm=[m.start() for m in re.finditer(re.escape(k),s,re.I)]
+           print('TOKEN',k,'TOTAL',len(mm),'LAST',mm[-25:])
+          for offset,width in [(62626000,6500),(62633000,10000),(62643000,10500),(62653000,5000),(70733700,2500),(70758200,2500)]:
+           print('CODE_RANGE',offset,width,repr(s[offset:offset+width]))
+          PY
