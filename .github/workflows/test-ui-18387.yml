@@ -1,0 +1,46 @@
+name: Verify 18.387 UI patch and signed release scripts
+on:
+  push:
+    branches: [fix/desktop-18387-national-trophies-star-legacy]
+    paths: ['.github/workflows/test-ui-18387.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check Python syntax and release preparation on Linux
+        run: |
+          python -m py_compile .github/scripts/*18387.py
+          python .github/scripts/prepare_signed_release_18387.py
+      - name: Run production scorer and national modal JS patch against a safe fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root=Path('/tmp/futbr18387')
+          (root/'src').mkdir(parents=True,exist_ok=True)
+          src=Path('.github/scripts/fix_scorers_in_scope.py').read_text(encoding='utf-8')
+          a=src.index('/* FUTBR_SCORERS_IN_SCOPE_18220_START */')
+          b=src.index('/* FUTBR_SCORERS_IN_SCOPE_18220_END */',a)
+          scorer=src[a:b+len('/* FUTBR_SCORERS_IN_SCOPE_18220_END */')]
+          scorer=scorer.replace('v18220Esc(row.name)','v18220Esc(v18379CleanScorerName(row.name))')
+          assert scorer.count("'+player+'</td><td>'+v18220NationHTML")==1
+          html=('<html><body><script>'+
+           '/* FUTBR_NONBLOCKING_STARTUP_18386 */'+
+           '/* FUTBR_PLAYER_TROPHIES_GROUPED_18384 */'+
+           '/* FUTBR_SCORER_IDENTITY_18379 */'+
+           'function v737NationalProfileHTML(code){return "";}'+
+           scorer+
+           '\nwindow.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='+
+           '{};</script></body></html>')
+          (root/'src/index.html').write_text(html,encoding='utf-8')
+          PY
+          python .github/scripts/apply_national_trophies_retired_stars_18387.py /tmp/futbr18387
+          python .github/scripts/test_nation_trophies_stars_18387.py /tmp/futbr18387
