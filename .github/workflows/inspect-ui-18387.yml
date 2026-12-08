@@ -29,6 +29,8 @@ jobs:
            if not targets: raise RuntimeError('no base HTML source')
            text=z.read(targets[0]).decode('utf-8-sig')
           print('HTML_CHARS',len(text))
+          print('BODY_CLOSING_TAG_COUNT',text.count('</body>'))
+          print('HTML_FINAL_300',repr(text[-300:]))
           for term,length in [
            ('function v96RetirementEntry(',3800),
            ('function v96RetiredTeam(',4500),
