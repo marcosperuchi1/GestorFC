@@ -1,0 +1,55 @@
+name: Audit FutBR club database updater entry points
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/audit-club-updater.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Read only unpacked original game UI and club update code
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,re,zipfile
+          data=b''.join(x.read_bytes() for x in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           htmls=[x for x in z.namelist() if x.endswith('/src/index.html')]
+           assert len(htmls)==1,htmls
+           s=z.read(htmls[0]).decode('utf-8-sig')
+          print('SOURCE_LENGTH',len(s))
+          checks=[
+           (r'[Aa]tualizador.{0,40}[Cc]lubes',10,1100),
+           (r'[Aa]tualizar.{0,40}[Cc]lub',12,1100),
+           (r'[Aa]tualiza.{0,60}[Ee]lenco',12,1100),
+           (r'[Uu]pdat.{0,45}[Cc]lub',12,1100),
+           (r'[Uu]pdat.{0,45}[Rr]oster',12,1100),
+           (r'v310[A-Za-z0-9_]{3,70}',45,450),
+           (r'v142[A-Za-z0-9_]{3,70}',35,350),
+           (r'v310Roster',12,1300),
+           (r'v310Start',12,850),
+           (r'v310Fetch',12,850),
+           (r'v310Sync',10,850),
+           (r'data-v310-action',12,800),
+           (r'data-action="[^"]*(?:roster|club-update|update-club)',12,1100),
+           (r'[Aa]tualizador',16,900),
+          ]
+          for pattern,limit,width in checks:
+           found=list(re.finditer(pattern,s))
+           print('\nPAT',pattern,'COUNT',len(found))
+           for m in found[:limit]:
+            p=m.start()
+            print('EXCERPT',p,repr(s[max(0,p-180):p+width]))
+          # Filter list of JS functions for roster/update/sync implementation.
+          for pref in ('v310','v142','v311','v312','v313'):
+           fn=sorted(set(re.findall(r'\b(?:function|const|let|var)\s+('+pref+r'[A-Za-z0-9_]+)',s)))
+           print('FUNCTIONS',pref,len(fn),','.join(fn))
+          PY
