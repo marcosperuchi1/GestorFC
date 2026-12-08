@@ -1,0 +1,53 @@
+name: FutBR - website marketing refresh and Cloudflare package
+on:
+  push:
+    branches: [site/reformulacao-20261208]
+    paths:
+      - 'site-support/build_marketing.py'
+      - 'site-support/marketing.css'
+      - 'site-support/test_marketing.py'
+      - '.github/workflows/build-site-marketing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: futbr-site-marketing
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install HTML and browser testing dependencies
+        run: |
+          python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Recover current website and build complete Pages deployment
+        run: python site-support/build_marketing.py
+      - name: Verify production scripts and package
+        run: |
+          node --check site-support/dist-marketing/deploy/app.js
+          node --check site-support/dist-marketing/deploy/config.js
+          node --check site-support/dist-marketing/deploy/homologacao.js
+          unzip -t site-support/dist-marketing/FutBR_Manager_SITE_20261208.zip
+          python site-support/test_marketing.py
+      - name: Publish Cloudflare-ready ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutBR_Manager_SITE_20261208_CLOUDFLARE
+          path: site-support/dist-marketing/deploy/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish screenshots and integrity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutBR_SITE_VALIDACAO_20261208
+          path: |
+            site-support/dist-marketing/manifest.json
+            site-support/dist-marketing/validation/
+          if-no-files-found: error
+          retention-days: 30

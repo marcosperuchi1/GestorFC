@@ -1,0 +1,71 @@
+/* FutBR Manager — editorial sports landing page; only homepage is scoped. */
+.fm-marketing{--fm-accent:#c9f85d;--fm-green:#123a2a;--fm-ink:#07140f;--fm-muted:#acc5b7;--fm-border:rgba(185,231,192,.16);background:#081710;color:#f2f7ef}
+.fm-marketing .page-width{max-width:1240px}
+.fm-marketing .header{border-bottom:1px solid var(--fm-border);background:#081710}
+.fm-marketing .hero{padding-top:clamp(40px,6vw,92px);padding-bottom:clamp(48px,6vw,86px);gap:clamp(20px,4vw,64px)}
+.fm-marketing .hero-copy h1{font-size:clamp(3.05rem,7.2vw,6.8rem);line-height:.95;letter-spacing:-.064em;text-transform:none;margin:22px 0}
+.fm-marketing .hero-copy h1 span,.fm-marketing .fm-world h2 span{color:var(--fm-accent)}
+.fm-marketing .hero-lead{font-size:clamp(1rem,1.45vw,1.22rem);line-height:1.65;max-width:600px;color:#d5e4db}
+.fm-marketing .hero-visual{border:1px solid rgba(184,242,124,.23);border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#1d5538 0%,#122e21 44%,#0b1e15 84%);box-shadow:0 26px 65px rgba(0,0,0,.28)}
+.fm-marketing .hero-logo{filter:drop-shadow(0 22px 24px rgba(0,0,0,.33))}
+.fm-marketing .btn-primary,.fm-marketing .btn-gold{background:#c9f85d;color:#14200e;border-color:#c9f85d;font-weight:850}
+.fm-marketing .btn-primary:hover,.fm-marketing .btn-gold:hover{background:#defe97;color:#14200e}
+.fm-marketing .btn-primary:disabled{opacity:.65;cursor:not-allowed}
+.fm-marketing .hero-buttons{gap:10px;flex-wrap:wrap}
+.fm-marketing .hero-buttons .btn{min-height:48px;justify-content:center}
+.fm-marketing .hero-proof{border-color:var(--fm-border)}
+.fm-marketing .stats-band{padding:25px 0 15px;background:#0c2117;border-top:1px solid var(--fm-border);border-bottom:1px solid var(--fm-border)}
+.fm-marketing .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.fm-marketing .stats-grid>div{padding:16px 10px;min-width:0;text-align:center}
+.fm-marketing .stats-grid strong{font-size:clamp(1.7rem,3.4vw,3.3rem);letter-spacing:-.055em;line-height:1.15;color:#d5fa81}
+.fm-marketing .stats-grid span{font-size:clamp(.75rem,1.2vw,.93rem);line-height:1.45;color:#d7e7d8;text-transform:none}
+.fm-marketing .fm-data-note{font-size:.75rem;text-align:center;color:#97b4a1;margin:9px auto 0;line-height:1.45}
+.fm-marketing .section{padding-top:clamp(55px,7vw,100px);padding-bottom:clamp(55px,7vw,100px)}
+.fm-marketing .section-kicker{color:#c9f85d;font-weight:800;letter-spacing:.12em}
+.fm-marketing .section-heading h2,.fm-marketing .fm-world h2{font-size:clamp(2rem,4.2vw,3.5rem);letter-spacing:-.045em;line-height:1.05;text-transform:none}
+.fm-marketing .features-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.fm-marketing .features-grid .feature{grid-column:auto;min-width:0;background:linear-gradient(150deg,#132e20,#0d2117);border:1px solid var(--fm-border);border-radius:16px;padding:24px;min-height:240px}
+.fm-marketing .feature h3{font-size:1.35rem;letter-spacing:-.018em;line-height:1.2;margin:12px 0 8px}
+.fm-marketing .feature p{font-size:.95rem;line-height:1.6;color:#b9d0c1}
+.fm-marketing .feature-number{color:#a7d970;font-size:.75rem;font-weight:750;letter-spacing:.1em}
+.fm-marketing .fm-feature-icon{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border:1px solid #4b6c3f;background:#172f22;border-radius:13px;font-size:2rem;color:var(--fm-accent);margin:20px 0 15px}
+.fm-marketing .database-premium-showcase{border:1px solid #779d43;border-radius:18px;background:linear-gradient(120deg,#17392a,#11291d);margin-top:22px;padding:clamp(22px,4vw,46px)}
+.fm-marketing .database-premium-copy h3{font-size:clamp(1.6rem,2.6vw,2.5rem);letter-spacing:-.035em}
+.fm-marketing .database-premium-copy p{color:#d6e8d8;line-height:1.65}
+.fm-marketing .fm-db-cta{margin-top:18px;width:fit-content;max-width:100%}
+.fm-marketing .fm-world{margin:0 auto;padding-top:30px;padding-bottom:clamp(55px,7vw,95px)}
+.fm-marketing .fm-world-head{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end;margin-bottom:25px}
+.fm-marketing .fm-world-head h2{margin:10px 0 0;color:#f1f7ef}
+.fm-marketing .fm-world-head p,.fm-marketing .fm-world-foot{color:#adc7b7;font-size:1rem;line-height:1.65}
+.fm-marketing .fm-world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.fm-marketing .fm-world-grid article{padding:27px;border-radius:14px;border:1px solid var(--fm-border);background:linear-gradient(165deg,#1a3c2b,#10251a);min-width:0;position:relative;overflow:hidden}
+.fm-marketing .fm-world-grid article:before{content:"";display:block;width:40px;height:3px;background:#c9f85d;margin-bottom:18px}
+.fm-marketing .fm-world-index{color:#c9f85d;font-size:.72rem;font-weight:800;letter-spacing:.09em}
+.fm-marketing .fm-world-grid h3{font-size:1.4rem;color:#f4f8f0;margin:10px 0}
+.fm-marketing .fm-world-grid p{font-size:.94rem;line-height:1.55;color:#c2d7c9;min-height:70px}
+.fm-marketing .fm-world-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.fm-marketing .fm-world-tags span{font-size:.74rem;padding:5px 9px;border:1px solid #517b46;border-radius:6px;color:#d1e7bc}
+.fm-marketing .fm-world-foot{margin-top:18px;font-size:.86rem}
+.fm-marketing .plans-section{background:#0c2117;border-top:1px solid var(--fm-border);border-bottom:1px solid var(--fm-border)}
+.fm-marketing .plans-grid{gap:20px}
+.fm-marketing .plan-card{border-radius:17px;background:#132d20;border-color:var(--fm-border)}
+.fm-marketing .plan-card.premium{background:linear-gradient(155deg,#213f29,#10271a);border:2px solid #b8e35b;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.fm-marketing .plan-card.premium .plan-price strong,.fm-marketing .plan-card.premium h3 span{color:#c9f85d}
+.fm-marketing .plan-card .checks li{line-height:1.5}
+.fm-marketing .plan-card .checks .fm-limit{color:#a7b9aa}
+.fm-marketing .plan-card .checks .fm-limit:before{content:"×";color:#b3bfb3;font-weight:800}
+.fm-marketing .fm-comparison{max-width:100%;margin-top:36px;padding:clamp(15px,3vw,28px);border-radius:14px;background:#10291c;border:1px solid var(--fm-border)}
+.fm-marketing .fm-comparison h3{font-size:clamp(1.25rem,2.4vw,1.65rem);margin:0 0 12px}
+.fm-marketing .fm-comparison table{border-collapse:collapse;width:100%;table-layout:fixed;color:#e4f0e6;font-size:clamp(.78rem,1.15vw,.96rem)}
+.fm-marketing .fm-comparison caption{text-align:left;color:#abc2ae;font-size:.8rem;margin:0 0 10px}
+.fm-marketing .fm-comparison th,.fm-marketing .fm-comparison td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--fm-border);overflow-wrap:anywhere}
+.fm-marketing .fm-comparison th:first-child{width:53%}
+.fm-marketing .fm-comparison td:nth-child(3),.fm-marketing .fm-comparison th:nth-child(3){color:#c9f85d;font-weight:800}
+.fm-marketing .fm-comparison th[scope=row]{font-weight:550}
+.fm-marketing .fm-comparison>p{font-size:.78rem;line-height:1.55;margin:12px 0 0;color:#a7bfad}
+.fm-marketing .steps article,.fm-marketing .faq-list details{border-color:var(--fm-border);background:#10291c}
+.fm-marketing .closing{border-color:#749e48;background:linear-gradient(115deg,#183c2a,#10291c);border-radius:18px}
+.fm-marketing a:focus-visible,.fm-marketing button:focus-visible,.fm-marketing summary:focus-visible{outline:3px solid #c9f85d;outline-offset:3px}
+@media(max-width:900px){.fm-marketing .features-grid,.fm-marketing .fm-world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fm-marketing .fm-world-head{grid-template-columns:1fr;gap:12px}.fm-marketing .hero{gap:26px}}
+@media(max-width:600px){.fm-marketing .hero-copy h1{font-size:clamp(2.85rem,12vw,4.15rem)}.fm-marketing .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.fm-marketing .stats-grid>div{padding:10px 4px}.fm-marketing .features-grid,.fm-marketing .fm-world-grid{grid-template-columns:1fr}.fm-marketing .features-grid .feature{min-height:0;padding:20px}.fm-marketing .hero-visual{min-width:0}.fm-marketing .fm-world-grid article{padding:20px}.fm-marketing .fm-world-grid p{min-height:0}.fm-marketing .fm-comparison th,.fm-marketing .fm-comparison td{padding:11px 6px}.fm-marketing .fm-comparison th:first-child{width:47%}.fm-marketing .hero-buttons .btn{width:100%}.fm-marketing .hero-buttons [hidden]{display:none!important}.fm-marketing .database-premium-showcase{padding:20px}.fm-marketing .database-premium-visual{min-width:0}}
+@media(prefers-reduced-motion:reduce){.fm-marketing .hero-visual *, .fm-marketing .btn{animation:none!important;transition:none!important}}
