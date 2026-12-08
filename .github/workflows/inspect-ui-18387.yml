@@ -45,6 +45,11 @@ jobs:
           ]:
            pos=text.find(term)
            print('EXCERPT2',term,'POS',pos,'CHARS',length,repr(text[pos:pos+length]) if pos>=0 else 'NONE')
+          for word in ['retirements.push(', 'retirements.unshift(', 'profile:{','profile: {','star:p.star','star:!!p.star','retiredAt:',"retirements=[",'retirements = [']:
+           import re
+           matches=[m.start() for m in re.finditer(re.escape(word),text)]
+           print('RETIREMENT_PATTERN',word,len(matches))
+           for pos in matches[-6:]:print('RETIREMENT_SOURCE',word,repr(text[max(0,pos-350):pos+1100]))
           # Targeted source excerpts for the v18.387 patch, excluding bundled data.
           for term,length in [
            ('function v737NationalProfileHTML(',6500),
