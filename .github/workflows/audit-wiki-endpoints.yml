@@ -1,0 +1,47 @@
+name: Probe FutBR updater Wikimedia endpoint availability
+on:
+  push:
+    branches: [audit/club-updater-20261208]
+    paths: [".github/workflows/audit-wiki-endpoints.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Inspect actual provider config and send small read-only API requests
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io,zipfile,re,json,urllib.request,urllib.parse,time
+          from pathlib import Path
+          raw=b''.join(x.read_bytes() for x in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+           s=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          for token in ('const API=', 'const LICENSE=', 'function parseSquad(', 'function validateClub(', 'function createFeed(', 'const VERSION=', 'root.FutBRWikimedia='):
+           positions=[m.start() for m in re.finditer(re.escape(token),s)]
+           positions=[p for p in positions if 62500000 < p < 62645000]
+           print('FUNCTION',token,'LOCATIONS',positions)
+           for p in positions[:2]:print('CODE',repr(s[p:p+3000]))
+          urls={
+            'enwiki':'https://en.wikipedia.org/w/api.php',
+            'wikidata':'https://www.wikidata.org/w/api.php',
+            'ptwiki':'https://pt.wikipedia.org/w/api.php'
+          }
+          params={'action':'query','titles':'Real Madrid CF','prop':'pageprops|info',
+                  'inprop':'url','format':'json','formatversion':'2','origin':'*','maxlag':'5'}
+          for label,base in urls.items():
+           url=base+'?'+urllib.parse.urlencode(params)
+           req=urllib.request.Request(url,headers={'User-Agent':'FutBR-Club-Updater-Validation/2026 (public-only)',
+                 'Api-User-Agent':'FutBRManager/18.151 (https://futbrmanager.com.br; roster updater)',
+                 'Origin':'https://tauri.localhost'})
+           try:
+            with urllib.request.urlopen(req,timeout=12) as res:
+             b=res.read(9000);j=json.loads(b);print('HTTP_RESULT',label,res.status,'CORS',res.headers.get('Access-Control-Allow-Origin'),'PAGE_COUNT',len(j.get('query',{}).get('pages',[])),'ERROR',j.get('error'))
+           except Exception as e:
+            print('HTTP_ERROR',label,type(e).__name__,str(e)[:260])
+          PY
