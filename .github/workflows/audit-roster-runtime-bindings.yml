@@ -25,6 +25,11 @@ jobs:
           for k in ('FutBRRosterSyncCore','FutBRCoachSyncCore','FutBRWikimedia','createFeed','fetchWiki','wikiSearch','wikiTitles','const G=', 'window.GestorFC','mediawiki','wikimedia.org/w/api.php'):
            mm=[m.start() for m in re.finditer(re.escape(k),s,re.I)]
            print('TOKEN',k,'TOTAL',len(mm),'LAST',mm[-25:])
+          for offset in (62585214,62606827,62618282,62638492,62640997,62643981):
+           print('MODULE_ANCHOR',offset,repr(s[offset-650:offset+450]))
+          for p in (62585214,62606827,62618282):
+           print('START_CANDIDATES',p,
+            [(m.start(),m.group(0)) for m in list(re.finditer(r'(?:\n/\*[^*]{1,160}\*/\n|\n\(function\(root|function\(root,factory)',s[max(0,p-95000):p]))[-8:]])
           for offset,width in [(62626000,6500),(62633000,10000),(62643000,10500),(62653000,5000),(70733700,2500),(70758200,2500)]:
            print('CODE_RANGE',offset,width,repr(s[offset:offset+width]))
           PY
