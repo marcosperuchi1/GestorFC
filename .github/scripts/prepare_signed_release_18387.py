@@ -48,7 +48,7 @@ def main():
    src=src.replace('public-updater-18386-tests.json','public-updater-18387-tests.json')
   if name=='validate_nonblocking_startup_release':
    src=src.replace('nonblocking-startup-release-18386-tests.json','nonblocking-startup-release-18387-tests.json')
-   anchor='  scripts,skipped=extract_executable_scripts(source)'
+   anchor=' scripts,skipped=extract_executable_scripts(source)'
    extras="""  for name in ('nation-trophies-stars-18387-install.json','nation-trophies-stars-18387-tests.json','desktop-version-18387-install.json'):
    report=json.loads((root/name).read_text(encoding='utf-8'))
    if report.get('ok') is not True or report.get('version')!='18.387.0':
