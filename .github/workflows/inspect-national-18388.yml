@@ -49,6 +49,24 @@ jobs:
            ("v640NationalMatches",1100,2),
            ("function v640",500,6),
           ]:show(term,width,limit)
+          for term,width,limit in [
+            ('function v641AssignNationalCoach(',5500,1),
+            ('function v646SeedRealNationalCoaches(',5500,1),
+            ("data-action='coach-profile'",1800,4),
+            ("case 'coach-profile'",1600,2),
+            ("case'coach-profile'",1600,2),
+            ("a==='coach-profile'",1700,2),
+            ("a==='coach'",1500,2),
+            ("if(a==='coach-profile'",1700,2),
+            ("data-action=\"coach-profile\"",700,4),
+            ("t.played++",1400,3),
+            ("t.played+=",1300,3),
+            ("homeTeam.wins",1200,2),
+            ("goalDiff",1500,2),
+            ("goalFor",1400,3),
+            ("function v640Apply",2500,4),
+            ('function v640Record',1800,4),
+          ]:show(term,width,limit)
           print('=== TARGETED COACH/LOCALE/CSS ===')
           for term,width,limit in [
            ('function v640MakeAiCoach(',950,1),
