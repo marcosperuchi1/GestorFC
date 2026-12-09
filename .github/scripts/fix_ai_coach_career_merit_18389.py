@@ -104,6 +104,89 @@ ENGINE=r"""
       knownRecent:form.known,ppg:Number(form.ppg.toFixed(3)),pressure:form.pressure};
   }
 """
+
+UI=r"""
+/* FUTBR_AI_COACH_MERIT_UI_18389
+   Explain the applicable rules alongside the coach's genuine career history. */
+function v18389CoachUiTranslation(value){
+ try{return window.FutBRLocale?.t?.(value)||value;}catch(e){return value;}
+}
+function v18389CoachUiSummary(c,club,nt){
+ if(!c||!state||c.id===state.userCoachId||nt)return '';
+ const T=v18389CoachUiTranslation,items=[];
+ let title='',description='',tone='neutral';
+ const ppg=(Array.isArray(c.recent)&&c.recent.length)?
+  c.recent.slice(-10).reduce((sum,n)=>sum+(Number(n)||0),0)/Math.min(10,c.recent.length):null;
+ const last6=(c.recent||[]).slice(-6).reduce((sum,n)=>sum+(Number(n)||0),0);
+ if(club){
+  const earned=Number(c.jobGames)>=12&&(c.recent||[]).length>=8&&
+    ppg>=2.1&&last6>=12&&Number(c.pressure||0)<=40;
+  title=earned?'Campanha consistente: pode receber propostas de clubes superiores.':
+    'Promoção exige resultados positivos e consistentes.';
+  description=T('Nível do clube')+': '+Math.round(Number(club.base)||0)+
+    ' · '+T('Jogos no cargo')+': '+Math.round(Number(c.jobGames)||0);
+  tone=earned?'success':'neutral';
+ }else{
+  const last=(c.jobs||[]).find(j=>j?.club&&j.end);
+  const reason=String(last?.end||'');
+  const bad=/demiss|sequ[eê]ncia negativa|insuficiente|rebaixamento|resultados abaixo|press[aã]o da (torcida|diretoria)|campanha muito abaixo|desempenho insuficiente|ultimo lugar|último lugar/i.test(reason)||
+    (last&&c.v18389LastExit?.clubId===last.club&&c.v18389LastExit?.bad===true);
+  const failures=(c.jobs||[]).slice(0,4).filter(j=>/sequ[eê]ncia negativa|demiss|press[aã]o da (torcida|diretoria)|desempenho insuficiente/i.test(j?.end||'')).length;
+  title=bad?(failures>=2?
+    'Demissões consecutivas: recuperação em clubes de menor nível.':
+    'Após demissão, próximo clube deve ser de nível similar ou inferior.'):
+    'O mercado considera as conquistas e o histórico profissional.';
+  const past=last&&E.team(state,last.club);
+  const base=past?.base??c.v18389LastExit?.clubBase;
+  description=last?T('Último clube')+': '+(last.clubName||past?.name||last.club)+
+    (Number.isFinite(Number(base))?' · '+T('Nível')+': '+Math.round(Number(base)):''):
+    T('Sem experiência de clube registrada nesta carreira.');
+  tone=bad?'warn':'neutral';
+ }
+ return '<section class="v18389-coach-merit '+tone+'">'+
+  '<strong>'+esc(T('Mérito no mercado'))+'</strong>'+
+  '<p>'+esc(T(title))+'</p>'+
+  '<span>'+esc(description)+'</span>'+
+  (ppg!=null?'<span>'+esc(T('Média de pontos recente'))+': '+
+    ppg.toFixed(2).replace('.',',')+'</span>':'')+
+  '</section>';
+}
+const v18389PreviousCoachCareer=v126CoachCareer;
+v126CoachCareer=function(c,club,nt,root){
+ const original=v18389PreviousCoachCareer(c,club,nt,root);
+ return v18389CoachUiSummary(c,club,nt)+original;
+};
+"""
+STYLE=r"""
+<style id="futbr-ai-coach-merit-18389">
+.v126-coach-modal .v18389-coach-merit{border:1px solid var(--line,#56645a);
+ border-radius:10px;background:var(--panel,#101c18);padding:12px 16px;
+ margin:4px 0 14px;display:flex;flex-direction:column;gap:6px}
+.v126-coach-modal .v18389-coach-merit>strong{font-size:13px}
+.v126-coach-modal .v18389-coach-merit>p{font-size:12px;margin:0;font-weight:600}
+.v126-coach-modal .v18389-coach-merit>span{font-size:11px;color:var(--muted,#a4b3ad)}
+.v126-coach-modal .v18389-coach-merit.warn{border-color:#d0a45888}
+.v126-coach-modal .v18389-coach-merit.success{border-color:#65c88c88}
+</style>
+"""
+LOCALE=r"""
+/* FUTBR_AI_COACH_MERIT_LOCALES_18389 */
+const extraCoachMeritTranslations18389=[
+ ['Mérito no mercado','Market merit','Mérito en el mercado','Mérito no mercado'],
+ ['Campanha consistente: pode receber propostas de clubes superiores.','Consistent results: may receive offers from stronger clubs.','Resultados consistentes: puede recibir ofertas de clubes más fuertes.','Resultados consistentes: pode receber propostas de clubes superiores.'],
+ ['Promoção exige resultados positivos e consistentes.','Promotion requires consistent positive results.','El ascenso requiere resultados positivos y constantes.','A promoção exige resultados positivos e consistentes.'],
+ ['Após demissão, próximo clube deve ser de nível similar ou inferior.','After dismissal, the next club must be at a similar or lower level.','Tras un despido, el siguiente club debe ser de un nivel similar o inferior.','Depois de uma demissão, o próximo clube deve ser de nível semelhante ou inferior.'],
+ ['Demissões consecutivas: recuperação em clubes de menor nível.','Repeated dismissals: rebuild at lower-level clubs.','Despidos consecutivos: recuperación en clubes de menor nivel.','Demissões consecutivas: recuperação em clubes de nível inferior.'],
+ ['O mercado considera as conquistas e o histórico profissional.','The market considers achievements and coaching history.','El mercado considera los logros y la trayectoria profesional.','O mercado considera as conquistas e o historial profissional.'],
+ ['Sem experiência de clube registrada nesta carreira.','No club-coaching experience recorded in this career.','Sin experiencia de club registrada en esta carrera.','Sem experiência em clubes registada nesta carreira.'],
+ ['Último clube','Previous club','Último club','Último clube'],
+ ['Nível do clube','Club level','Nivel del club','Nível do clube'],
+ ['Nível','Level','Nivel','Nível'],
+ ['Jogos no cargo','Matches in charge','Partidos al mando','Jogos ao comando'],
+ ['Média de pontos recente','Recent points average','Media reciente de puntos','Média recente de pontos']
+];
+"""
+
 def once(s,old,new,why):
  if s.count(old)!=1:raise RuntimeError(f'18.389 {why}: source mismatch, {s.count(old)}')
  return s.replace(old,new,1)
@@ -187,6 +270,12 @@ def patch(s):
       // a Barcelona-sized appointment for a recently dismissed low-tier coach.
     }"""
  s=once(s,old,new,'market must assign jobs by actual career fit and results')
+ bridge='window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='
+ s=once(s,bridge,UI+'\n'+bridge,'coach merit shown in real career profile')
+ s=once(s,'</body>',STYLE+'</body>','coach career merit styles')
+ local='for(const row of ROWS.concat(extraCalendarTranslations18375,extraNationalTranslations18388))add(row);'
+ if local in s:
+  s=once(s,local,LOCALE+'\nfor(const row of ROWS.concat(extraCalendarTranslations18375,extraNationalTranslations18388,extraCoachMeritTranslations18389))add(row);','translate merit labels offline')
  return s
 
 def main():
@@ -195,15 +284,16 @@ def main():
  s=path.read_text(encoding='utf-8')
  if 'FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388' not in s:raise RuntimeError('18.388 required before 18.389')
  out=patch(s)
- ck=subprocess.run(['node','--check','-'],input=ENGINE,text=True,capture_output=True,timeout=40)
- if ck.returncode:raise RuntimeError('AI coach merit source invalid JS: '+ck.stderr[-2000:])
+ for unit,name in [(ENGINE,'engine'),(UI,'profile UI'),(LOCALE,'locale')]:
+  ck=subprocess.run(['node','--check','-'],input=unit,text=True,capture_output=True,timeout=40)
+  if ck.returncode:raise RuntimeError('AI coach merit '+name+' invalid JS: '+ck.stderr[-2000:])
  path.write_text(out,encoding='utf-8')
  report={'ok':True,'version':'18.389.0',
   'aiClubHiringUsesVerifiedMerit':True,
   'recentlyDismissedNeverDirectToGiantFromWeakClub':True,
   'successfulCoachPromotionsAllowed':True,
   'userJobOfferRulesUnchanged':True,'noNewCoachPopulation':True,
-  'dismissalResultPreserved':True,'oldSavesInferredFromJobs':True,
+  'dismissalResultPreserved':True,'oldSavesInferredFromJobs':True,'careerMeritVisible':True,'meritTranslations':4,
   'sourceSha256':hashlib.sha256(out.encode()).hexdigest()}
  (root/'ai-coach-merit-18389-install.json').write_text(
    json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
