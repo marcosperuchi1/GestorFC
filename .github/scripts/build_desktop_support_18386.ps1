@@ -427,7 +427,12 @@ Run-Python '.github/scripts/test_national_profile_coaches_locale_18388.py'
 Run-Python '.github/scripts/set_desktop_version_18388.py'
 Run-Python '.github/scripts/fix_ai_coach_career_merit_18389.py'
 Run-Python '.github/scripts/test_ai_coach_career_merit_18389.py'
-Run-Python '.github/scripts/set_desktop_version_18389.py'")
+Run-Python '.github/scripts/set_desktop_version_18389.py'
+Run-Python '.github/scripts/fix_national_coach_vacancies_18390.py'
+Run-Python '.github/scripts/test_national_coach_vacancies_18390.py'
+Run-Python '.github/scripts/fix_national_goals_layout_18390.py'
+Run-Python '.github/scripts/test_national_goals_layout_18390.py'
+Run-Python '.github/scripts/set_desktop_version_18390.py'")
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_season_sync_18310.py'")) { throw 'Otimizacao de ferias ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/fix_new_season_vacation_18311.py'")) { throw 'Hotfix 18.311 ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_rankings_finals_18312.py'")) { throw 'Arquitetura 18.312 ausente.' }
