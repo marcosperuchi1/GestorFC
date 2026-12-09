@@ -1,0 +1,64 @@
+name: Inspect 18.389 AI club coach hiring and dismissals
+on:
+  push:
+    branches: [fix/desktop-18389-ai-coach-career-merit]
+    paths: ['.github/workflows/inspect-ai-coach-career-18389.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read club coach market, employment and prestige from actual game source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          data=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           name=next(n for n in z.namelist() if n.endswith('/src/index.html'))
+           s=z.read(name).decode('utf-8-sig')
+          print('SOURCE_LENGTH',len(s))
+          def seek(token,width=4000,limit=5):
+           places=[m.start() for m in re.finditer(re.escape(token),s)]
+           print('KEY',token,'COUNT',len(places),'LOCS',places[:14])
+           for p in places[:limit]:
+            if p<61000000:continue
+            print('SOURCE',token,p,repr(s[max(0,p-180):p+width]))
+          for token,width,limit in [
+           ('function coachMarket(',11000,3),
+           ('function coachRating(',2500,2),
+           ('function coach(s,t)',2000,2),
+           ('function coach(s,',1800,2),
+           ('function createCoach(',3000,3),
+           ('function coachProfile(',2600,2),
+           ('function findCoach(',2700,2),
+           ('function generateCoach(',2100,2),
+           ('function v641CoachProfile(',3400,1),
+           ('function v641MaybeRotateNationalCoaches(',5200,1),
+           ('function availableJobs(',3600,2),
+           ('function v636GenerateCoachOffer(',4400,1),
+           ('function v636CoachState(',4400,1),
+           ('function v636StartTracker(',3800,1),
+           ('function v636ClubOVR(',1400,1),
+           ('function coachSack(',1300,2),
+           ('function fireCoach(',1300,2),
+           ('function hireCoach(',3000,3),
+           ('function dismiss(',1400,2),
+           ("coachHistory",900,8),
+           ("coachMoves.push(",1100,5),
+           ("coachMoves",650,6),
+           ('E.coachMarket',700,7),
+           ('reputation',900,5),
+           ('function clubTier(',1500,1),
+           ('function v636CoachTier',1300,2),
+           ('function createCareerV2(',3500,2),
+           ('function coachNewSeason(',2000,2),
+           ('function v91CoachNewSeason(',1100,1),
+          ]:seek(token,width,limit)
+          PY
