@@ -1,0 +1,49 @@
+name: Verify FutBR 18.388 national profile and inherited release gates
+on:
+  push:
+    branches: [fix/desktop-18388-national-profile-coach-locales]
+    paths:
+      - '.github/workflows/test-national-18388.yml'
+      - '.github/scripts/*18388.py'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Prepare regression fixtures and verify signing script generation
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18388.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          mkdir -p /tmp/futbr-18388/src
+          python - <<'PY'
+          from pathlib import Path
+          anchors=[
+           'FUTBR_NATION_CUPS_RETIRED_STARS_18387',
+           'FUTBR_NATIONAL_COACH_ROTATION_18383',
+           'FUTBR_NONBLOCKING_STARTUP_18386',
+           'FUTBR_CALENDAR_TRANSLATIONS_18375',
+           "if(!code||!['squad','trophies'].includes(tab))return;",
+           'for(const row of ROWS.concat(extraCalendarTranslations18375))add(row);',
+           "  v641ReleaseNationalCoach(s,t.code,'Resultados abaixo da expectativa');\n  const tier=",
+           "  if(!next)next=v641CoachProfile(s,'nc-'+t.code+'-'+s.year+'-'+s.day,'Tecnico da Selecao '+t.name,t.code,64);\n  v641AssignNationalCoach(s,t.code,next,'Contratado pela federacao');",
+           'window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='
+          ]
+          txt='<!doctype html><html><head></head><body><script>\n'+ '\n'.join(anchors)+'</script></body></html>'
+          Path('/tmp/futbr-18388/src/index.html').write_text(txt,encoding='utf-8')
+          PY
+          python .github/scripts/fix_national_profile_coaches_locale_18388.py /tmp/futbr-18388
+      - name: Run native JavaScript and Chromium visual tests for national squad, stats and real coaches
+        shell: bash
+        run: |
+          python -m pip install playwright --quiet
+          python -m playwright install chromium
+          python .github/scripts/test_national_profile_coaches_locale_18388.py /tmp/futbr-18388
