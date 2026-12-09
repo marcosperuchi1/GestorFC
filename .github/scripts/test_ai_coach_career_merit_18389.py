@@ -22,6 +22,9 @@ const sum=a=>(a||[]).reduce((x,y)=>x+Number(y||0),0);
 const team=(s,id)=>s.teams.find(t=>t.id===id)||null;
 const coach=(s,t)=>s.coaches[t?.coachId]||null;
 const coachRating=c=>Number(c?.leaguePoints||0)+Number(c?.bonusPoints||0);
+// The full desktop game supplies this helper in its earlier job-market module.
+// The isolated fixture must preserve its calendar stamp dependency.
+const jobMarketStamp18374=s=>(Number(s?.year)||2026)*1000+(Number(s?.day)||0);
 const v510CoachHash=v=>{let h=0;for(const x of String(v))h=(h*31+x.charCodeAt())>>>0;return h};
 const table=()=>[];
 const news=()=>{};
