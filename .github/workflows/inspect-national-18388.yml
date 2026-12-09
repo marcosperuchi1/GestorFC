@@ -29,6 +29,26 @@ jobs:
            idx=[m.start() for m in re.finditer(re.escape(term),s)]
            print('MATCH',term,len(idx),idx[:12])
            for p in idx[-limit:]:print('SOURCE',term,'POS',p,repr(s[max(0,p-140):p+width]))
+          for term,width,limit in [
+           ('function v646SeedRealNationalCoaches(',6600,1),
+           ('function v646Sync',4600,2),
+           ('function v646Ensure',2300,2),
+           ('function v523Coach',1400,3),
+           ('data-action="coach-profile"',850,6),
+           ("if(a==='coach-profile'",1300,2),
+           ("case'coach-profile'",900,2),
+           ('.v523-club-content{',1600,4),
+           ('.v523-club-tabs',1300,3),
+           ('function translatePlain(',3600,1),
+           ('const exact=',1400,1),
+           ('const add=row',1100,1),
+           ("function v640Process",1000,4),
+           ("t.goalsFor",1000,3),
+           ("t.gf",1000,3),
+           ("goalsAgainst",1000,3),
+           ("v640NationalMatches",1100,2),
+           ("function v640",500,6),
+          ]:show(term,width,limit)
           print('=== TARGETED COACH/LOCALE/CSS ===')
           for term,width,limit in [
            ('function v640MakeAiCoach(',950,1),
