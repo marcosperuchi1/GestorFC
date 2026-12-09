@@ -67,7 +67,7 @@ function valid(s){
 }
 {
  const s={year:2035,day:22,nextCoachId:0,userCoachId:'user',coaches:{},
-  teams:[C('higher','High-level club',80),C('lower','Successful lower club',69,'success'),C('mid','Mid club',65)],coachMoves:[]};
+  teams:[C('higher','High-level club',80),C('lower','Successful lower club',69,'success'),C('mid','Mid club',65,'used')],coachMoves:[]};
  const successful=P('success','Winner in lower league',70,'lower',{jobGames:26,
   recent:[3,3,3,2,3,2,3,3],titles:[{club:'lower',year:2035,key:'cup:example'}],pressure:14});
  const free=P('free','Free mid-level manager',63,null,{real:false,jobs:[{club:'old',clubName:'Old',end:'Contrato encerrado normalmente',endYear:2034}]});
