@@ -149,12 +149,12 @@ def patch(s):
       const fee=Math.max(0,Math.min(Number(t.balance)||0,Math.max(0,Number(c.salary)||0)*2));if(fee>0)ledger(s,t,'Contratação do técnico',-fee,c.name);startCoachJob(s,c,t,'Contratado após mudança no comando');
       s.coachMoves.unshift({year:s.year,day:s.day,name:c.name,coachId:c.id,from:null,fromName:'Sem clube',to:t.id,toName:t.name,fee,reason:'Contratado após mudança no comando'});
     }"""
- new="""    const all=Object.values(s.coaches);
-    const free=all.filter(c=>c&&c.id!==s.userCoachId&&!c.clubId&&!c.nationalTeamCode);
+ new="""    const marketPool18389=Object.values(s.coaches);
+    const free=marketPool18389.filter(c=>c&&c.id!==s.userCoachId&&!c.clubId&&!c.nationalTeamCode);
     const vacancies=s.teams.filter(t=>!t.coachId).sort((a,b)=>(Number(b.base)||0)-(Number(a.base)||0)||String(a.id).localeCompare(String(b.id)));
     // Evaluate earned club-coach promotions only for vacancies with no qualified
     // free professional. Build this shortlist once; no full-world/player scan.
-    const promotable=all.filter(c=>c&&c.id!==s.userCoachId&&c.clubId&&
+    const promotable=marketPool18389.filter(c=>c&&c.id!==s.userCoachId&&c.clubId&&
       !String(c.clubId).startsWith('__national__:')&&!c.nationalTeamCode&&
       Number(c.jobGames)>=12&&Array.isArray(c.recent)&&c.recent.length>=8);
     for(const t of vacancies){
