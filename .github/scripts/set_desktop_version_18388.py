@@ -1,0 +1,52 @@
+"""Version 18.388 signed-updater bridge; preserve the verified 18.386 signer."""
+from __future__ import annotations
+import base64,json,os,re,sys
+from pathlib import Path
+
+VERSION='18.388.0'
+def signer_id(encoded):
+ source=base64.b64decode(encoded.strip(),validate=True).decode('utf-8')
+ lines=[x.strip() for x in source.splitlines() if re.fullmatch(r'RW[A-Za-z0-9+/=]+',x.strip())]
+ if len(lines)!=1:raise RuntimeError('Expected one original Minisign public key')
+ decoded=base64.b64decode(lines[0],validate=True)
+ if len(decoded)!=42:raise RuntimeError('Malformed Minisign public key')
+ return decoded[2:10]
+
+def main():
+ if len(sys.argv)!=2:raise SystemExit('usage: set_desktop_version_18388.py <prepared-project>')
+ root=Path(sys.argv[1]).resolve()
+ cfgfile=root/'src-tauri/tauri.conf.json'
+ cfg=json.loads(cfgfile.read_text(encoding='utf-8-sig'))
+ if cfg.get('version')!='18.387.0':
+  raise RuntimeError('Expected verified 18.387 installer source')
+ pub=os.environ.get('FUTBR_UPDATER_PUBLIC_KEY','').strip()
+ if not pub:raise RuntimeError('Derived signer public key missing')
+ updater=cfg.get('plugins',{}).get('updater',{})
+ if signer_id(pub)!=signer_id(updater.get('pubkey','')):
+  raise RuntimeError('Updater public key mismatch')
+ if updater.get('endpoints')!=['https://download.futbrmanager.com.br/updates/latest.json']:
+  raise RuntimeError('Cannot change production update feed')
+ if cfg.get('bundle',{}).get('createUpdaterArtifacts') is not True:
+  raise RuntimeError('Signed Windows updater artifact required')
+ src=root/'src/index.html'
+ html=src.read_text(encoding='utf-8')
+ for mark in ('FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388','FUTBR_NATION_CUPS_RETIRED_STARS_18387','FUTBR_RETIRED_STAR_SCORERS_18387',
+              'FUTBR_NONBLOCKING_STARTUP_18386','FUTBR_PLAYER_TROPHIES_GROUPED_18384'):
+  if mark not in html:raise RuntimeError('Missing updated game source '+mark)
+ if html.count("const EDITION='18.387.0';")!=1:
+  raise RuntimeError('Expected edition label of 18.387')
+ html=html.replace("const EDITION='18.387.0';","const EDITION='18.388.0';",1)
+ old="window.GestorFC.version='18.387.0';window.GestorFC.visualVersion='18.387.0';"
+ new="window.GestorFC.version='18.388.0';window.GestorFC.visualVersion='18.388.0';"
+ if html.count(old)!=1:raise RuntimeError('Expected updater version bridge once')
+ html=html.replace(old,new,1)
+ cfg['version']=VERSION
+ src.write_text(html,encoding='utf-8')
+ cfgfile.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
+ report={'ok':True,'version':VERSION,'previousVersion18387Verified':True,
+    'signedUpdaterTrustPreserved':True,'updaterEndpointUnchanged':True,
+    'nativeAppIdentityUnchanged':True,'savesAndHistoryUntouched':True}
+ (root/'desktop-version-18388-install.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+ print(json.dumps(report,ensure_ascii=False))
+
+if __name__=='__main__':main()
