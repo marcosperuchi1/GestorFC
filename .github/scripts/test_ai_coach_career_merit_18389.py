@@ -9,7 +9,8 @@ def main():
  b=s.index('  function awardDomestic(s){',a)
  engine=s[a:b]
  ua=s.index('/* FUTBR_AI_COACH_MERIT_UI_18389')
- ub=s.index('window.GestorFC.render=render;',ua)
+ ub=s.find('window.GestorFC.render=render;',ua)
+ if ub<0:ub=s.index('</script>',ua)
  ui=s[ua:ub]
  for marker in ('function v18389CoachFit(s,t,c)','function v172FillCoachVacancy(s,t','function dismissCoach(s,t',
  'function hireCoach(s,t','function coachMarket(s)',"if(!v18389CoachFit(s,t,c).ok)return false;"):
