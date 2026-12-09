@@ -1,0 +1,61 @@
+name: Inspect national score persistence and UI layout for 18.390
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths: [".github/workflows/inspect-national-goals-18390.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read original desktop source, without touching career data or installing
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re,zipfile,io
+          raw=b''.join(f.read_bytes() for f in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+           html=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          print('HTML_LENGTH',len(html))
+          begin=html.find('function v640EnsureState(')
+          print('NATIONAL_MAIN_START',begin)
+          def excerpt(tag,term,width=3500,limit=2,scope=(60000000,76000000)):
+           matches=[m.start() for m in re.finditer(re.escape(term),html) if scope[0]<=m.start()<scope[1]]
+           print('FIND',tag,repr(term),'TOTAL',len(matches),'POINTS',matches[:20])
+           for offset in matches[:limit]:print('SOURCE',tag,offset,repr(html[max(scope[0],offset-160):offset+width]))
+          for tag,term,width,n in [
+           ('profile','function v737NationalProfileHTML(code)',10500,1),
+           ('popup','function v645OpenNationalProfile(',1900,1),
+           ('flag','function v640Flag(',1400,1),
+           ('countryFlag','function v737CountryFlag',850,1),
+           ('nation','function v640EnsureState(',6500,1),
+           ('elo','function v640UpdateElo(',5800,1),
+           ('match','function v640Play',2200,3),
+           ('record','function v640Record',3800,5),
+           ('result','function v640Finish',3400,3),
+           ('fixture','nationalFixtures',1250,13),
+           ('status','v18388GoalsFor',500,2),
+           ('saveScores','nationalMatchHistory',850,5),
+           ('teamResult','homeGoals',780,5),
+           ('flagHelper','function flag(',850,1),
+           ('country','function natFlag(',850,1),
+           ('headCSS','.v737-national-profile-roster{',1600,3),
+           ('headCSS2','.v645-national-modal',1200,7),
+           ('headCSS3','.v645-national-profile',1400,7),
+           ('headerCSS','.v737-national-profile{',1500,4),
+           ('layoutRoster','.v737-national-profile-roster',1500,7),
+           ('coachHeading','v737-national-profile-hero',2100,3),
+           ('scoreLog','nationalResults',1100,5),
+           ('matchCache','nationalHistory',1000,6),
+           ('matchHistory','matchHistory',1000,6),
+           ('history','v640National.history',1100,6),
+          ]:excerpt(tag,term,width,n)
+          funcs=sorted(set(re.findall(r'\bfunction\s+(v640[A-Za-z_0-9]+)\(',html)))
+          print('NATIONAL_FUNCTIONS',len(funcs),repr(funcs[:240]))
+          PY
