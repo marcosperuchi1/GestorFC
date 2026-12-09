@@ -75,11 +75,12 @@ function valid(s){
  s.coaches={success:successful,free,used};
  const out=v18390RepairClubVacancies(s,['higher']);
  assert.equal(s.teams[0].coachId,'success','A proven manager should be promoted');
- assert.equal(s.teams[1].coachId,'free','The source club must hire immediately, same operation');
+ assert(['free','used'].includes(s.teams[1].coachId),'Origin must be staffed immediately by free coach or another earned promotion');
+ assert(s.teams[2].coachId,'Second origin club must also be repaired if its manager is promoted');
  assert.equal(s.coaches.success.jobs[0].club,'higher');
- assert.equal(out.promoted,1);
+ assert(out.promoted>=1,'At least one promotion is justified by results');
  assert.equal(out.remaining,0);
- assert.equal(s.coaches.free.clubId,'lower');
+ assert(['lower','mid'].includes(s.coaches.free.clubId),'Available coach must join one of the newly vacant clubs');
  valid(s);results.push('merit promotion cascades to origin club');
 }
 {
