@@ -67,6 +67,20 @@ jobs:
             ("function v640Apply",2500,4),
             ('function v640Record',1800,4),
           ]:show(term,width,limit)
+          for term,width,limit in [
+           ('function v640SimFixture(',5900,1),
+           ('function v641SimFixture(',4500,1),
+           ('function v640NationalResult(',1900,2),
+           ('function v641Record',1500,3),
+           ('t.played=',1500,5),
+           ('t.wins=',1400,5),
+           ('t.draws=',1400,5),
+           ('v640RecordResult(s,f)',1400,3),
+           ('f.result={',1700,3),
+           ('root.match',1600,3),
+           ('nationalFixtures',1300,4),
+           ('v640NationalMatches',1500,3)
+          ]:show(term,width,limit)
           print('=== TARGETED COACH/LOCALE/CSS ===')
           for term,width,limit in [
            ('function v640MakeAiCoach(',950,1),
