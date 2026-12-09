@@ -52,7 +52,7 @@ function valid(s){
 }
 {
  const s={year:2035,day:18,nextCoachId:0,userCoachId:'user',coaches:{},
-  teams:[C('eng','Giant',90),C('mid','Strong midclub',75)],coachMoves:[]};
+  teams:[C('eng','Giant',90),C('mid','Strong midclub',75,'midC')],coachMoves:[]};
  const good=P('good','Elite veteran',88,null,{jobs:[],real:true});
  const bad=P('bad','Repeat dismissed',96,null,{real:false,jobs:[
   {club:'lower',clubName:'Lower',end:'Sequência negativa e pressão da torcida',endYear:2033},
