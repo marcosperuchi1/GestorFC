@@ -10,7 +10,8 @@ def main():
  end=html.index('let v18220ScorerCacheState=',start)
  star_js=html[start:end]
  start=html.index('/* FUTBR_NATION_CUPS_RETIRED_STARS_18387')
- end=html.index('window.GestorFC.render=render;',start)
+ end=html.find('/* FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388',start)
+ if end<0:end=html.index('window.GestorFC.render=render;',start)
  gallery_js=html[start:end]
  scorer=html[html.index('/* FUTBR_SCORERS_IN_SCOPE_18220_START */'):html.index('/* FUTBR_SCORERS_IN_SCOPE_18220_END */')]
  if scorer.count('+player+v18387ScorerStarTag(s,row)')!=1:
