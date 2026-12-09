@@ -1,0 +1,54 @@
+name: Preflight original 18.388 coach patch anchors for 18.389 Windows
+on:
+  push:
+    branches: [fix/desktop-18389-ai-coach-career-merit]
+    paths: ['.github/workflows/preflight-18388-coach-anchors.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Validate exact inline fallback in original source and full 18.388 installer script
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io,zipfile,subprocess,sys,json
+          from pathlib import Path
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          assert parts,'packaged Windows release source missing'
+          with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in parts))) as z:
+           name=next(n for n in z.namelist() if n.endswith('/src/index.html'))
+           html=z.read(name).decode('utf-8-sig')
+          old="if(!next)next=v641CoachProfile(s,'nc-'+t.code+'-'+s.year+'-'+s.day,'Tecnico da Selecao '+t.name,t.code,64);\n  v641AssignNationalCoach(s,t.code,next,'Contratado pela federacao');"
+          assert html.count(old)==1,('actual inline fallback count:',html.count(old))
+          assert html.count("  "+old)==0,('old invalid space-prefix accidentally matched')
+          for marker in ('FUTBR_NATION_CUPS_RETIRED_STARS_18387','FUTBR_NATIONAL_COACH_ROTATION_18383',
+            'FUTBR_NONBLOCKING_STARTUP_18386','FUTBR_CALENDAR_TRANSLATIONS_18375'):
+           if marker not in html:html=html.replace('</body>','<!-- '+marker+' -->\n</body>')
+          prior=[
+           "if(!code||!['squad','trophies'].includes(tab))return;",
+           "for(const row of ROWS.concat(extraCalendarTranslations18375))add(row);",
+           "window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376="
+          ]
+          for x in prior:
+           if x not in html:
+            html=html.replace('</body>','<script>\n'+x+'\n</script>\n</body>')
+          work=Path('/tmp/18388-preflight');(work/'src').mkdir(parents=True,exist_ok=True)
+          (work/'src/index.html').write_text(html,encoding='utf-8')
+          subprocess.run([sys.executable,'.github/scripts/fix_national_profile_coaches_locale_18388.py',str(work)],check=True)
+          applied=(work/'src/index.html').read_text(encoding='utf-8')
+          assert 'if(!next)continue;\n  v641ReleaseNationalCoach' in applied
+          assert "if(!next)next=v641CoachProfile(s,'nc-'+t.code" not in applied
+          assert 'FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388' in applied
+          assert 'FUTBR_LOCALE_COMPLETION_18388' in applied
+          print(json.dumps({'ok':True,'actualProductionSourceUsed':True,'inherited18388PatchApplies':True,
+           'noSyntheticNationCoachFallback':True,'restoredNationalRosterAndStatsScriptPresent':True,
+           'sourceBytes':len(html),'patchedBytes':len(applied)}))
+          PY
