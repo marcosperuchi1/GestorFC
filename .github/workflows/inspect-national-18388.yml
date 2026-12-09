@@ -1,0 +1,56 @@
+name: Inspect national UI, coach registry and locale for 18.388
+on:
+  push:
+    branches: [fix/desktop-18388-national-profile-coach-locales]
+    paths: ['.github/workflows/inspect-national-18388.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Inspect exact application source read-only
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          raw=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+           names=z.namelist()
+           path=next(x for x in names if x.endswith('/src/index.html'))
+           s=z.read(path).decode('utf-8-sig')
+           print('PACKAGE_UI_FILES',[(p,z.getinfo(p).file_size) for p in names if '/src/' in p and any(x in p.lower() for x in ['boot','splash','auth','index','locale','language','welcome'])][:35])
+          def show(term,width=4500,limit=2):
+           idx=[m.start() for m in re.finditer(re.escape(term),s)]
+           print('MATCH',term,len(idx),idx[:12])
+           for p in idx[-limit:]:print('SOURCE',term,'POS',p,repr(s[max(0,p-140):p+width]))
+          for x,w,l in [
+           ('function v737NationalProfileHTML(code)',10000,1),
+           ('function v645OpenNationalProfile(',4200,1),
+           ('v737-national-profile-roster',2400,3),
+           ('v645-national-modal',1500,3),
+           ('v737-national-profile',1800,3),
+           ('function v640MakeAiCoach(',1200,1),
+           ('function v91CoachNewSeason(',4200,1),
+           ('function v640National',1500,5),
+           ('function v640EnsureState(',5500,1),
+           ('function v640',800,2),
+           ('function coachPage(',1200,1),
+           ('function v615Coaches',1800,2),
+           ('coach-detail',1100,3),
+           ('data-action="coach',750,4),
+           ('data-coach-id',1100,3),
+           ('v737NationalProfileHTML(',1000,5),
+           ('window.FutBRLocale',1800,3),
+           ('const ROWS=',1350,1),
+           ('for(const row of ROWS)add(row)',1600,1),
+           ('function t(',500,1),
+           ('Welcome back!',1200,2),
+           ('Base de jogadores pronta.',700,2),
+          ]:show(x,w,l)
+          PY
