@@ -1,0 +1,51 @@
+name: Inspect national manager transfers and historical goals 18.390
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths: [".github/workflows/inspect-national-coach-goals-18390.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Read exact source symbols and goal history shape
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          data=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           s=z.read(next(x for x in z.namelist() if x.endswith('/src/index.html'))).decode('utf-8-sig')
+          def seek(t,n=1,k=5500,lo=60000000):
+           poss=[m.start() for m in re.finditer(re.escape(t),s) if m.start()>lo]
+           print('SEEK',t,'COUNT',len(poss),'INDEXES',poss[:7])
+           for p in poss[:n]:print('SOURCE',t,p,repr(s[max(0,p-140):p+k]))
+          for term,n,k in [
+           ('function v641AssignNationalCoach(',1,7500),
+           ('function v641ReleaseNationalCoach(',1,3800),
+           ('function v641MaybeRotateNationalCoaches(',1,5500),
+           ('function v640LeaveClubForNational(',1,4800),
+           ('function v640SimFixture(',1,5400),
+           ('function v640AdvanceNationalDate(',1,4200),
+           ('function v640RecordResult(',1,3000),
+           ('function v1902EnsureQualifierStandings(',1,2400),
+           ('function v640InstallCalendar(',1,2800),
+           ('function v640PrepareNationalStage(',1,3100),
+           ('v640National?.qualifiers',2,950),
+           ('v640National?.competitions',2,950),
+           ("coachMarket:coachMarket",2,1700),
+           ("hireCoach:hireCoach",2,1200),
+           ("coachMarket,",2,1400),
+           ("hireCoach,",2,1200),
+           ("coach:coach",2,950),
+           ('function v640NationalResultModal(',1,1900),
+           ('function v640ShowStageResults(',1,1600),
+           ('function v183',1,1800)
+          ]:seek(term,n,k)
+          PY
