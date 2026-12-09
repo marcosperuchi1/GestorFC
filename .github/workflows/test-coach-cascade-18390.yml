@@ -1,0 +1,40 @@
+name: Test national-team coach promotions and club vacancy cascade 18.390
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths:
+      - '.github/scripts/fix_national_coach_vacancies_18390.py'
+      - '.github/scripts/test_national_coach_vacancies_18390.py'
+      - '.github/workflows/test-coach-cascade-18390.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Run real 18.389 engine patched with 18.390 immediate club vacancy repair
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18390.py
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,sys
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in parts))) as z:
+           s=z.read(next(x for x in z.namelist() if x.endswith('/src/index.html'))).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_ai_coach_career_merit_18389 import patch as v18389
+          from fix_national_coach_vacancies_18390 import patch as v18390
+          s=v18390(v18389(s))
+          p=Path('/tmp/futbr390/src/index.html')
+          p.parent.mkdir(parents=True,exist_ok=True)
+          p.write_text(s,encoding='utf-8')
+          print('PATCHED_SOURCE_LENGTH',len(s))
+          PY
+          python .github/scripts/test_national_coach_vacancies_18390.py /tmp/futbr390
