@@ -11,6 +11,8 @@ def main():
  ua=s.index('/* FUTBR_AI_COACH_MERIT_UI_18389')
  ub=s.find('window.GestorFC.render=render;',ua)
  if ub<0:ub=s.index('</script>',ua)
+ nextUi=s.find('/* FUTBR_NATIONAL_COACH_CHAIN_UI_18390',ua,ub)
+ if nextUi>=0:ub=nextUi
  ui=s[ua:ub]
  for marker in ('function v18389CoachFit(s,t,c)','function v172FillCoachVacancy(s,t','function dismissCoach(s,t',
  'function hireCoach(s,t','function coachMarket(s)',"if(!v18389CoachFit(s,t,c).ok)return false;"):
@@ -30,6 +32,9 @@ const table=()=>[];
 const news=()=>{};
 const ledger=(s,t,reason,amount)=>{s.ledger??=[];s.ledger.push({t:t.id,reason,amount})};
 const autoLineup=()=>{};
+const NAT_DEFAULT={eng:'ENG',bra:'BRA'};
+const v18390RepairClubVacancies=()=>({filled:0});
+const makeCoach=()=>{throw new Error('18.389 inherited tests do not exercise 18.390 caretaker creation')};
 global.window=global;window.FutBRLocale={t:x=>x};
 const E={team};
 const esc=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
