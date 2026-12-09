@@ -108,7 +108,7 @@ v640LeaveClubForNational=function(s,code){
 const v18390NationalEnsureBase=v640EnsureState;
 v640EnsureState=function(s=state){
  const root=v18390NationalEnsureBase(s);
- if(s?.teams?.length&&s?.coaches&&root&&!root.v18390ClubVacanciesRepaired&&
+ if(s?.teams?.length&&s?.coaches&&Object.keys(s.coaches).length>=Math.max(2,Math.floor(s.teams.length*.75))&&root&&!root.v18390ClubVacanciesRepaired&&
     typeof E.v18390RepairClubVacancies==='function'){
   root.v18390ClubVacanciesRepaired=true;
   const missing=s.teams.filter(t=>t&&!t.coachId).map(t=>t.id);
