@@ -21,6 +21,9 @@ jobs:
         shell: bash
         run: |
           python -m py_compile .github/scripts/fix_ai_coach_career_merit_18389.py .github/scripts/test_ai_coach_career_merit_18389.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          python .github/scripts/prepare_signed_release_18389.py
           python - <<'PY'
           from pathlib import Path
           import zipfile,io,sys
