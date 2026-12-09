@@ -1,0 +1,38 @@
+name: Test FutBR 18.389 AI coach merit and actual market decisions
+on:
+  push:
+    branches: [fix/desktop-18389-ai-coach-career-merit]
+    paths:
+      - '.github/scripts/*18389.py'
+      - '.github/workflows/test-ai-coach-18389.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Exercise genuine Engine source extracted from packaged Windows release input
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/fix_ai_coach_career_merit_18389.py .github/scripts/test_ai_coach_career_merit_18389.py
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,io,sys
+          data=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+           name=next(n for n in z.namelist() if n.endswith('/src/index.html'))
+           source=z.read(name).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_ai_coach_career_merit_18389 import patch
+          modified=patch(source)
+          target=Path('/tmp/futbr-ai18389/src/index.html');target.parent.mkdir(parents=True,exist_ok=True)
+          target.write_text(modified,encoding='utf-8')
+          print('PRODUCTION_SOURCE',len(source),'AI_MERIT_PATCHED',len(modified))
+          PY
+          python .github/scripts/test_ai_coach_career_merit_18389.py /tmp/futbr-ai18389
