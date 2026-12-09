@@ -42,7 +42,7 @@ let state={year:2034,day:0,userCoachId:'c0',teams:[leagueClub],
  v640National:{userTeam:'BRA',teams:{FRA:french,BRA:brazil},history:[]},schedule:[{nationalFixtures:[
  {id:'test-match',home:'FRA',away:'BRA',result:{home:3,away:1}}]}]};
 const E={coachRating:c=>Number(c.reputation)||55,coachMarket:s=>{s._market=(s._market||0)+1},team:(s,id)=>s.teams.find(t=>t.id===id)};
-const v640EnsureState=s=>s.v640National;
+let v640EnsureState=s=>s.v640National;
 let v640UpdateElo=(s,f)=>{const h=s.v640National.teams[f.home],a=s.v640National.teams[f.away];h.played++;a.played++;return f.result};
 function v641AssignNationalCoach(s,code,c,reason){
  const t=s.v640National.teams[code];const club=s.teams.find(x=>x.id===c.clubId);
