@@ -36,7 +36,7 @@ function makeCoach(s,name,natCode,real,source,base){
  s.coaches[id]=c;return c;
 }
 """
-checks=r"""
+ checks=r"""
 const C=(id,name,base,coachId=null)=>({id,name,short:name,country:'eng',base,coachId,balance:5e7,division:1,tactics:{},fanPressure:10});
 const P=(id,name,base,clubId=null,extra={})=>({id,name,natCode:'ENG',clubId,reputation:base,ability:base,
  real:true,pressure:20,jobGames:25,recent:[3,3,2,3,2,3,3,2,3,2],salary:10000, jobs:clubId?[{year:2030,club:clubId,clubName:clubId}]:[],
