@@ -1,0 +1,46 @@
+name: Preflight 18.390 signed updater gates on Linux
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths: [".github/workflows/preflight-signed-18390.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Validate all 18.390 Python sources, release notes and signature gates
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18390.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          python .github/scripts/prepare_signed_release_18389.py
+          python .github/scripts/prepare_signed_release_18390.py
+          python - <<'PY'
+          from pathlib import Path
+          expected=[
+           'make_desktop_update_release_18390.py',
+           'verify_desktop_updater_signature_18390.py',
+           'publish_signed_update_r2_18390.py',
+           'verify_public_update_18390.py',
+           'validate_nonblocking_startup_release_18390.py'
+          ]
+          for n in expected:
+           p=Path('.github/scripts')/n
+           s=p.read_text(encoding='utf-8')
+           assert '18.390.0' in s,n
+           assert s.count('18.389.0')<4,n
+           print('GATE_READY',n,'chars',len(s))
+          content=(Path('.github/scripts')/'validate_nonblocking_startup_release_18390.py').read_text(encoding='utf-8')
+          assert "'national-coach-vacancies-18390-tests.json'" in content
+          assert "'national-goals-layout-18390-tests.json'" in content
+          assert "report.get('version')!='18.389.0'" in content
+          content=(Path('.github/scripts')/'make_desktop_update_release_18390.py').read_text(encoding='utf-8')
+          assert '18.390: reposição imediata' in content
+          print('ALL_18390_RELEASE_CHECKS_OK')
+          PY
