@@ -8,6 +8,10 @@ def main():
  root=Path(sys.argv[1]);html=(root/'src/index.html').read_text(encoding='utf-8')
  a=html.index('/* FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388 */')
  b=html.index('window.GestorFC.render=render;',a)
+ # 18.389 appends a separate AI coaching career panel after 18.388 UI.
+ # Keep this inherited regression scoped to its own 18.388 national source.
+ merit_ui=html.find('/* FUTBR_AI_COACH_MERIT_UI_18389',a,b)
+ if merit_ui>=0:b=merit_ui
  js=html[a:b]
  css=re.search(r'<style id="futbr-national-profile-18388">([\s\S]*?)</style>',html)
  if not css:raise RuntimeError('18.388 national styles missing')
