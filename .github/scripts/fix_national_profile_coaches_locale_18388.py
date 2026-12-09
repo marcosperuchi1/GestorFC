@@ -376,7 +376,7 @@ def main():
   "  v641ReleaseNationalCoach(s,t.code,'Resultados abaixo da expectativa');\n  const tier=",
   "  const tier=", 'prevent premature coach release')
  s=replace_once(s,
-  "  if(!next)next=v641CoachProfile(s,'nc-'+t.code+'-'+s.year+'-'+s.day,'Tecnico da Selecao '+t.name,t.code,64);\n  v641AssignNationalCoach(s,t.code,next,'Contratado pela federacao');",
+  "if(!next)next=v641CoachProfile(s,'nc-'+t.code+'-'+s.year+'-'+s.day,'Tecnico da Selecao '+t.name,t.code,64);\n  v641AssignNationalCoach(s,t.code,next,'Contratado pela federacao');",
   "  if(!next)continue;\n  v641ReleaseNationalCoach(s,t.code,'Resultados abaixo da expectativa');\n  v641AssignNationalCoach(s,t.code,next,'Contratado pela federacao');",
   'daily rotation no synthetic fallback')
  insertion='window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='
