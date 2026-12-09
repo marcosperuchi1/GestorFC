@@ -29,6 +29,31 @@ jobs:
            idx=[m.start() for m in re.finditer(re.escape(term),s)]
            print('MATCH',term,len(idx),idx[:12])
            for p in idx[-limit:]:print('SOURCE',term,'POS',p,repr(s[max(0,p-140):p+width]))
+          print('=== TARGETED COACH/LOCALE/CSS ===')
+          for term,width,limit in [
+           ('function v640MakeAiCoach(',950,1),
+           ('function v640EnsureState(',4000,1),
+           ('function v91CoachNewSeason(',4700,1),
+           ('function v646',850,5),
+           ('const V646_REAL_NATIONAL_COACHES=',1000,1),
+           ('function v646Apply',1100,4),
+           ('data-action="coach"',1600,4),
+           ("case 'coach'",1100,2),
+           ('coachId',750,8),
+           ('function v615',750,6),
+           ('function v18383RotateNationalCoaches(',1100,1),
+           ('const ROWS=',2700,1),
+           ('function t(',2800,1),
+           ('function add(',1100,2),
+           ('FutBRLocale',1000,3),
+           ('v523-club-content',1700,6),
+           ('.v737-national-profile-roster',1100,4),
+           ('v548Auth',700,4),
+          ]:show(term,width,limit)
+          print('LAST CSS SPECIFICITY',len(re.findall(r'\.v523-club-content',s)))
+          # engine reference shapes
+          for term,width in [('s.coaches=',1100),('s.coaches[',1100),('state.coaches',1100),("data-action='coach'",1200),('data-action="v615-coach"',1000)]:
+           show(term,width,3)
           for x,w,l in [
            ('function v737NationalProfileHTML(code)',10000,1),
            ('function v645OpenNationalProfile(',4200,1),
