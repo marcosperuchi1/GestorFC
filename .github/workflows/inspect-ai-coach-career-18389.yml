@@ -31,6 +31,20 @@ jobs:
             if p<61000000:continue
             print('SOURCE',token,p,repr(s[max(0,p-180):p+width]))
           for token,width,limit in [
+           ('function v126Coach',4200,5),
+           ('function v126CoachHistory(',3300,2),
+           ('function v126CoachCareer(',3200,2),
+           ('function v126CoachSummary(',3500,2),
+           ('function v126',900,9),
+           ('v126-coach-',1300,5),
+           ('Histórico nesta carreira',1600,3),
+           ('v126-coach-career',2500,3),
+           ('data-v126-coach-tab',1300,3),
+           ('coach-profile',950,5),
+           ('function v126CoachModal',2900,2),
+           ('function v126CoachDetail(',3000,2),
+           ('function v126CoachProfile(',3200,2),
+           ('function v123Coach',1900,3),
            ('function v172CoachScore(',3400,2),
            ('function v172FillCoachVacancy(',5600,2),
            ('function v172CoachRecentlyLeft(',1800,2),
