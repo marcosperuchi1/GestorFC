@@ -1,0 +1,41 @@
+name: Test 18.390 national goals, coach flags and full-height roster
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths:
+      - '.github/scripts/fix_national_goals_layout_18390.py'
+      - '.github/scripts/test_national_goals_layout_18390.py'
+      - '.github/workflows/test-national-goals-18390.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Fixture of the 18.388 national profile, with preserved runtime bridge
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18390.py
+          python - <<'PY'
+          from pathlib import Path
+          root=Path('/tmp/nationalgoals390')
+          (root/'src').mkdir(parents=True,exist_ok=True)
+          (root/'src/index.html').write_text(
+           '<html><body><script>\n'+
+           '/* FUTBR_NATIONAL_PROFILE_COACH_LOCALE_18388 */\n'+
+           'window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376={};\n'+
+           '</script></body></html>',encoding='utf-8')
+          PY
+          python .github/scripts/fix_national_goals_layout_18390.py /tmp/nationalgoals390
+      - name: Test real DOM with 26-player scroll, USA coach flag, historical scores idempotency
+        shell: bash
+        run: |
+          python -m pip install playwright --quiet
+          python -m playwright install chromium
+          python .github/scripts/test_national_goals_layout_18390.py /tmp/nationalgoals390
