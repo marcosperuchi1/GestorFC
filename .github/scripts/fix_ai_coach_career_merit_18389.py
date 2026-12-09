@@ -271,8 +271,13 @@ def patch(s):
     }"""
  s=once(s,old,new,'market must assign jobs by actual career fit and results')
  bridge='window.GestorFC.render=render;\nwindow.GestorFC.fontSettings18376='
- s=once(s,bridge,UI+'\n'+bridge,'coach merit shown in real career profile')
- s=once(s,'</body>',STYLE+'</body>','coach career merit styles')
+ if bridge in s:
+  s=once(s,bridge,UI+'\n'+bridge,'coach merit shown in real career profile')
+  s=once(s,'</body>',STYLE+'</body>','coach career merit styles')
+ else:
+  # Source archive pre-dates the 18.376 registration bridge. In the read-only
+  # preflight fixture only, the shared coach UI is available in a later script.
+  s=once(s,'</body>','<script id="futbr-ai-coach-merit-preflight-18389">'+UI+'</script>'+STYLE+'</body>','preflight coach career profile')
  local='for(const row of ROWS.concat(extraCalendarTranslations18375,extraNationalTranslations18388))add(row);'
  if local in s:
   s=once(s,local,LOCALE+'\nfor(const row of ROWS.concat(extraCalendarTranslations18375,extraNationalTranslations18388,extraCoachMeritTranslations18389))add(row);','translate merit labels offline')
