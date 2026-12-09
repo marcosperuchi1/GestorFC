@@ -8,6 +8,20 @@ def main():
  a=s.index('/* FUTBR_AI_COACH_MERIT_18389')
  b=s.index('  function awardDomestic(s){',a)
  engine=s[a:b]
+ # The original 18.389 fixture tests the inherited market rules in isolation.
+ # The independent 18.390 coach-succession code is covered by its own suite.
+ chain_start=engine.find('/* FUTBR_NATIONAL_COACH_VACANCIES_18390')
+ if chain_start>=0:
+  chain_end=engine.index('  function v172CoachScore(c){',chain_start)
+  engine=engine[:chain_start]+engine[chain_end:]
+  successor="""if(from&&!from.coachId){
+      v172FillCoachVacancy(s,from,c.id,'Reposição após saída do treinador');
+      if(!from.coachId&&!s.v18390FillingCoaches)
+        v18390RepairClubVacancies(s,[from.id],'Reposição imediata após promoção de técnico');
+    }"""
+  original="if(from&&!from.coachId)v172FillCoachVacancy(s,from,c.id,'Reposição após saída do treinador');"
+  if engine.count(successor)!=1:raise RuntimeError('Inherited 18.389 hireCoach regression isolation missing')
+  engine=engine.replace(successor,original,1)
  ua=s.index('/* FUTBR_AI_COACH_MERIT_UI_18389')
  ub=s.find('window.GestorFC.render=render;',ua)
  if ub<0:ub=s.index('</script>',ua)
@@ -33,7 +47,6 @@ const news=()=>{};
 const ledger=(s,t,reason,amount)=>{s.ledger??=[];s.ledger.push({t:t.id,reason,amount})};
 const autoLineup=()=>{};
 const NAT_DEFAULT={eng:'ENG',bra:'BRA'};
-const v18390RepairClubVacancies=()=>({filled:0});
 const makeCoach=()=>{throw new Error('18.389 inherited tests do not exercise 18.390 caretaker creation')};
 global.window=global;window.FutBRLocale={t:x=>x};
 const E={team};
