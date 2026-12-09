@@ -55,6 +55,8 @@ function v641AssignNationalCoach(s,code,c,reason){
 """
  check=r"""
 const beforeHistory=JSON.stringify(state.v640National.history);
+// Production v737NationalProfileHTML calls v640EnsureState before rendering.
+v640EnsureState(state);
 const squad=v737NationalProfileHTML('FRA');
 assert(squad.includes('Atleta da França'),'Native player row must be rendered');
 assert(squad.includes('data-action="coach-profile" data-coach="cReal"'),'Linked club manager must be clickable');
