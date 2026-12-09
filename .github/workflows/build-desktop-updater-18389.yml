@@ -161,7 +161,7 @@ jobs:
       - name: Hold publication until the earlier 18.388 release attempt has finished
         shell: pwsh
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $deadline = [DateTime]::UtcNow.AddMinutes(60)
           $prev = $null
