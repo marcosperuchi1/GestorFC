@@ -1,0 +1,38 @@
+name: Verify inherited 18.389 AI manager regressions under 18.390
+on:
+  push:
+    branches: [fix/desktop-18390-national-goals-layout-coach-flags]
+    paths:
+      - '.github/scripts/test_ai_coach_career_merit_18389.py'
+      - '.github/workflows/test-inherited-coach-18390.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Extract real engine, apply both versions and test both contracts separately
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/test_ai_coach_career_merit_18389.py
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,io,sys
+          p=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(x.read_bytes() for x in p))) as z:
+           source=z.read(next(x for x in z.namelist() if x.endswith('/src/index.html'))).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_ai_coach_career_merit_18389 import patch as v389
+          from fix_national_coach_vacancies_18390 import patch as v390
+          source=v390(v389(source))
+          root=Path('/tmp/combined-coaches-18390');(root/'src').mkdir(parents=True,exist_ok=True)
+          (root/'src/index.html').write_text(source,encoding='utf-8')
+          PY
+          python .github/scripts/test_ai_coach_career_merit_18389.py /tmp/combined-coaches-18390
+          python .github/scripts/test_national_coach_vacancies_18390.py /tmp/combined-coaches-18390
