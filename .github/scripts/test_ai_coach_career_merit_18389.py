@@ -8,6 +8,9 @@ def main():
  a=s.index('/* FUTBR_AI_COACH_MERIT_18389')
  b=s.index('  function awardDomestic(s){',a)
  engine=s[a:b]
+ ua=s.index('/* FUTBR_AI_COACH_MERIT_UI_18389')
+ ub=s.index('window.GestorFC.render=render;',ua)
+ ui=s[ua:ub]
  for marker in ('function v18389CoachFit(s,t,c)','function v172FillCoachVacancy(s,t','function dismissCoach(s,t',
  'function hireCoach(s,t','function coachMarket(s)',"if(!v18389CoachFit(s,t,c).ok)return false;"):
   if marker not in engine:raise RuntimeError('Actual patched Engine missing '+marker)
@@ -23,6 +26,11 @@ const table=()=>[];
 const news=()=>{};
 const ledger=(s,t,reason,amount)=>{s.ledger??=[];s.ledger.push({t:t.id,reason,amount})};
 const autoLineup=()=>{};
+global.window=global;window.FutBRLocale={t:x=>x};
+const E={team};
+const esc=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let state=null;
+let v126CoachCareer=()=>'<div class="v126-timeline">Cargos do técnico</div>';
 function startCoachJob(s,c,t,reason){
  c.clubId=t.id;c.jobs??=[];c.jobs.unshift({year:s.year,day:s.day,club:t.id,clubName:t.name,reason});
  c.jobGames=0;c.recent=[];c.pressure=12;c.unemployedSince=null;
@@ -57,6 +65,13 @@ assert.equal(v18389CoachFit(s,improved,good).ok,true,'Strong recent results plus
 assert.equal(v18389CoachFit(s,bar,good).ok,false,'One good lower-level spell cannot leap to Barcelona');
 assert.equal(v18389CoachFit(s,improved,{...good,recent:[1,0,0,1,0,1,0,1],titles:[]}).ok,false,'Poor performance cannot justify promotion');
 assert.equal(v18389CoachFit(s,bar,{...veteran,real:false}).ok,false,'Untested fictional high-reputation manager blocked from giant');
+state=s;
+const poorMerit=v126CoachCareer(poor,null,null,null);
+assert(poorMerit.includes('Demissões consecutivas'),'Career screen must display consequences of repeated failures');
+assert(poorMerit.includes('Piast Gliwice'),'Career merit must reference actual previous club');
+assert(poorMerit.includes('Cargos do técnico'),'Existing career timeline must be preserved');
+const strongMerit=v126CoachCareer(good,mid,null,null);
+assert(strongMerit.includes('Campanha consistente'),'Career screen must display actual earned promotion eligibility');
 const backup=Object.keys(s.coaches).length;
 assert.equal(v172FillCoachVacancy(s,bar)?.id,'veteran','Fast emergency replacement honors merit');
 assert.equal(bar.coachId,'veteran');assert.equal(poor.clubId,null);
@@ -101,11 +116,11 @@ console.log(JSON.stringify({ok:true,version:'18.389.0',
  repeatedPoorClubStintsCannotLeadToBarcelona:true,similarLevelRecovery:true,
  earnedPromotionAfterGoodResults:true,eliteArchiveCoachConsidered:true,
  unprovenFictionalCoachNotElite:true,immediateVacancyUsesMerit:true,
- directHiringGuarded:true,mainMarketUsesMerit:true,priorJobHistoryPreserved:true,
+ directHiringGuarded:true,mainMarketUsesMerit:true,careerMeritVisible:true,priorJobHistoryPreserved:true,
  userCareerRulesUnchanged:true,closedCoachPool:true}));
 """
  with tempfile.TemporaryDirectory() as td:
-  file=Path(td)/'coach-merit.cjs';file.write_text(script+'\n'+engine+'\n'+checks,encoding='utf-8')
+  file=Path(td)/'coach-merit.cjs';file.write_text(script+'\n'+engine+'\n'+ui+'\n'+checks,encoding='utf-8')
   result=subprocess.run(['node',str(file)],capture_output=True,text=True,timeout=50)
   if result.returncode:raise RuntimeError('Actual-source AI coach test: '+result.stderr[-4900:])
   report=json.loads(result.stdout.strip().splitlines()[-1])
