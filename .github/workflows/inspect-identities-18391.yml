@@ -1,0 +1,52 @@
+name: Inspect 18.391 coach nationalities and generated-player suffixes
+on:
+  push:
+    branches: [fix/desktop-18391-coach-nations-player-names-clean-profile]
+    paths: ['.github/workflows/inspect-identities-18391.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read genuine source functions and coach seed representations
+        shell: bash
+        run: |
+          python - <<'PY'
+          import zipfile,io,re
+          from pathlib import Path
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(x.read_bytes() for x in parts))) as z:
+           s=z.read(next(x for x in z.namelist() if x.endswith('/src/index.html'))).decode('utf-8-sig')
+          print('SOURCE_SIZE',len(s))
+          def seek(token,limit=2,width=2900,lo=61500000,hi=72500000):
+           pos=[m.start() for m in re.finditer(re.escape(token),s) if lo<m.start()<hi]
+           print('FIND',repr(token),'COUNT',len(pos),'POS',pos[:8])
+           for p in pos[:limit]:print('CODE',repr(token),p,repr(s[max(p-220,0):p+width]))
+          for needle,limit,width in [
+           ('function createPlayer(',1,9000),('function localizeGenerated(',1,6500),
+           ('function makePlayer(',1,4700),('function createYouth(',1,4600),
+           ('function promoteYouth(',1,5000),('function youth',2,2800),
+           ('function makeCoach(',1,4700),('function v510FictionalCoachName(',1,3000),
+           ('function v151ApplyCoachSeed(',1,2200),('function v3CreateCareer(',1,9000),
+           ('function v641CoachProfile(',1,4200),('function v641NormalizeCoach(',1,2300),
+           ('function v166',2,1300),('function normName(',1,800),
+           ('function v18389CoachUiSummary(',1,2500),
+           ("'Felipe Barros 56'",2,300),('Moise Poida',2,500),
+           ('Ravinesh Kumar',2,500),('Asif Khan',2,500),
+           ('Kamal Prasad Bula',2,500),('NatCode=','',300),
+           ('natCode=','',300),
+           ('generatedIdentity',7,1200),('duplicateName',5,900),
+           ('duplicate',3,1200),('nameIndex',3,900),
+           ("name+' '+",6,850),('name +',6,850),
+           ('generatedPlayer',5,950),('fictionalName',4,950),
+           ('youthNames',4,1000),('v510Name',5,900),
+           ('function v731',2,900),
+          ]:
+           try:seek(needle,limit,width)
+           except Exception as e:print('EXCEPTION',needle,str(e))
+          PY
