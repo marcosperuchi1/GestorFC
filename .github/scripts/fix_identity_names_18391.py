@@ -128,7 +128,7 @@ if(typeof v18389PreviousCoachCareer==='function')
 window.GestorFC=window.GestorFC||{};
 window.GestorFC.identity391={version:'18.391.0',
   migration:v18391RepairSaveIdentities,
-  knownNationalityCorrections:Object.keys(V18391_COACH_NATIONALITIES).length,
+  knownNationalityCorrections:9,
   numericAcademySuffixDisabled:true,meritPolicyInternalOnly:true};
 """
 CSS=r"""
