@@ -8,6 +8,8 @@ def main():
  root=Path(sys.argv[1]);source=(root/'src/index.html').read_text(encoding='utf-8')
  a=source.index('/* FUTBR_NATIONAL_GOALS_LAYOUT_18390')
  b=source.index('window.GestorFC.render=render;',a)
+ nextFix=source.find('/* FUTBR_IDENTITY_SAVE_REPAIR_18391',a,b)
+ if nextFix>=0:b=nextFix
  script=source[a:b]
  css=re.search(r'<style id="futbr-national-goals-layout-18390">([\s\S]*?)</style>',source)
  if not css:raise RuntimeError('18.390 full-height roster CSS absent')
