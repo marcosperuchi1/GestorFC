@@ -1,0 +1,42 @@
+name: Preflight signed FutBR 18.391 publication gates
+on:
+  push:
+    branches: [fix/desktop-18391-coach-nations-player-names-clean-profile]
+    paths: ['.github/workflows/preflight-signed-18391.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify all release scripts preserve 18.390 signer/feed and include 18.391 tests
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18391.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          python .github/scripts/prepare_signed_release_18389.py
+          python .github/scripts/prepare_signed_release_18390.py
+          python .github/scripts/prepare_signed_release_18391.py
+          python - <<'PY'
+          from pathlib import Path
+          names=['make_desktop_update_release','verify_desktop_updater_signature',
+            'publish_signed_update_r2','verify_public_update','validate_nonblocking_startup_release']
+          for name in names:
+           p=Path('.github/scripts')/(name+'_18391.py')
+           s=p.read_text(encoding='utf-8')
+           assert '18.391.0' in s,name
+           print('GATE_READY',name,'chars',len(s))
+          rel=(Path('.github/scripts')/'make_desktop_update_release_18391.py').read_text(encoding='utf-8')
+          assert '18.391: nacionalidades corrigidas' in rel
+          ver=(Path('.github/scripts')/'validate_nonblocking_startup_release_18391.py').read_text(encoding='utf-8')
+          assert "'identity-names-18391-tests.json'" in ver
+          assert "'identity-names-18391-install.json'" in ver
+          assert "'desktop-version-18391-install.json'" in ver
+          assert "report.get('version')!='18.390.0'" in ver
+          print('ALL_18391_SIGNATURE_PUBLICATION_GATES_READY')
+          PY
