@@ -9,8 +9,16 @@ def main():
  b=source.index('  function awardDomestic(s)',a)
  engine=source[a:b]
  if engine.count('function v18390RepairClubVacancies(')!=1:raise RuntimeError('18.390 repair engine not integrated')
- for m in ("if(from&&!from.coachId){","v18390RepairClubVacancies(s,[from.id]","v18390RepairClubVacancies,v18391CanonicalCoachNat,v18391UniquePlayerName,awardDomestic"):
+ for m in ("if(from&&!from.coachId){","v18390RepairClubVacancies(s,[from.id]"):
   if m not in source:raise RuntimeError('18.390 critical coach path missing: '+m)
+ # This legacy regression runs at two stages: directly after installing
+ # 18.390 (before 18.391 exists), and after 18.391 in the signed-release
+ # workflow. Verify the exact export appropriate to each installed version.
+ legacy_export="v18390RepairClubVacancies,awardDomestic"
+ new_export="v18390RepairClubVacancies,v18391CanonicalCoachNat,v18391UniquePlayerName,awardDomestic"
+ expected=new_export if 'FUTBR_COACH_NATIONALITY_PLAYER_NAMES_18391' in source else legacy_export
+ if expected not in source:
+  raise RuntimeError('18.390 coach export mismatch for installed stage: '+expected)
  fixture=r"""
 const assert=require('node:assert/strict');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
