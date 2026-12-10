@@ -1,0 +1,46 @@
+name: Test 18.391 true coach nationality, academy names and old save migration
+on:
+  push:
+    branches: [fix/desktop-18391-coach-nations-player-names-clean-profile]
+    paths:
+      - '.github/scripts/fix_identity_names_18391.py'
+      - '.github/scripts/test_identity_names_18391.py'
+      - '.github/workflows/test-identity-names-18391.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Extract actual large football engine and apply versions 18.389 - 18.391
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/fix_identity_names_18391.py .github/scripts/test_identity_names_18391.py
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,sys
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in parts))) as z:
+           source=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_ai_coach_career_merit_18389 import patch as v389
+          from fix_national_coach_vacancies_18390 import patch as v390
+          from fix_identity_names_18391 import patch as v391
+          source=v391(v390(v389(source)))
+          root=Path('/tmp/futbr391')
+          (root/'src').mkdir(parents=True,exist_ok=True)
+          (root/'src/index.html').write_text(source,encoding='utf-8')
+          print('PRODUCTION_PATCHED_SOURCE',len(source))
+          PY
+          python .github/scripts/test_identity_names_18391.py /tmp/futbr391
+      - name: Verify old coach score and new succession logic remain compatible
+        shell: bash
+        run: |
+          python .github/scripts/test_ai_coach_career_merit_18389.py /tmp/futbr391
+          python .github/scripts/test_national_coach_vacancies_18390.py /tmp/futbr391
