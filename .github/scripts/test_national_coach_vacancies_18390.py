@@ -9,7 +9,7 @@ def main():
  b=source.index('  function awardDomestic(s)',a)
  engine=source[a:b]
  if engine.count('function v18390RepairClubVacancies(')!=1:raise RuntimeError('18.390 repair engine not integrated')
- for m in ("if(from&&!from.coachId){","v18390RepairClubVacancies(s,[from.id]","v18390RepairClubVacancies,awardDomestic"):
+ for m in ("if(from&&!from.coachId){","v18390RepairClubVacancies(s,[from.id]","v18390RepairClubVacancies,v18391CanonicalCoachNat,v18391UniquePlayerName,awardDomestic"):
   if m not in source:raise RuntimeError('18.390 critical coach path missing: '+m)
  fixture=r"""
 const assert=require('node:assert/strict');
