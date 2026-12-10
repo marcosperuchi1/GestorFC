@@ -28,6 +28,9 @@ jobs:
            print('FIND',repr(token),'COUNT',len(pos),'POS',pos[:8])
            for p in pos[:limit]:print('CODE',repr(token),p,repr(s[max(p-220,0):p+width]))
           for needle,limit,width in [
+           ('function v4_createPlayer(',1,6000),('function v3LocalizeGenerated(',1,6500),
+           ('function v2_createPlayer(',1,6000),('function v1_makePlayer(',1,5000),
+           ('function v2_makeName(',1,4000),('function v4_makeName(',1,3800),
            ('function createPlayer(',1,9000),('function localizeGenerated(',1,6500),
            ('function makePlayer(',1,4700),('function createYouth(',1,4600),
            ('function promoteYouth(',1,5000),('function youth',2,2800),
