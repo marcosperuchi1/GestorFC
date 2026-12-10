@@ -1,0 +1,45 @@
+name: Preflight exact 18.391 sequential installer scripts
+on:
+  push:
+    branches: [fix/desktop-18391-coach-nations-player-names-clean-profile]
+    paths:
+      - '.github/workflows/test-staged-patches-18391.yml'
+      - '.github/scripts/test_national_coach_vacancies_18390.py'
+      - '.github/scripts/fix_identity_names_18391.py'
+      - '.github/scripts/test_identity_names_18391.py'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Reproduce 18.389 to 18.390 to 18.391 installation and run test at EACH stage
+        shell: bash
+        run: |
+          python - <<'PY'
+          import zipfile,io,subprocess,sys
+          from pathlib import Path
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(x.read_bytes() for x in parts))) as z:
+           html=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_ai_coach_career_merit_18389 import patch as v389
+          from fix_national_coach_vacancies_18390 import patch as v390
+          from fix_identity_names_18391 import patch as v391
+          root=Path('/tmp/staged-391');(root/'src').mkdir(parents=True,exist_ok=True)
+          def persist(stage):
+           (root/'src/index.html').write_text(html,encoding='utf-8')
+           print('STAGE',stage,'bytes',len(html),flush=True)
+          def run(test):
+           subprocess.run([sys.executable,'.github/scripts/'+test+'.py',str(root)],check=True)
+          html=v389(html);persist('18.389');run('test_ai_coach_career_merit_18389')
+          html=v390(html);persist('18.390');run('test_national_coach_vacancies_18390')
+          html=v391(html);persist('18.391');run('test_national_coach_vacancies_18390');run('test_identity_names_18391')
+          print('ALL_STAGED_PATCH_TESTS_PASSED',flush=True)
+          PY
