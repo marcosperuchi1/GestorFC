@@ -28,7 +28,8 @@ def main():
  prospect_end=html.index('  function academyTrain(s,t){',prospect_start)
  prospect=html[prospect_start:prospect_end]
  ui_start=html.index('/* FUTBR_IDENTITY_SAVE_REPAIR_18391')
- ui_end=html.index('window.GestorFC.render=render;',ui_start)
+ ui_end=html.find('window.GestorFC.render=render;',ui_start)
+ if ui_end<0:ui_end=html.index('</script>',ui_start)
  ui=html[ui_start:ui_end]
  fixture=r"""
 const assert=require('node:assert/strict');
