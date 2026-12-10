@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/scripts/fix_identity_names_18391.py'
       - '.github/scripts/test_identity_names_18391.py'
+      - '.github/scripts/test_national_coach_vacancies_18390.py'
       - '.github/workflows/test-identity-names-18391.yml'
   workflow_dispatch:
 permissions: {contents: read}
