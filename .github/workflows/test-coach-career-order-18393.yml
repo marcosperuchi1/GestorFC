@@ -1,0 +1,40 @@
+name: Test 18.393 coach career chronology on genuine game source
+on:
+  push:
+    branches: [fix/desktop-18393-coach-career-timeline-order]
+    paths:
+      - '.github/scripts/fix_coach_career_order_18393.py'
+      - '.github/scripts/test_coach_career_order_18393.py'
+      - '.github/workflows/test-coach-career-order-18393.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Validate original 12.6 timeline from packaged production source
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/fix_coach_career_order_18393.py .github/scripts/test_coach_career_order_18393.py
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,sys
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in parts))) as z:
+           html=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          from fix_coach_career_order_18393 import patch
+          assert html.count("rows.sort((a,b)=>b.year-a.year||(a.type==='national'?1:-1));")==1
+          original=html.replace('</body>','<!-- FUTBR_SYNC_PERCENT_ONLY_18392 --></body>')
+          patched=patch(original)
+          root=Path('/tmp/futbr-18393');(root/'src').mkdir(parents=True,exist_ok=True)
+          (root/'src/index.html').write_text(patched,encoding='utf-8')
+          print('ACTUAL_SOURCE_PATCHED',len(patched))
+          PY
+          python .github/scripts/test_coach_career_order_18393.py /tmp/futbr-18393
