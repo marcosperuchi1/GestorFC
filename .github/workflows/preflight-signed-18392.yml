@@ -1,0 +1,43 @@
+name: Preflight signed FutBR 18.392 update gates
+on:
+  push:
+    branches: [fix/desktop-18392-sync-progress-percent-only]
+    paths: ['.github/workflows/preflight-signed-18392.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Derive all 18.392 signed release scripts with inherited 18.391 gates
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18392.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          python .github/scripts/prepare_signed_release_18389.py
+          python .github/scripts/prepare_signed_release_18390.py
+          python .github/scripts/prepare_signed_release_18391.py
+          python .github/scripts/prepare_signed_release_18392.py
+          python - <<'PY'
+          from pathlib import Path
+          expected=['make_desktop_update_release','verify_desktop_updater_signature',
+            'publish_signed_update_r2','verify_public_update','validate_nonblocking_startup_release']
+          for name in expected:
+           file=Path('.github/scripts')/(name+'_18392.py')
+           s=file.read_text(encoding='utf-8')
+           assert '18.392.0' in s,name
+           print('GATE_READY',file,len(s))
+          note=(Path('.github/scripts')/'make_desktop_update_release_18392.py').read_text(encoding='utf-8')
+          assert '18.392: durante a sincronização' in note
+          gate=(Path('.github/scripts')/'validate_nonblocking_startup_release_18392.py').read_text(encoding='utf-8')
+          assert "'sync-percent-only-18392-tests.json'" in gate
+          assert "'sync-percent-only-18392-install.json'" in gate
+          assert "'desktop-version-18392-install.json'" in gate
+          assert "report.get('version')!='18.391.0'" in gate
+          print('ALL_18392_SIGNING_GATES_READY')
+          PY
