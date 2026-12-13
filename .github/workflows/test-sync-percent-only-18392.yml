@@ -1,0 +1,44 @@
+name: Test FutBR 18.392 percent-only career sync display
+on:
+  push:
+    branches: [fix/desktop-18392-sync-progress-percent-only]
+    paths:
+      - '.github/scripts/set_sync_percent_only_18392.py'
+      - '.github/scripts/test_sync_percent_only_18392.py'
+      - '.github/workflows/test-sync-percent-only-18392.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Extract exact original overlay and original real 18.360 progress callback
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/set_sync_percent_only_18392.py .github/scripts/test_sync_percent_only_18392.py
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,sys
+          parts=sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*'))
+          with zipfile.ZipFile(io.BytesIO(b''.join(p.read_bytes() for p in parts))) as z:
+           original=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          import importlib.util
+          path=Path('.github/scripts/optimize_vacation_finalize_18360.py')
+          spec=importlib.util.spec_from_file_location('futbr18360',path)
+          patch=importlib.util.module_from_spec(spec);spec.loader.exec_module(patch)
+          start=original.index('function v18119PaintSeasonTransfer(){')
+          end=original.index('function v18119BeginSeasonTransfer(){',start)
+          original_overlay=original[start:end]
+          fixture='<html><body><script>\n'+patch.TRANSFER_PROGRESS+'\n'+original_overlay+'\nfunction v18119BeginSeasonTransfer(){}\n</script></body></html>'
+          root=Path('/tmp/futbrsync18392');(root/'src').mkdir(parents=True,exist_ok=True)
+          (root/'src/index.html').write_text(fixture,encoding='utf-8')
+          print('ORIGINAL_SOURCE_REUSED',len(patch.TRANSFER_PROGRESS),len(original_overlay))
+          PY
+          python .github/scripts/set_sync_percent_only_18392.py /tmp/futbrsync18392
+          python .github/scripts/test_sync_percent_only_18392.py /tmp/futbrsync18392
