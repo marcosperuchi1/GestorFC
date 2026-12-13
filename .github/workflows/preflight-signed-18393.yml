@@ -1,0 +1,46 @@
+name: Preflight signed release and inherited regressions 18.393
+on:
+  push:
+    branches: [fix/desktop-18393-coach-career-timeline-order]
+    paths:
+      - '.github/workflows/preflight-signed-18393.yml'
+      - '.github/scripts/prepare_signed_release_18393.py'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Compile and derive original signing integrity checks through 18.393
+        shell: bash
+        run: |
+          python -m py_compile .github/scripts/*18393.py
+          python .github/scripts/prepare_signed_release_18387.py
+          python .github/scripts/prepare_signed_release_18388.py
+          python .github/scripts/prepare_signed_release_18389.py
+          python .github/scripts/prepare_signed_release_18390.py
+          python .github/scripts/prepare_signed_release_18391.py
+          python .github/scripts/prepare_signed_release_18392.py
+          python .github/scripts/prepare_signed_release_18393.py
+          python - <<'PY'
+          from pathlib import Path
+          names=['make_desktop_update_release','verify_desktop_updater_signature',
+           'publish_signed_update_r2','verify_public_update','validate_nonblocking_startup_release']
+          for name in names:
+           p=Path('.github/scripts')/(name+'_18393.py')
+           s=p.read_text(encoding='utf-8')
+           assert '18.393.0' in s,name
+           print('READY',name,len(s))
+          validator=(Path('.github/scripts')/'validate_nonblocking_startup_release_18393.py').read_text(encoding='utf-8')
+          for name in ('coach-career-order-18393-install.json','coach-career-order-18393-tests.json',
+                       'desktop-version-18393-install.json'):
+           assert name in validator,name
+          assert "report.get('version')!='18.392.0'" in validator
+          notes=(Path('.github/scripts')/'make_desktop_update_release_18393.py').read_text(encoding='utf-8')
+          assert '18.393: a aba Carreira' in notes
+          print('ALL_18_393_SIGNED_RELEASE_GATES_OK')
+          PY
