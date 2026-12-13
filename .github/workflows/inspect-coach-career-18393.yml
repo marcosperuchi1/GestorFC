@@ -1,0 +1,54 @@
+name: Audit coach career events, reason associations and chronology 18.393
+on:
+  push:
+    branches: [fix/desktop-18393-coach-career-timeline-order]
+    paths: [".github/workflows/inspect-coach-career-18393.yml"]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Print exact coach history lifecycle and rendering from original source
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io,zipfile,re
+          from pathlib import Path
+          archive=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(archive)) as z:
+           source=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          def matches(term,limit=3,width=7300,lo=0,hi=None):
+           points=[m.start() for m in re.finditer(re.escape(term),source) if lo<=m.start()<(hi or len(source))]
+           print('MATCH',repr(term),'COUNT',len(points),'INDEXES',points[:12])
+           for at in points[-limit:]:
+            print('SOURCE',repr(term),'AT',at,repr(source[max(0,at-340):at+width]))
+          for term,n,width in [
+           ('function v126CoachCareer(',2,13500),
+           ('function v126ShowCoach(',1,4300),
+           ('function startCoachJob(',2,6900),
+           ('function dismissCoach(',1,4500),
+           ('function hireCoach(',1,5800),
+           ('function makeCoach(',1,3800),
+           ('function v641AssignNationalCoach(',1,6300),
+           ('function v641ReleaseNationalCoach(',1,3700),
+           ('function v641CoachProfile(',1,3600),
+           ('function v641MaybeRotateNationalCoaches(',1,5800),
+           ('jobs.unshift(',12,1650),
+           ('.jobs.push(',12,1150),
+           ('.jobs.sort(',7,1300),
+           ('.jobs.reverse(',5,1300),
+           ('endDay:',6,900),
+           ('endYear:',7,850),
+           ("startCoachJob(s,",5,1000),
+           ('v126CoachCareer=',4,1400),
+           ('careerHistory',4,1200),
+           ('coachMoves.unshift(',12,1150),
+           ("'Aceitou proposta",8,900),
+           ("'Aceitou a seleção",8,900),
+          ]:matches(term,n,width)
+          PY
