@@ -1,0 +1,55 @@
+name: Inspect actual career sync player count UI before v18.392
+on:
+  push:
+    branches: [fix/desktop-18392-sync-progress-percent-only]
+    paths: ['.github/workflows/inspect-sync-status-18392.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Read original UI, sync callbacks and later source overrides
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import io,zipfile,re
+          raw=b''.join(p.read_bytes() for p in sorted(Path('.').glob('FutBR_Manager_Desktop_RC1_TAURI_SOURCE.zip.part*')))
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+           source=z.read(next(n for n in z.namelist() if n.endswith('/src/index.html'))).decode('utf-8-sig')
+          print('SOURCE_SIZE',len(source))
+          patterns=[
+           'Sincronizando jogadores',
+           'Sincronizando a carreira',
+           'Histórico e salvamento preservados.',
+           'Sincronizando jogadores ',
+           'Sincronizando jogadores\u00a0',
+           '202.532',
+           'v53SyncStatus',
+           'v53Sync',
+           'v18382Pct',
+           'syncProgress',
+           'onSyncProgress',
+           'syncing players',
+          ]
+          for term in patterns:
+           positions=[m.start() for m in re.finditer(re.escape(term),source,re.IGNORECASE)]
+           print('MATCH',repr(term),'COUNT',len(positions),'OFFSETS',positions[:30])
+           for p in positions[:7]:
+            print('CONTEXT',repr(term),p,repr(source[max(0,p-1250):p+1250]))
+          print('====PATCH SCRIPT REFERENCES====')
+          for f in Path('.github/scripts').glob('*.py'):
+           if not ('sync' in f.name.lower() or 'save' in f.name.lower() or 'career' in f.name.lower() or 'startup' in f.name.lower()):
+            continue
+           s=f.read_text(encoding='utf-8',errors='replace')
+           for token in ('Sincronizando jogadores','Histórico e salvamento preservados','Sincronizando a carreira','v53SyncStatus'):
+            if token in s:
+             print('PATCH_FILE',f.name,'MATCH',token)
+             for m in list(re.finditer(re.escape(token),s))[:4]:
+              print('PATCH_CONTEXT',f.name,m.start(),repr(s[max(0,m.start()-470):m.start()+530]))
+          PY
