@@ -35,7 +35,7 @@ jobs:
           start=original.index('function v18119PaintSeasonTransfer(){')
           end=original.index('function v18119BeginSeasonTransfer(){',start)
           original_overlay=original[start:end]
-          fixture='<html><body><script>\n'+patch.TRANSFER_PROGRESS+'\n'+original_overlay+'\nconst v18119SeasonTransfer={active:false};\nfunction v18119BeginSeasonTransfer(){}\n</script></body></html>'
+          fixture='<html><body><script>\n'+patch.TRANSFER_PROGRESS+'\nconst v18119SeasonTransfer={active:false};\n'+original_overlay+'\nfunction v18119BeginSeasonTransfer(){}\n</script></body></html>'
           root=Path('/tmp/futbrsync18392');(root/'src').mkdir(parents=True,exist_ok=True)
           (root/'src/index.html').write_text(fixture,encoding='utf-8')
           print('ORIGINAL_SOURCE_REUSED',len(patch.TRANSFER_PROGRESS),len(original_overlay))
