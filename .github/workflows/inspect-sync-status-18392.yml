@@ -42,6 +42,18 @@ jobs:
            print('MATCH',repr(term),'COUNT',len(positions),'OFFSETS',positions[:30])
            for p in positions[:7]:
             print('CONTEXT',repr(term),p,repr(source[max(0,p-1250):p+1250]))
+          print('====ALL-SCRIPT LITERAL REFERENTS====')
+          for f in Path('.github').rglob('*'):
+           if f.suffix.lower() not in ('.py','.js','.ts','.ps1','.html','.yml','.yaml'):
+            continue
+           try:t=f.read_text(encoding='utf-8')
+           except Exception:continue
+           tokens=['Sincronizando jogadores','Sincronizando a carreira','Histórico e salvamento','Hist.rico e salvamento','preservados.','jogadores '+ "'+","syncing players","v18119PaintSeasonTransfer"]
+           for token in tokens:
+            matches=list(re.finditer(re.escape(token),t,re.IGNORECASE))
+            if not matches:continue
+            print('FILE',f.as_posix(),'TOKEN',repr(token),'COUNT',len(matches))
+            for m in matches[:4]:print('FILE_CONTEXT',f.as_posix(),m.start(),repr(t[max(0,m.start()-450):m.start()+650]))
           print('====PATCH SCRIPT REFERENCES====')
           for f in Path('.github/scripts').glob('*.py'):
            if not ('sync' in f.name.lower() or 'save' in f.name.lower() or 'career' in f.name.lower() or 'startup' in f.name.lower()):
