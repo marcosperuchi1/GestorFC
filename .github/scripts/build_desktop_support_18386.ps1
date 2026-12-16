@@ -441,7 +441,10 @@ Run-Python '.github/scripts/test_sync_percent_only_18392.py'
 Run-Python '.github/scripts/set_desktop_version_18392.py'
 Run-Python '.github/scripts/fix_coach_career_order_18393.py'
 Run-Python '.github/scripts/test_coach_career_order_18393.py'
-Run-Python '.github/scripts/set_desktop_version_18393.py'")
+Run-Python '.github/scripts/set_desktop_version_18393.py'
+Run-Python '.github/scripts/fix_career_start_preview_18394.py'
+Run-Python '.github/scripts/test_career_start_preview_18394.py'
+Run-Python '.github/scripts/set_desktop_version_18394.py'")
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_season_sync_18310.py'")) { throw 'Otimizacao de ferias ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/fix_new_season_vacation_18311.py'")) { throw 'Hotfix 18.311 ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_rankings_finals_18312.py'")) { throw 'Arquitetura 18.312 ausente.' }
