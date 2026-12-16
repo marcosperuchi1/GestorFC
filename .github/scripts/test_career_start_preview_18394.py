@@ -23,6 +23,7 @@ window.__careerPreviewTest18394={
   }
   v643StartMode='club';renderWelcome();
  },
+ openFree(){v548Session={...v548Session,plan:'free'};renderWelcome();},
  refresh(){renderClubPreview();},
  render(){renderWelcome();},
  mode(){return v643WelcomeMode();},
@@ -89,6 +90,8 @@ def main():
     assert card.locator('.v742-crest-stack,.v738-start-metrics,.v746-selected-preview').count()==0
     assert not page.locator('#v643-national-preview').is_visible()
     assert not page.locator('.welcome .setup-card .country-filters').first.is_visible()
+    assert not page.locator('.welcome #v674-club-trigger').is_visible()
+    assert page.evaluate('()=>window.__careerPreviewTest18394.mode()')=='national'
     assert name not in card.inner_text(), card.inner_text()
     return wanted
    first=national_snapshot();checks['clickClubToNationalImmediate']=True
@@ -118,6 +121,11 @@ def main():
    page.set_viewport_size({'width':1366,'height':768});page.wait_for_timeout(150)
    (root/'artifacts').mkdir(exist_ok=True)
    page.screenshot(path=str(root/'artifacts/career-start-preview-18394.png'),full_page=True)
+   if 'freeNationalStartBlocked:true' in source:
+    page.evaluate('()=>window.__careerPreviewTest18394.openFree()');page.wait_for_timeout(350)
+    assert page.locator('.welcome [data-v643-start="national"]').count()==0
+    assert page.evaluate('()=>window.__careerPreviewTest18394.mode()')=='club'
+    checks['freePlanStillCannotStartNational']=True
   except Exception:
    print('BROWSER_ERRORS',errors[-15:],flush=True)
    try: print('DOM',page.locator('body').inner_text()[:1800],flush=True)
