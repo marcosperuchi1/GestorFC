@@ -107,8 +107,8 @@ def executable_inventory(html):
         if is_main:main+=1
         # Only these exact two version-bridge declarations are allowed to
         # change in non-main scripts during the later version bumps.
-        normalized=re.sub(r"const EDITION='18\.(?:393|394|395|396)\.0';","const EDITION='VERSION_BRIDGE';",body)
-        normalized=re.sub(r"window\.GestorFC\.version='18\.(?:393|394|395|396)\.0';window\.GestorFC\.visualVersion='18\.(?:393|394|395|396)\.0';",
+        normalized=re.sub(r"const EDITION='18\.(?:393|394|395|396|397)\.0';","const EDITION='VERSION_BRIDGE';",body)
+        normalized=re.sub(r"window\.GestorFC\.version='18\.(?:393|394|395|396|397)\.0';window\.GestorFC\.visualVersion='18\.(?:393|394|395|396|397)\.0';",
                           "window.GestorFC.version='VERSION_BRIDGE';window.GestorFC.visualVersion='VERSION_BRIDGE';",normalized)
         rows.append({'attrs':attrs,'id':ident.group(1) if ident else None,'main':is_main,
                      'sha256':None if is_main else hashlib.sha256(normalized.encode('utf-8')).hexdigest()})
