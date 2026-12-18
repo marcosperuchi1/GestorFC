@@ -37,7 +37,7 @@ def verify_candidate_reports(root):
     source=(root/"src/index.html").read_text(encoding="utf8")
     require(hashlib.sha256(source.encode("utf8")).hexdigest()==digest,"Final packaged HTML changed")
     gates={
-      "competition-pyramid-18397-tests.json": (VERSION,("ok","completeCatalogCalendar","actualRoundRobin","exactBrazilGroups","originalIdsPreserved","smallLeagueProgression","closedMlsMovement","legacySingletonAtSeasonSetup","actualNewCalendar","provisionalRostersPrebuilt")),
+      "competition-pyramid-18397-tests.json": (VERSION,("ok","completeCatalogCalendar","actualRoundRobin","exactBrazilGroups","originalIdsPreserved","smallLeagueProgression","closedMlsMovement","legacySingletonAtSeasonSetup","actualNewCalendar","seasonRostersPrebuilt","crestsOffline")),
       "loan-offer-round-18396-tests.json": ("18.396.0",("ok","actualPostRoundHook","originalTransferPriority","offersBeforeNextFrame","readFlagSurvivesPackedReload","noRepeatedSeenOffer","newOffersOnly","acceptRejectThroughRealClicks","decisionDeferredWithoutLoss","manualInbox","settingRespected")),
       "player-loans-18395-tests.json": ("18.395.0",("ok","originalEngineExecuted","salarySplitExact","packedLoanData","noDuplicateOrLostPlayer","automaticReturnAndDismissedManager","offerAcceptReject","borrowFromAI","mainGameScriptSyntax")),
       "player-loans-ui-18395-tests.json": ("18.395.0",("ok","originalClickDispatch","listingAcceptance","borrowing","activeManagerRendered")),

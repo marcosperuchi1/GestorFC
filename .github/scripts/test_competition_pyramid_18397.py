@@ -59,11 +59,21 @@ def main():
  old_ids=sorted(t['id'] for t in clubs if t['id'] not in new)
  assert len(old_ids)==install['originalClubCount']
  assert hashlib.sha256('\n'.join(old_ids).encode('utf8')).hexdigest()==install['originalIdsSha256']
+ identities=set()
  for id,r in bootstrap.items():
-  assert r['prebuiltInitial'] and len(r['_p'])==36
-  assert all(p[12]['real'] is False and p[12]['supportFictional'] for p in r['_p'])
-  assert sum(p[14]==0 for p in r['_p'])==22 and sum(p[14]==2 for p in r['_p'])==8
-  for role,minimum in {'GOL':2,'ZAG':3,'LAT':3,'VOL':2,'MEI':3,'ATA':3}.items():assert sum(p[1]==role and p[14]==0 for p in r['_p'])>=minimum
+  assert r['prebuiltInitial'] and 22<=len(r['_p'])<=32
+  assert all(p[12]['real'] is True and not p[12].get('supportFictional') for p in r['_p'])
+  assert all(35<=p[4]<=95 and p[8].startswith('v18397:') for p in r['_p'])
+  for p in r['_p']:
+   assert p[8] not in identities
+   identities.add(p[8])
+  for role,minimum in {'GOL':2,'ZAG':3,'LAT':3,'VOL':2,'MEI':3,'ATA':3}.items():assert sum(p[1]==role for p in r['_p'])>=minimum
+ badges=json.JSONDecoder().raw_decode(source.split('v18397SeasonCrests=',1)[1])[0]
+ assert set(badges)==new
+ for id,b in badges.items():
+  assert b['offlineAsset']
+  assert hashlib.sha256((root/'src'/b['url']).read_bytes()).hexdigest()==b['sha256']
+ assert len({b['sha256'] for b in badges.values()})==60
  groups=[[t['id'] for t in sorted((t for t in clubs if t.get('v18397BrazilDGroup')==g),key=lambda t:t['v18397BrazilDSlot'])] for g in range(1,17)]
  assert all(len(g)==6 for g in groups)
  a=source.index('const Engine = (() => {');b=source.index("if(typeof module!=='undefined'&&module.exports)",a);engine=source[a:b]
@@ -77,7 +87,11 @@ def main():
   proc=subprocess.run(['node',str(d/'test.cjs')],capture_output=True,text=True,timeout=120)
   if proc.returncode:raise RuntimeError(proc.stderr[-6000:])
   report=json.loads(proc.stdout.strip().splitlines()[-1])
- report['provisionalRostersPrebuilt']=True
+ proc=subprocess.run(['node','--max-old-space-size=3800',str(Path(__file__).with_name('test_new_clubs_18397.cjs').resolve()),str(root.resolve())],capture_output=True,text=True,timeout=180)
+ if proc.returncode:raise RuntimeError(proc.stdout[-2000:]+proc.stderr[-5000:])
+ engine_report=json.loads((root/'roster-engine-18397.json').read_text())
+ report.update(seasonRostersPrebuilt=True,crestsOffline=True,seasonPlayerRecords=len(identities),badgeCount=len(badges),rosterEngine=engine_report)
+
  report['sourceSha256']=hashlib.sha256(source.encode('utf8')).hexdigest()
  (root/'competition-pyramid-18397-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

@@ -1,5 +1,5 @@
 """Initial 2026 Brazil and 2026/27 European memberships, with save-safe progression.
-Exactly matched existing identities keep their original IDs; new identities are provisional rosters.
+Exactly matched existing identities keep their original IDs; new squads use a season snapshot.
 """
 from pathlib import Path
 import hashlib, json, re, sys, unicodedata
@@ -79,8 +79,8 @@ def update_catalog(w):
  def add(country,name,division,url):
   ident='v18397_'+country+'_'+key(name)
   if ident in {c['id'] for c in clubs}:raise RuntimeError('New ID collision: '+ident)
-  # These are real participating club identities, without an asserted authentic squad or crest.
-  rec=dict(id=ident,name=name,short=''.join(x[0] for x in name.split() if x)[:4].upper() if ' ' in name else name[:3].upper(),country=country,division=division,base=48 if country=='bra' else 57,color='#56738b',aliases=[name],balance=250000,capacity=3000,city='',crestVerified=False,stadiumEstimated=True,sourceClubCatalog=url,catalogStatus='Participação confirmada; elenco inicial simulado, força/estádio estimados e escudo pendente.',v18397ProvisionalRoster=True)
+  # Season data is joined by immutable catalog ID before serialization.
+  rec=dict(id=ident,name=name,short=''.join(x[0] for x in name.split() if x)[:4].upper() if ' ' in name else name[:3].upper(),country=country,division=division,base=48 if country=='bra' else 57,color='#56738b',aliases=[name],balance=250000,capacity=3000,city='',crestVerified=False,stadiumEstimated=True,sourceClubCatalog=url)
   clubs.append(rec);new.append(ident);return rec
  def assign(t,co,d):
   if t['country']!=co or t['division']!=d:
@@ -123,34 +123,13 @@ def update_catalog(w):
  assign(sole,'sol',3);sole['v18397AdaptedDivision']=True
  if not old_ids.issubset({c['id'] for c in clubs}) or len({c['id'] for c in clubs})!=len(clubs):raise RuntimeError('Catalog ID integrity')
  return dict(newClubIds=new,moved=moved,archivedIds=archived,originalClubCount=len(old_ids),originalIdsSha256=hashlib.sha256("\n".join(sorted(old_ids)).encode("utf8")).hexdigest())
-def provisional_rosters(w,ids):
- # Deterministic original fictional names and prebuilt senior/reserve/youth groups.
- # No source/provider/player IDs and no player is marked as a verified real identity.
- languages={
- 'bra':('Lucas Pedro Rafael Caio Davi Mateus Igor Gabriel João Bruno André Murilo Felipe Vitor Renato Daniel','Almeida Ribeiro Costa Ferreira Santos Carvalho Rocha Mendes Duarte Nunes Barros Lima Teixeira Pereira Martins Azevedo'),
- 'eng':('Oliver James Ethan Noah Jack Harry Liam Leo Oscar Arthur Theo Alfie Isaac George Henry Charlie','Miller Walker Harris Clarke Hall Wright Turner Cooper Morgan Hughes Wood Taylor Wilson Baker King Green'),
- 'ger':('Lukas Leon Jonas Felix Paul Emil Moritz Elias Finn Julian Tim Niklas Max Oskar Noah Anton','Weber Fischer Wagner Becker Hoffmann Schulz Koch Richter Klein Wolf Neumann Schwarz Braun Krüger Hartmann Keller'),
- 'fra':('Louis Jules Hugo Gabriel Arthur Léo Nathan Adam Lucas Sacha Paul Maël Théo Raphaël Victor Antoine','Moreau Dubois Laurent Simon Petit Leroy Roux David Bertrand Fournier Girard Bonnet Dupont Faure Robin Vincent'),
- 'esp':('Mateo Hugo Lucas Martín Daniel Pablo Álvaro Adrián Diego Mario Sergio Jorge Marcos Iván Javier Miguel','García Martín López Sánchez Romero Torres Ruiz Díaz Navarro Gil Molina Ortega Rubio Castro Ortiz Delgado'),
- 'por':('João Duarte Diogo Pedro Tomás Miguel Tiago André Afonso Luís Gonçalo Rodrigo Vasco Martim Rafael Hugo','Silva Santos Ferreira Costa Pereira Oliveira Sousa Rodrigues Martins Almeida Gomes Lopes Fernandes Rocha Ribeiro Pinto'),
- 'tur':('Emir Arda Deniz Kerem Eren Mert Kaan Burak Barış Emre Can Ozan Onur Alp Yasin Berk','Yılmaz Kaya Demir Çelik Şahin Yıldız Aydın Özdemir Arslan Doğan Kılıç Koç Kurt Özkan Şimşek Polat'),
- }
- nat={c['id']:c.get('natCode','UNK') for c in w['countries']}
- roles=['GOL']*3+['ZAG']*4+['LAT']*4+['VOL']*3+['MEI']*4+['ATA']*4+['GOL','ZAG','LAT','VOL','MEI','ATA']+['GOL','ZAG','LAT','VOL','MEI','MEI','ATA','ATA']
- out={}
- for index,t in enumerate(x for x in w['clubs'] if x['id'] in ids):
-  f,l=(x.split() for x in languages[t['country']]);rows=[]
-  for i,role in enumerate(roles):
-   k=(index*37+i*7)%256;name=f[k%16]+' '+l[k//16];group=0 if i<22 else 3 if i<28 else 2;age=21+(k%9) if group==0 else 19+k%5 if group==3 else 16+k%3
-   rating=max(35,t['base']-(0 if group==0 else 5 if group==3 else 9)+(k%5)-2)
-   extra=dict(real=False,supportFictional=True,initialFiller=True,identityStatus='fictional-support',localized=True,nationalityKnown=True,star=False,starCandidate=False)
-   rows.append([name,role,age,nat[t['country']],rating,0,None,None,None,None,None,None,extra,None,group,rating+3])
-  out[t['id']]=dict(_p=rows,prebuiltInitial=True,status='generated',coverage='fictional-offline-fallback',source='FutBR Manager - elenco simulado de suporte 18.397',note='Elenco fictício de suporte; não representa o elenco real confirmado.')
- return out
-def patch(html):
+from catalog_squads_18397 import integrate
+def patch(html,root):
  prefix='const WorldCatalog = ';start=html.index(prefix)+len(prefix);end=html.index(';\n',start)
- w=json.loads(html[start:end]);report=update_catalog(w);html=html[:start]+json.dumps(w,ensure_ascii=False,separators=(',',':'))+html[end:]
- html=one(html,'const V310_BOOTSTRAP_ROSTERS={};','const V310_BOOTSTRAP_ROSTERS='+json.dumps(provisional_rosters(w,report['newClubIds']),ensure_ascii=False,separators=(',',':'))+';')
+ w=json.loads(html[start:end]);report=update_catalog(w)
+ html=integrate(html,w,report,root,one)
+ start=html.index(prefix)+len(prefix);end=html.index(';\n',start)
+ html=html[:start]+json.dumps(w,ensure_ascii=False,separators=(',',':'))+html[end:]
  code=r"""
   // FUTBR_COMPETITION_PYRAMID_18397
   // Membership changes are static initial-catalog changes, never imposed on a loaded career.
@@ -204,8 +183,8 @@ def patch(html):
 def main():
  root=Path(sys.argv[1]).resolve();path=root/'src/index.html';html=path.read_text(encoding='utf8')
  if MARK in html:raise RuntimeError('Already patched')
- html,report=patch(html)
+ html,report=patch(html,root)
  path.write_text(html,encoding='utf8')
  (root/'competition-pyramid-18397-install.json').write_text(json.dumps(dict(ok=True,version=VERSION,**report),ensure_ascii=False,indent=2),encoding='utf8')
- print('Catalog corrected:',len(report['newClubIds']),'new provisional identities;',len(report['moved']),'reclassifications;',len(report['archivedIds']),'retained legacy records.')
+ print('Catalog corrected:',len(report['newClubIds']),'clubs with professional rosters;',len(report['moved']),'reclassifications;',len(report['archivedIds']),'retained legacy records.')
 if __name__=='__main__':main()

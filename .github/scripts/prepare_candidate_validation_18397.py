@@ -17,7 +17,7 @@ required="""  for name in ('competition-pyramid-18397-install.json','competition
   if source.count('FUTBR_COMPETITION_PYRAMID_18397')!=1:
    raise RuntimeError('18.397 competition patch missing')
   report=json.loads((root/'competition-pyramid-18397-tests.json').read_text(encoding='utf8'))
-  if not all(report.get(x) is True for x in ('completeCatalogCalendar','actualRoundRobin','exactBrazilGroups','originalIdsPreserved','smallLeagueProgression','closedMlsMovement','legacySingletonAtSeasonSetup','actualNewCalendar','provisionalRostersPrebuilt')):
+  if not all(report.get(x) is True for x in ('completeCatalogCalendar','actualRoundRobin','exactBrazilGroups','originalIdsPreserved','smallLeagueProgression','closedMlsMovement','legacySingletonAtSeasonSetup','actualNewCalendar','seasonRostersPrebuilt','crestsOffline')):
    raise RuntimeError('18.397 competition validation incomplete')
 """
 s=s.replace(anchor,required+anchor,1)
