@@ -1,8 +1,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const path=require('node:path'),root=process.argv[2]||'test'
-const html=fs.readFileSync(path.join(root,'src/index.html'),'utf8')
+const rawHtml=fs.readFileSync(path.join(root,'src/index.html'),'utf8')
+const sourceLineEndings=rawHtml.includes('\r\n')?'CRLF':'LF'
+const html=rawHtml.replace(/\r\n/g,'\n')
 function between(from,to){const i=html.indexOf(from);assert(i>=0,from);let j=html.indexOf(to,i);assert(j>=0,to);return html.slice(i,j)}
-function load(from){let s=html.split(from)[1].split(';\n')[0];return JSON.parse(s)}
+function load(from){const a=html.indexOf(from);assert(a>=0,'Missing '+from);const start=a+from.length,end=html.indexOf(';\n',start);assert(end>=0,'Missing JSON terminator for '+from);try{return JSON.parse(html.slice(start,end))}catch(e){throw Error('Could not parse '+from+': '+e.message)}}
 const catalog=load('const WorldCatalog = '),rindex=html.split('const V310_ROSTER_INDEX=')[1].split(';\n')[0],rsources='[]';
 const engine=between('const Engine = (() => {',"if(typeof module!=='undefined'&&module.exports)")
 const data=fs.readFileSync(path.join(root,'src/assets/data/rosters.v310.bin'))
@@ -44,7 +46,7 @@ for(let id of ids){
  }
  if(t.roster.length<18||t.lineup.includes(null)||new Set(t.lineup).size!==11)err.push([t.name,t.roster.length])
 }
-const report={crestUrlsResolved:60,crestManualOverridePreserved:true,clubs:ids.length,players:n,real,extraGenerated:foreign,maxDiff,emptyAcademies:empty.length,missing:dropped.length,errors:err,mismatch:mismatch.length,teams:s.teams.length,fixtures:s.schedule.flatMap(x=>x.fixtures||[]).length,heapMB:Math.round(process.memoryUsage().heapUsed/1048576)}
+const report={sourceLineEndings,crestUrlsResolved:60,crestManualOverridePreserved:true,clubs:ids.length,players:n,real,extraGenerated:foreign,maxDiff,emptyAcademies:empty.length,missing:dropped.length,errors:err,mismatch:mismatch.length,teams:s.teams.length,fixtures:s.schedule.flatMap(x=>x.fixtures||[]).length,heapMB:Math.round(process.memoryUsage().heapUsed/1048576)}
 console.log(report,'missing sample',dropped.slice(0,3),'changes',mismatch.slice(0,5))
 fs.writeFileSync(path.join(root,'roster-engine-18397.json'),JSON.stringify(report,null,2))
 assert.equal(dropped.length,0);assert.equal(mismatch.length,0);assert(!err.length);assert.equal(foreign,0);assert.equal(n,ids.reduce((n,k)=>n+R[k].players.length,0));assert.equal(real,n);assert.equal(maxDiff,0)
