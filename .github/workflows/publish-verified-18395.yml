@@ -1,0 +1,56 @@
+name: FutBR 18.395 - publish exact verified installer to automatic updater
+on:
+  push:
+    branches: [release/desktop-18395-verified]
+    paths:
+      - '.github/workflows/publish-verified-18395.yml'
+      - '.github/scripts/promote_verified_artifact_18_395.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: futbr-production-signed-updater
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify successful candidate run and extract its exact artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python .github/scripts/promote_verified_artifact_18_395.py prepare "$RUNNER_TEMP/futbr-promotion"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Derive existing production public key (no new signer)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cargo run --release --quiet --manifest-path .github/tools/derive_tauri_pubkey/Cargo.toml -- "$RUNNER_TEMP/futbr-updater-pubkey.b64"
+      - name: Install original R2 publishing dependency
+        run: python -m pip install boto3
+      - name: Verify original signature, publish assets, then activate and verify automatic update
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python .github/scripts/promote_verified_artifact_18_395.py publish "$RUNNER_TEMP/futbr-promotion" "$RUNNER_TEMP/futbr-updater-pubkey.b64"
+      - name: Upload public updater verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutBR-18.395-Automatic-Updater-Public-Verification-${{ github.run_id }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/futbr-promotion/release/public-updater-18395-tests.json
+            ${{ runner.temp }}/futbr-promotion/release/candidate-provenance-18395.json
+            ${{ runner.temp }}/futbr-promotion/release/latest.json
+            ${{ runner.temp }}/futbr-promotion/release/SHA256SUMS.txt
+          retention-days: 30
