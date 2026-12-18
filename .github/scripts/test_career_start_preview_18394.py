@@ -11,15 +11,14 @@ from playwright.sync_api import sync_playwright
 HOOK=r'''
 /* TEST_ONLY_CAREER_PREVIEW_18394 */
 window.__careerPreviewTest18394={
- async open(){
+ async open(raw){
   state=null;
   v548Session={username:'career-preview-integration',userId:'career-preview-integration',plan:'premium',serverValidated:true};
   // Real roster asset when running the fully prepared desktop; the older
   // archive already embeds its database. No real account or network needed.
   if(typeof v310RosterText!=='undefined'&&!v310RosterText){
-   const response=await fetch('/assets/data/rosters.v310.bin');
-   if(!response.ok)throw Error('Prepared roster asset missing');
-   v310AcceptRosterText(await response.text());
+   if(typeof raw!=='string')throw Error('Prepared roster asset missing');
+   v310AcceptRosterText(raw);
   }
   v643StartMode='club';renderWelcome();
  },
@@ -64,7 +63,11 @@ def main():
    page.goto('http://localhost:8394/',wait_until='domcontentloaded',timeout=180000)
    page.wait_for_function('!!window.__careerPreviewTest18394',timeout=60000)
    page.wait_for_timeout(1500)
-   page.evaluate('()=>window.__careerPreviewTest18394.open()')
+   roster=root/'src/assets/data/rosters.v310.bin'
+   # Use the actual packaged roster; avoid relying on a browser request to a synthetic origin.
+   raw=roster.read_text(encoding='utf-8') if roster.is_file() else None
+   page.evaluate('(raw)=>window.__careerPreviewTest18394.open(raw)',raw)
+   del raw
    page.locator('.welcome #club-select').wait_for(state='attached')
    # Choose a real club using the visible in-game crest dropdown.
    club=page.locator('.welcome #club-select')
