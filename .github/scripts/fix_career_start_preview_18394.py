@@ -88,6 +88,62 @@ CLUB_NEW="""renderClubPreview=function(){
  host.classList.add('v744-preview-slot','v746-preview-slot');
  if(v643WelcomeMode()==='national'){v18394RenderNationalPreview(host);return;}
  v18394LeaveNationalPreview(host);"""
+
+# The 18.393 source has 129 nonempty executable inline scripts; 18.394
+# intentionally removes exactly one obsolete detached preview controller.
+# Record the identity/hash of every survivor, not just a relaxed count.
+RETIRED_ID='futbr-18342-national-choice-preview'
+PREVIEW_PRIOR_SCRIPT_COUNT=129
+MAIN_ANCHOR='let state=null,saved=null'
+def executable_inventory(html):
+    rows=[];main=0
+    for attrs,body in re.findall(r'<script\b([^>]*)>([\s\S]*?)</script>',html,re.I):
+        match=re.search(r'\btype=["\']([^"\']+)["\']',attrs,re.I)
+        typ=match.group(1).lower() if match else ''
+        if typ and typ not in ('text/javascript','application/javascript','module'):continue
+        if not body.strip():continue
+        ident=re.search(r'\bid=["\']([^"\']+)["\']',attrs,re.I)
+        is_main=MAIN_ANCHOR in body
+        if is_main:main+=1
+        # Only these exact two version-bridge declarations are allowed to
+        # change in non-main scripts during the later version bumps.
+        normalized=re.sub(r"const EDITION='18\.(?:393|394|395)\.0';","const EDITION='VERSION_BRIDGE';",body)
+        normalized=re.sub(r"window\.GestorFC\.version='18\.(?:393|394|395)\.0';window\.GestorFC\.visualVersion='18\.(?:393|394|395)\.0';",
+                          "window.GestorFC.version='VERSION_BRIDGE';window.GestorFC.visualVersion='VERSION_BRIDGE';",normalized)
+        rows.append({'attrs':attrs,'id':ident.group(1) if ident else None,'main':is_main,
+                     'sha256':None if is_main else hashlib.sha256(normalized.encode('utf-8')).hexdigest()})
+    if main!=1:raise RuntimeError('Expected one authoritative game script, found '+str(main))
+    return rows
+
+def audit_preview_script_retirement(before,after):
+    original=executable_inventory(before)
+    survivors=executable_inventory(after)
+    removed=[r for r in original if r['id']==RETIRED_ID]
+    if len(original)!=PREVIEW_PRIOR_SCRIPT_COUNT:
+        raise RuntimeError('Unexpected 18.393 executable inventory: '+str(len(original)))
+    if len(removed)!=1 or removed[0]['main']:
+        raise RuntimeError('Expected exactly the obsolete detached preview script')
+    expected=[r for r in original if r['id']!=RETIRED_ID]
+    if survivors!=expected:
+        raise RuntimeError('Preview correction unexpectedly changed or removed another executable script')
+    return {'priorCount':len(original),'survivingCount':len(survivors),
+            'retiredScript':RETIRED_ID,'retiredScriptSha256':removed[0]['sha256'],
+            'survivingScripts':survivors,'onlyObsoletePreviewScriptRemoved':True}
+
+def verify_preview_script_survivors(source,audit):
+    if (audit.get('priorCount')!=PREVIEW_PRIOR_SCRIPT_COUNT or
+        audit.get('survivingCount')!=PREVIEW_PRIOR_SCRIPT_COUNT-1 or
+        audit.get('retiredScript')!=RETIRED_ID or
+        audit.get('onlyObsoletePreviewScriptRemoved') is not True or
+        not re.fullmatch(r'[0-9a-f]{64}',str(audit.get('retiredScriptSha256','')))):
+        raise RuntimeError('Missing exact 18.394 obsolete-preview retirement proof')
+    actual=executable_inventory(source)
+    if len(actual)!=PREVIEW_PRIOR_SCRIPT_COUNT-1 or actual!=audit.get('survivingScripts'):
+        raise RuntimeError('Final executable inventory differs from preserved 18.394 scripts: '+str(len(actual)))
+    if any(r['id']==RETIRED_ID for r in actual):
+        raise RuntimeError('Obsolete detached preview controller was restored')
+    return len(actual)
+
 def once(s,before,after,label):
  if s.count(before)!=1:raise RuntimeError('18.394 '+label+': expected exactly one source anchor')
  return s.replace(before,after,1)
@@ -109,8 +165,10 @@ def patch(s):
 def main():
  root=Path(sys.argv[1]);p=root/'src/index.html';source=p.read_text(encoding='utf-8')
  if 'FUTBR_COACH_CAREER_CHRONOLOGY_18393' not in source:raise RuntimeError('18.393 predecessor missing')
- final=patch(source);p.write_text(final,encoding='utf-8')
- report={'ok':True,'version':'18.394.0','sameGameScope':True,'modeAwareClubRenderer':True,'selectionChangeUpdatesPrimaryCard':True,'noClubOrNationalChoiceMutation':True,'sourceSha256':hashlib.sha256(final.encode()).hexdigest()}
+ final=patch(source)
+ audit=audit_preview_script_retirement(source,final)
+ p.write_text(final,encoding='utf-8')
+ report={'ok':True,'version':'18.394.0','sameGameScope':True,'modeAwareClubRenderer':True,'selectionChangeUpdatesPrimaryCard':True,'noClubOrNationalChoiceMutation':True,'sourceSha256':hashlib.sha256(final.encode()).hexdigest(),'scriptRetirementAudit':audit}
  (root/'career-start-preview-18394-install.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
- print(json.dumps(report))
+ print(json.dumps({**report,"scriptRetirementAudit":{k:v for k,v in audit.items() if k!="survivingScripts"}}))
 if __name__=='__main__':main()
