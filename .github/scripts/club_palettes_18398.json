@@ -1,0 +1,302 @@
+{
+  "v18397_bra_nacional_am": [
+    "#102b70",
+    "#ffffff",
+    "#15234d"
+  ],
+  "v18397_bra_manaus_am": [
+    "#126c3c",
+    "#161616",
+    "#ffffff"
+  ],
+  "v18397_bra_manauara_am": [
+    "#f36a22",
+    "#131313",
+    "#ffffff"
+  ],
+  "v18397_bra_monte_roraima_rr": [
+    "#005b38",
+    "#f2a91c",
+    "#ffffff"
+  ],
+  "v18397_bra_sao_raimundo_rr": [
+    "#173582",
+    "#ffffff",
+    "#e4b31d"
+  ],
+  "v18397_bra_porto_velho_ro": [
+    "#132d4a",
+    "#c22730",
+    "#ffffff"
+  ],
+  "v18397_bra_guapore_ro": [
+    "#ef792c",
+    "#25854e",
+    "#ffffff"
+  ],
+  "v18397_bra_primavera_mt": [
+    "#9461be",
+    "#ffffff",
+    "#3e165a"
+  ],
+  "v18397_bra_inhumas_go": [
+    "#811b24",
+    "#ffffff",
+    "#531119"
+  ],
+  "v18397_bra_capital_df": [
+    "#329bd1",
+    "#121b29",
+    "#ffffff"
+  ],
+  "v18397_bra_uniao_mt": [
+    "#c82128",
+    "#ffffff",
+    "#a50e17"
+  ],
+  "v18397_bra_goiatuba_go": [
+    "#103b8a",
+    "#ffffff",
+    "#172451"
+  ],
+  "v18397_bra_oratorio_ap": [
+    "#052d57",
+    "#ffffff",
+    "#133f70"
+  ],
+  "v18397_bra_iape_ma": [
+    "#f1d432",
+    "#19265d",
+    "#ffffff"
+  ],
+  "v18397_bra_maracana_ce": [
+    "#3793c7",
+    "#194b87",
+    "#ffffff"
+  ],
+  "v18397_bra_iguatu_ce": [
+    "#114ad0",
+    "#ffffff",
+    "#d31d35"
+  ],
+  "v18397_bra_tirol_ce": [
+    "#124b96",
+    "#161c26",
+    "#ffffff"
+  ],
+  "v18397_bra_laguna_rn": [
+    "#14265d",
+    "#f398e4",
+    "#ffffff"
+  ],
+  "v18397_bra_maguary_pe": [
+    "#07568e",
+    "#ffffff",
+    "#10376b"
+  ],
+  "v18397_bra_retro_pe": [
+    "#eac02d",
+    "#14264a",
+    "#ffffff"
+  ],
+  "v18397_bra_decisao_pe": [
+    "#152c60",
+    "#ffffff",
+    "#0e1b39"
+  ],
+  "v18397_bra_serra_branca_pb": [
+    "#163a65",
+    "#16884a",
+    "#ffffff"
+  ],
+  "v18397_bra_treze_pb": [
+    "#161616",
+    "#ffffff",
+    "#515151"
+  ],
+  "v18397_bra_sergipe_se": [
+    "#cf2129",
+    "#ffffff",
+    "#a4141b"
+  ],
+  "v18397_bra_betim_mg": [
+    "#1449bf",
+    "#e62933",
+    "#ffffff"
+  ],
+  "v18397_bra_abecat_go": [
+    "#ee7625",
+    "#151515",
+    "#ffffff"
+  ],
+  "v18397_bra_porto_ba": [
+    "#ac2028",
+    "#171717",
+    "#e3ac31"
+  ],
+  "v18397_bra_vitoria_es": [
+    "#153f99",
+    "#ffffff",
+    "#e5bb21"
+  ],
+  "v18397_bra_tombense_mg": [
+    "#d2272f",
+    "#ffffff",
+    "#b31422"
+  ],
+  "v18397_bra_madureira_rj": [
+    "#822431",
+    "#15469b",
+    "#f5c728"
+  ],
+  "v18397_bra_portuguesa_rj": [
+    "#12814b",
+    "#c92731",
+    "#ffffff"
+  ],
+  "v18397_bra_sampaio_correa_rj": [
+    "#ffce32",
+    "#143c86",
+    "#ffffff"
+  ],
+  "v18397_bra_marica_rj": [
+    "#8d2335",
+    "#153e57",
+    "#ffffff"
+  ],
+  "v18397_bra_noroeste_sp": [
+    "#dc2229",
+    "#ffffff",
+    "#931218"
+  ],
+  "v18397_bra_velo_clube_sp": [
+    "#b9242a",
+    "#15784a",
+    "#ffffff"
+  ],
+  "v18397_bra_santa_catarina_sc": [
+    "#f5a025",
+    "#171717",
+    "#ffffff"
+  ],
+  "v18397_bra_guarany_de_bage_rs": [
+    "#c71922",
+    "#ffffff",
+    "#171717"
+  ],
+  "v18397_bra_sao_luiz_rs": [
+    "#cc2129",
+    "#ffffff",
+    "#98141b"
+  ],
+  "v18397_bra_blumenau_sc": [
+    "#792131",
+    "#126441",
+    "#ffffff"
+  ],
+  "v18397_bra_sao_joseense_pr": [
+    "#162b6c",
+    "#ffffff",
+    "#70b5d9"
+  ],
+  "v18397_eng_portsmouth": [
+    "#123d96",
+    "#ffffff",
+    "#e32a38"
+  ],
+  "v18397_eng_charlton_athletic": [
+    "#cf2228",
+    "#ffffff",
+    "#171717"
+  ],
+  "v18397_eng_leyton_orient": [
+    "#d8202a",
+    "#ffffff",
+    "#151515"
+  ],
+  "v18397_eng_wycombe_wanderers": [
+    "#112d57",
+    "#76b9e0",
+    "#ffffff"
+  ],
+  "v18397_eng_afc_wimbledon": [
+    "#163c85",
+    "#f6d12f",
+    "#ffffff"
+  ],
+  "v18397_eng_barnet": [
+    "#f28c24",
+    "#171717",
+    "#ffffff"
+  ],
+  "v18397_eng_chesterfield": [
+    "#174ea1",
+    "#ffffff",
+    "#c92530"
+  ],
+  "v18397_eng_walsall": [
+    "#d52630",
+    "#ffffff",
+    "#197846"
+  ],
+  "v18397_eng_york_city": [
+    "#c92631",
+    "#173659",
+    "#ffffff"
+  ],
+  "v18397_eng_rochdale": [
+    "#194c91",
+    "#161616",
+    "#ffffff"
+  ],
+  "v18397_eng_shrewsbury_town": [
+    "#1852a1",
+    "#f2bc26",
+    "#ffffff"
+  ],
+  "v18397_eng_oldham_athletic": [
+    "#1553ad",
+    "#ffffff",
+    "#d92c32"
+  ],
+  "v18397_eng_rotherham_united": [
+    "#cb252b",
+    "#ffffff",
+    "#171717"
+  ],
+  "v18397_ger_msv_duisburg": [
+    "#1c67ad",
+    "#ffffff",
+    "#104a92"
+  ],
+  "v18397_esp_ad_ceuta_fc": [
+    "#f6f6f6",
+    "#151515",
+    "#c82733"
+  ],
+  "v18397_esp_eldense": [
+    "#184694",
+    "#84233c",
+    "#f4bf25"
+  ],
+  "v18397_esp_celta_fortuna": [
+    "#7cbde0",
+    "#ffffff",
+    "#d52742"
+  ],
+  "v18397_esp_real_sociedad_b": [
+    "#2467b0",
+    "#ffffff",
+    "#82beed"
+  ],
+  "v18397_tur_muglaspor": [
+    "#17834b",
+    "#ffffff",
+    "#0c5732"
+  ],
+  "v18397_tur_mardin_1969_spor": [
+    "#c52330",
+    "#1d3456",
+    "#ffffff"
+  ]
+}
