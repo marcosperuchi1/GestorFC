@@ -1,0 +1,11 @@
+{
+ "sources":{
+  "regulations2026":"https://www.ligaprofesional.ar/wp-content/uploads/2026/01/Reglamento-Torneos-LPF-Primera-2026-1.pdf",
+  "zones2026":"https://www.afa.com.ar/es/posts/se-realizo-el-sorteo-de-la-liga-profesional-2026-ya-se-conocen-los-grupos-del-torneo-apertura-y-torneo-clausura",
+  "fixture2026":"https://www.afa.com.ar/500/posts/agenda-para-la-temporada-2026-de-la-liga-profesional",
+  "announced2027":"https://www.ligaprofesional.ar/notas/institucional/2026/10/29/alternativa-superadora-anual"
+ },
+ "groups2026":[["t340","t335","t343","t330","t346","t329","t321","t325","t341","t349","t324","t323","t328","t336","t326"],["t331","t347","t339","t338","t342","t333","t320","t334","t348","t345","t332","t322","t327","t344","t337"]],
+ "rivalries2026":[["t335","t347"],["t343","t339"],["t346","t342"],["t324","t332"],["t325","t334"],["t336","t344"],["t328","t327"],["t341","t348"],["t326","t337"],["t329","t333"],["t340","t331"],["t323","t322"],["t330","t338"],["t321","t320"],["t349","t345"]],
+ "extra2026":[["t326","t320"],["t340","t342"],["t329","t327"],["t325","t344"],["t335","t333"],["t330","t331"],["t321","t322"],["t323","t345"],["t336","t347"],["t341","t339"],["t324","t348"],["t349","t334"],["t343","t337"],["t346","t332"],["t328","t338"]]
+}

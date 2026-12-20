@@ -15,7 +15,7 @@ for(const [co,d] of Object.entries(data.firstTiers)){
  assert.deepEqual(tier.map(x=>x.id).sort(),d.firstTierIds.slice().sort());
  assert.equal(E._quota(co,1,2,tier.length,lower.length),d.movementQuota);
  const league=s.schedule.filter(x=>x.type==='league').flatMap(x=>x.fixtures||[]).filter(f=>f.country===co&&Number(f.division)===1);
- assert.equal(league.length,tier.length*(tier.length-1));assert.equal(new Set(league.map(f=>f.home+'>'+f.away)).size,league.length);
+ assert.equal(league.length,co==='arg'&&s.v18401Arg?.year===s.year?480:tier.length*(tier.length-1));assert.equal(new Set(league.map(f=>f.home+'>'+f.away)).size,league.length);
  let ids=new Set(tier.map(x=>x.id));assert(league.every(f=>ids.has(f.home)&&ids.has(f.away)&&f.home!==f.away));
 }
 console.log(JSON.stringify({calendarExecuted:true,stages:s.schedule.length,fixtures:s.schedule.flatMap(x=>x.fixtures||[]).length,exactArgentinaVenezuela:true,sameSaveCalendarLimit:true,firstTierMovementQuotas:true}));
