@@ -1,0 +1,1414 @@
+{
+  "duplicates": {
+    "v691_uru_juventud_1iqyp5w": {
+      "keep": "x_uru_13",
+      "name": "Juventud",
+      "keepName": "Juventud de Las Piedras",
+      "country": "uru",
+      "reason": "Nome/identidade coincidente e identificador de origem 9883",
+      "addAlias": true
+    },
+    "v691_par_trinidense_26771n": {
+      "keep": "x_par_7",
+      "name": "Trinidense",
+      "keepName": "Sportivo Trinidense",
+      "country": "par",
+      "reason": "Nome/identidade coincidente e identificador de origem 59844",
+      "addAlias": true
+    },
+    "v691_par_general-caballero_1l0vj7v": {
+      "keep": "x_par_8",
+      "name": "Club General Caballero",
+      "keepName": "General Caballero JLM",
+      "country": "par",
+      "reason": "Nome/identidade coincidente e identificador de origem 1055181",
+      "addAlias": true
+    },
+    "v691_per_universitario-de-deportes_3u1er3": {
+      "keep": "x_per_0",
+      "name": "Universitario de Deportes",
+      "keepName": "Universitario",
+      "country": "per",
+      "reason": "Nome/identidade coincidente e identificador de origem 4409",
+      "addAlias": true
+    },
+    "v691_per_fbc-melgar_1vfohnz": {
+      "keep": "x_per_3",
+      "name": "FBC Melgar",
+      "keepName": "Melgar",
+      "country": "per",
+      "reason": "Nome/identidade coincidente e identificador de origem 4417",
+      "addAlias": true
+    },
+    "v691_ven_carabobo-f-c_umbuxc": {
+      "keep": "x_ven_2",
+      "name": "Carabobo F.C.",
+      "keepName": "Carabobo",
+      "country": "ven",
+      "reason": "Nome/identidade coincidente e identificador de origem 49681",
+      "addAlias": true
+    },
+    "v691_usa_los-angeles-clb_gicamz": {
+      "keep": "x_usa_1",
+      "name": "Los Angeles Football Clb",
+      "keepName": "Los Angeles FC",
+      "country": "usa",
+      "reason": "Nome/identidade coincidente e identificador de origem 867280",
+      "addAlias": true
+    },
+    "v691_usa_austins_ozlanu": {
+      "keep": "x_usa_5",
+      "name": "Austins Fc",
+      "keepName": "Austin FC",
+      "country": "usa",
+      "reason": "Nome/identidade coincidente e identificador de origem 1218886",
+      "addAlias": true
+    },
+    "v691_usa_dc-united_1f98i9c": {
+      "keep": "x_usa_10",
+      "name": "DC United",
+      "keepName": "D.C. United",
+      "country": "usa",
+      "reason": "Nome/identidade coincidente e identificador de origem 6602",
+      "addAlias": true
+    },
+    "v691_crc_deportivo-saprissa_1k1e991": {
+      "keep": "x_crc_1",
+      "name": "Deportivo Saprissa",
+      "keepName": "Saprissa",
+      "country": "crc",
+      "reason": "Nome/identidade coincidente e identificador de origem 6607",
+      "addAlias": true
+    },
+    "v691_crc_c-s-cartagines_21r5ra": {
+      "keep": "x_crc_3",
+      "name": "C.S. Cartaginés",
+      "keepName": "Cartagines",
+      "country": "crc",
+      "reason": "Nome/identidade coincidente e identificador de origem 49732",
+      "addAlias": true
+    },
+    "v691_hon_f-c-motagua_qetqkn": {
+      "keep": "x_hon_1",
+      "name": "F.C. Motagua",
+      "keepName": "Motagua",
+      "country": "hon",
+      "reason": "Nome/identidade coincidente e identificador de origem 49785",
+      "addAlias": true
+    },
+    "v691_gua_comunicaciones-f-c_17g57eb": {
+      "keep": "x_gua_0",
+      "name": "Comunicaciones F.C.",
+      "keepName": "Comunicaciones",
+      "country": "gua",
+      "reason": "Nome/identidade coincidente e identificador de origem 49761",
+      "addAlias": true
+    },
+    "v691_gua_deportivo-marquense_1b3kkh": {
+      "keep": "x_gua_9",
+      "name": "Deportivo Marquense",
+      "keepName": "Marquense",
+      "country": "gua",
+      "reason": "Nome/identidade coincidente e identificador de origem 9934",
+      "addAlias": true
+    },
+    "v691_pan_tauro-f-c_5f62gy": {
+      "keep": "x_pan_0",
+      "name": "Tauro F.C.",
+      "keepName": "Tauro",
+      "country": "pan",
+      "reason": "Nome/identidade coincidente e identificador de origem 165469",
+      "addAlias": true
+    },
+    "v691_bel_kv-mechelen_1aiwgj8": {
+      "keep": "x_bel_8",
+      "name": "KV Mechelen",
+      "keepName": "Mechelen",
+      "country": "bel",
+      "reason": "Nome/identidade coincidente e identificador de origem 8203",
+      "addAlias": true
+    },
+    "v691_bel_fcv-dender-eh_pp292g": {
+      "keep": "x_bel_13",
+      "name": "FCV Dender EH",
+      "keepName": "Dender",
+      "country": "bel",
+      "reason": "Nome/identidade coincidente e identificador de origem 7947",
+      "addAlias": true
+    },
+    "v691_bel_raal-la-louviere_1kdl514": {
+      "keep": "x_bel_15",
+      "name": "RAAL La Louvière",
+      "keepName": "La Louviere",
+      "country": "bel",
+      "reason": "Nome/identidade coincidente e identificador de origem 1218969",
+      "addAlias": true
+    },
+    "v691_aut_wolfsberg_1wi4b6y": {
+      "keep": "x_aut_5",
+      "name": "Wolfsberg",
+      "keepName": "Wolfsberger AC",
+      "country": "aut",
+      "reason": "Nome/identidade coincidente e identificador de origem 1954",
+      "addAlias": true
+    },
+    "v691_sui_grasshoppers_1pcqvk1": {
+      "keep": "x_sui_8",
+      "name": "Grasshoppers",
+      "keepName": "Grasshopper",
+      "country": "sui",
+      "reason": "Nome/identidade coincidente e identificador de origem 9956",
+      "addAlias": true
+    },
+    "v691_den_brondby-if_1bytc7p": {
+      "keep": "x_den_2",
+      "name": "Brøndby IF",
+      "keepName": "Brondby",
+      "country": "den",
+      "reason": "Nome/identidade coincidente e identificador de origem 8595",
+      "addAlias": true
+    },
+    "v691_den_vejle-boldklub_1cb9nex": {
+      "keep": "x_den_10",
+      "name": "Vejle Boldklub",
+      "keepName": "Vejle",
+      "country": "den",
+      "reason": "Nome/identidade coincidente e identificador de origem 8231",
+      "addAlias": true
+    },
+    "v691_swe_malmo_wuy3q4": {
+      "keep": "x_swe_0",
+      "name": "Malmö",
+      "keepName": "Malmo FF",
+      "country": "swe",
+      "reason": "Nome/identidade coincidente e identificador de origem 10237",
+      "addAlias": true
+    },
+    "v691_swe_norrkoping_sgfh0z": {
+      "keep": "x_swe_7",
+      "name": "Norrköping",
+      "keepName": "IFK Norrkoping",
+      "country": "swe",
+      "reason": "Nome/identidade coincidente e identificador de origem 8449",
+      "addAlias": true
+    },
+    "v691_swe_varnamo_1u0myk6": {
+      "keep": "x_swe_13",
+      "name": "Värnamo",
+      "keepName": "IFK Varnamo",
+      "country": "swe",
+      "reason": "Nome/identidade coincidente e identificador de origem 6181",
+      "addAlias": true
+    },
+    "v691_pol_legia-warszawa_tvukzk": {
+      "keep": "x_pol_0",
+      "name": "Legia Warszawa",
+      "keepName": "Legia Warsaw",
+      "country": "pol",
+      "reason": "Nome/identidade coincidente e identificador de origem 8673",
+      "addAlias": true
+    },
+    "v691_gre_aris-thessaloniki_1slsj5u": {
+      "keep": "x_gre_4",
+      "name": "Aris Thessaloniki",
+      "keepName": "Aris",
+      "country": "gre",
+      "reason": "Nome/identidade coincidente e identificador de origem 8239",
+      "addAlias": true
+    },
+    "v691_gre_ofi_b1ma1f": {
+      "keep": "x_gre_5",
+      "name": "OFI",
+      "keepName": "OFI Crete",
+      "country": "gre",
+      "reason": "Nome/identidade coincidente e identificador de origem 7753",
+      "addAlias": true
+    },
+    "v691_gre_larissa_16vpn0k": {
+      "keep": "x_gre_13",
+      "name": "Larissa",
+      "keepName": "AEL Larissa",
+      "country": "gre",
+      "reason": "Nome/identidade coincidente e identificador de origem 8120",
+      "addAlias": true
+    },
+    "v691_srb_radnicki-1923_1yacdh6": {
+      "keep": "x_srb_6",
+      "name": "Radnički 1923",
+      "keepName": "Radnicki Kragujevac",
+      "country": "srb",
+      "reason": "Nome/identidade coincidente e identificador de origem 1675",
+      "addAlias": true
+    },
+    "v691_ukr_shakhtar_e1pzaz": {
+      "keep": "x_ukr_0",
+      "name": "Shakhtar",
+      "keepName": "Shakhtar Donetsk",
+      "country": "ukr",
+      "reason": "Nome/identidade coincidente e identificador de origem 9728",
+      "addAlias": true
+    },
+    "v691_ukr_veres_xujo7w": {
+      "keep": "x_ukr_10",
+      "name": "Veres",
+      "keepName": "Veres Rivne",
+      "country": "ukr",
+      "reason": "Nome/identidade coincidente e identificador de origem 1175395",
+      "addAlias": true
+    },
+    "v691_ukr_obolon_4zek9c": {
+      "keep": "x_ukr_12",
+      "name": "Obolon",
+      "keepName": "Obolon Kyiv",
+      "country": "ukr",
+      "reason": "Nome/identidade coincidente e identificador de origem 583129",
+      "addAlias": true
+    },
+    "v691_rou_sepsi_1ebual9": {
+      "keep": "x_rou_7",
+      "name": "Sepsi",
+      "keepName": "Sepsi OSK",
+      "country": "rou",
+      "reason": "Nome/identidade coincidente e identificador de origem 583706",
+      "addAlias": true
+    },
+    "v691_hun_paksi_1jubh7w": {
+      "keep": "x_hun_2",
+      "name": "Paksi",
+      "keepName": "Paks",
+      "country": "hun",
+      "reason": "Nome/identidade coincidente e identificador de origem 7986",
+      "addAlias": true
+    },
+    "v691_hun_mtk_1dgodpm": {
+      "keep": "x_hun_5",
+      "name": "MTK",
+      "keepName": "MTK Budapest",
+      "country": "hun",
+      "reason": "Nome/identidade coincidente e identificador de origem 7778",
+      "addAlias": true
+    },
+    "v691_hun_kazincbarcikai_7qtumu": {
+      "keep": "x_hun_10",
+      "name": "Kazincbarcikai",
+      "keepName": "Kazincbarcika",
+      "country": "hun",
+      "reason": "Nome/identidade coincidente e identificador de origem 2280",
+      "addAlias": true
+    },
+    "v691_bul_levski_1wcyjwk": {
+      "keep": "x_bul_2",
+      "name": "Levski",
+      "keepName": "Levski Sofia",
+      "country": "bul",
+      "reason": "Nome/identidade coincidente e identificador de origem 8632",
+      "addAlias": true
+    },
+    "v691_bul_arda_vt4hn8": {
+      "keep": "x_bul_6",
+      "name": "Arda",
+      "keepName": "Arda Kardzhali",
+      "country": "bul",
+      "reason": "Nome/identidade coincidente e identificador de origem 944173",
+      "addAlias": true
+    },
+    "v691_bul_septemvri_o87axp": {
+      "keep": "x_bul_11",
+      "name": "Septemvri",
+      "keepName": "Septemvri Sofia",
+      "country": "bul",
+      "reason": "Nome/identidade coincidente e identificador de origem 312976",
+      "addAlias": true
+    },
+    "v691_svk_tatran_4g6vld": {
+      "keep": "x_svk_11",
+      "name": "Tatran",
+      "keepName": "Tatran Presov",
+      "country": "svk",
+      "reason": "Nome/identidade coincidente e identificador de origem 8010",
+      "addAlias": true
+    },
+    "v691_svn_olimpija_1edk3bh": {
+      "keep": "x_svn_1",
+      "name": "Olimpija",
+      "keepName": "Olimpija Ljubljana",
+      "country": "svn",
+      "reason": "Nome/identidade coincidente e identificador de origem 7872",
+      "addAlias": true
+    },
+    "v691_cyp_omonoia-nicosia_147o4hd": {
+      "keep": "x_cyp_1",
+      "name": "Omonoia Nicosia",
+      "keepName": "Omonia",
+      "country": "cyp",
+      "reason": "Nome/identidade coincidente e identificador de origem 8044",
+      "addAlias": true
+    },
+    "v691_cyp_ethnikos-achnas_9ic3n6": {
+      "keep": "x_cyp_8",
+      "name": "Ethnikos Achnas",
+      "keepName": "Ethnikos Achna",
+      "country": "cyp",
+      "reason": "Nome/identidade coincidente e identificador de origem 8334",
+      "addAlias": true
+    },
+    "v691_isr_hapoel-be-er-sheva_e71crn": {
+      "keep": "x_isr_2",
+      "name": "Hapoel Be'er Sheva",
+      "keepName": "Hapoel Beer Sheva",
+      "country": "isr",
+      "reason": "Nome/identidade coincidente e identificador de origem 9754",
+      "addAlias": true
+    },
+    "v691_isr_hapoel-jerusalem-f-c_8r2w3d": {
+      "keep": "x_isr_10",
+      "name": "Hapoel Jerusalem F.C.",
+      "keepName": "Hapoel Jerusalem",
+      "country": "isr",
+      "reason": "Nome/identidade coincidente e identificador de origem 459591",
+      "addAlias": true
+    },
+    "v691_fin_if-gnistan_1n203rl": {
+      "keep": "x_fin_9",
+      "name": "IF Gnistan",
+      "keepName": "Gnistan",
+      "country": "fin",
+      "reason": "Nome/identidade coincidente e identificador de origem 2361",
+      "addAlias": true
+    },
+    "v691_fin_ff-jaro_17t1xpw": {
+      "keep": "x_fin_10",
+      "name": "FF Jaro",
+      "keepName": "Jaro",
+      "country": "fin",
+      "reason": "Nome/identidade coincidente e identificador de origem 8473",
+      "addAlias": true
+    },
+    "v691_irl_st-patrick-s_157czfi": {
+      "keep": "x_irl_2",
+      "name": "St. Patrick's",
+      "keepName": "St Patrick's Athletic",
+      "country": "irl",
+      "reason": "Nome/identidade coincidente e identificador de origem 1854",
+      "addAlias": true
+    },
+    "v691_irl_derry_1bl1qbo": {
+      "keep": "x_irl_4",
+      "name": "Derry",
+      "keepName": "Derry City",
+      "country": "irl",
+      "reason": "Nome/identidade coincidente e identificador de origem 8338",
+      "addAlias": true
+    },
+    "v691_irl_drogheda_1p53dae": {
+      "keep": "x_irl_6",
+      "name": "Drogheda",
+      "keepName": "Drogheda United",
+      "country": "irl",
+      "reason": "Nome/identidade coincidente e identificador de origem 8339",
+      "addAlias": true
+    },
+    "v691_irl_sligo_y7pmi2": {
+      "keep": "x_irl_7",
+      "name": "Sligo",
+      "keepName": "Sligo Rovers",
+      "country": "irl",
+      "reason": "Nome/identidade coincidente e identificador de origem 6361",
+      "addAlias": true
+    },
+    "v691_irl_cork_xi7317": {
+      "keep": "x_irl_9",
+      "name": "Cork",
+      "keepName": "Cork City",
+      "country": "irl",
+      "reason": "Nome/identidade coincidente e identificador de origem 2201",
+      "addAlias": true
+    },
+    "v691_isl_vikingur-r_13y3wqy": {
+      "keep": "x_isl_0",
+      "name": "Víkingur R.",
+      "keepName": "Vikingur Reykjavik",
+      "country": "isl",
+      "reason": "Nome/identidade coincidente e identificador de origem 6017",
+      "addAlias": true
+    },
+    "v691_isl_fram_1kusi07": {
+      "keep": "x_isl_7",
+      "name": "Fram",
+      "keepName": "Fram Reykjavik",
+      "country": "isl",
+      "reason": "Nome/identidade coincidente e identificador de origem 6291",
+      "addAlias": true
+    },
+    "v691_wal_briton-ferry-llansawel_1co72k": {
+      "keep": "x_wal_10",
+      "name": "Briton Ferry Llansawel",
+      "keepName": "Briton Ferry",
+      "country": "wal",
+      "reason": "Nome/identidade coincidente e identificador de origem 560955",
+      "addAlias": true
+    },
+    "v691_nir_dungannon_plxqp4": {
+      "keep": "x_nir_8",
+      "name": "Dungannon",
+      "keepName": "Dungannon Swifts",
+      "country": "nir",
+      "reason": "Nome/identidade coincidente e identificador de origem 4615",
+      "addAlias": true
+    },
+    "v691_nir_carrick_8wa80r": {
+      "keep": "x_nir_9",
+      "name": "Carrick",
+      "keepName": "Carrick Rangers",
+      "country": "nir",
+      "reason": "Nome/identidade coincidente e identificador de origem 187969",
+      "addAlias": true
+    },
+    "v691_bih_borac_13g7vr3": {
+      "keep": "x_bih_1",
+      "name": "Borac",
+      "keepName": "Borac Banja Luka",
+      "country": "bih",
+      "reason": "Nome/identidade coincidente e identificador de origem 10116",
+      "addAlias": true
+    },
+    "v691_bih_velez_10el7ag": {
+      "keep": "x_bih_4",
+      "name": "Velež",
+      "keepName": "Velez Mostar",
+      "country": "bih",
+      "reason": "Nome/identidade coincidente e identificador de origem 10122",
+      "addAlias": true
+    },
+    "v691_bih_sloga_djaljo": {
+      "keep": "x_bih_8",
+      "name": "Sloga",
+      "keepName": "Sloga Doboj",
+      "country": "bih",
+      "reason": "Nome/identidade coincidente e identificador de origem 187928",
+      "addAlias": true
+    },
+    "v691_mkd_gfk-tikves_vx2e9t": {
+      "keep": "x_mkd_7",
+      "name": "GFK Tikveš",
+      "keepName": "Tikves",
+      "country": "mkd",
+      "reason": "Nome/identidade coincidente e identificador de origem 206546",
+      "addAlias": true
+    },
+    "v691_mkd_makedonija_1sio4cu": {
+      "keep": "x_mkd_9",
+      "name": "Makedonija",
+      "keepName": "Makedonija GP",
+      "country": "mkd",
+      "reason": "Nome/identidade coincidente e identificador de origem 276798",
+      "addAlias": true
+    },
+    "v691_aze_zire_1hocg3": {
+      "keep": "x_aze_3",
+      "name": "Zire",
+      "keepName": "Zira",
+      "country": "aze",
+      "reason": "Nome/identidade coincidente e identificador de origem 577619",
+      "addAlias": true
+    },
+    "v691_aze_sumqayit_dncuca": {
+      "keep": "x_aze_5",
+      "name": "Sumqayıt",
+      "keepName": "Sumgayit",
+      "country": "aze",
+      "reason": "Nome/identidade coincidente e identificador de origem 213987",
+      "addAlias": true
+    },
+    "v691_geo_iberia_4jscq0": {
+      "keep": "x_geo_3",
+      "name": "Iberia",
+      "keepName": "Iberia 1999",
+      "country": "geo",
+      "reason": "Nome/identidade coincidente e identificador de origem 480291",
+      "addAlias": true
+    },
+    "v691_geo_dila_1w0ab3u": {
+      "keep": "x_geo_4",
+      "name": "Dila",
+      "keepName": "Dila Gori",
+      "country": "geo",
+      "reason": "Nome/identidade coincidente e identificador de origem 2217",
+      "addAlias": true
+    },
+    "v691_ltu_zalgiris_1nc9bg6": {
+      "keep": "x_ltu_0",
+      "name": "FK Žalgiris",
+      "keepName": "Zalgiris Vilnius",
+      "country": "ltu",
+      "reason": "Nome/identidade coincidente e identificador de origem 4616",
+      "addAlias": true
+    },
+    "v691_est_trans_koktet": {
+      "keep": "x_est_4",
+      "name": "Trans",
+      "keepName": "Narva Trans",
+      "country": "est",
+      "reason": "Nome/identidade coincidente e identificador de origem 2252",
+      "addAlias": true
+    },
+    "v691_est_kalev_1gvnx0c": {
+      "keep": "x_est_8",
+      "name": "Kalev",
+      "keepName": "Tallinna Kalev",
+      "country": "est",
+      "reason": "Nome/identidade coincidente e identificador de origem 49578",
+      "addAlias": true
+    },
+    "v691_kor_jeonbuk_z41dgx": {
+      "keep": "x_kor_1",
+      "name": "Jeonbuk",
+      "keepName": "Jeonbuk Hyundai Motors",
+      "country": "kor",
+      "reason": "Nome/identidade coincidente e identificador de origem 46038",
+      "addAlias": true
+    },
+    "v691_chn_chengdu-rongcheng-f-c_9csw1s": {
+      "keep": "x_chn_4",
+      "name": "Chengdu Rongcheng F.C.",
+      "keepName": "Chengdu Rongcheng",
+      "country": "chn",
+      "reason": "Nome/identidade coincidente e identificador de origem 737052",
+      "addAlias": true
+    },
+    "v691_chn_zhejiang-professional_1cqrdcm": {
+      "keep": "x_chn_5",
+      "name": "Zhejiang Professional FC",
+      "keepName": "Zhejiang FC",
+      "country": "chn",
+      "reason": "Nome/identidade coincidente e identificador de origem 51443",
+      "addAlias": true
+    },
+    "v691_uae_shabab-alahli-dubai_1icqf3f": {
+      "keep": "x_uae_1",
+      "name": "Shabab AlAhli Dubai Club",
+      "keepName": "Shabab Al Ahli",
+      "country": "uae",
+      "reason": "Nome/identidade coincidente e identificador de origem 102119",
+      "addAlias": true
+    },
+    "v691_tha_sukhothai-f-c_1ftsp7x": {
+      "keep": "x_tha_8",
+      "name": "Sukhothai F.C.",
+      "keepName": "Sukhothai",
+      "country": "tha",
+      "reason": "Nome/identidade coincidente e identificador de origem 584943",
+      "addAlias": true
+    },
+    "v691_tha_uthai-thani-f-c_19loks8": {
+      "keep": "x_tha_10",
+      "name": "Uthai Thani F.C.",
+      "keepName": "Uthai Thani",
+      "country": "tha",
+      "reason": "Nome/identidade coincidente e identificador de origem 561565",
+      "addAlias": true
+    },
+    "v691_tha_rayong-f-c_1jtqirl": {
+      "keep": "x_tha_11",
+      "name": "Rayong F.C.",
+      "keepName": "Rayong",
+      "country": "tha",
+      "reason": "Nome/identidade coincidente e identificador de origem 584984",
+      "addAlias": true
+    },
+    "v691_tha_chonburi-f-c_1gnqv0x": {
+      "keep": "x_tha_13",
+      "name": "Chonburi F.C.",
+      "keepName": "Chonburi",
+      "country": "tha",
+      "reason": "Nome/identidade coincidente e identificador de origem 109378",
+      "addAlias": true
+    },
+    "v691_tha_ayutthaya-united-f-c_gfaocg": {
+      "keep": "x_tha_15",
+      "name": "Ayutthaya United F.C.",
+      "keepName": "Ayutthaya United",
+      "country": "tha",
+      "reason": "Nome/identidade coincidente e identificador de origem 1110271",
+      "addAlias": true
+    },
+    "v691_idn_bali-united-f-c_134r3mc": {
+      "keep": "x_idn_3",
+      "name": "Bali United F.C.",
+      "keepName": "Bali United",
+      "country": "idn",
+      "reason": "Nome/identidade coincidente e identificador de origem 185751",
+      "addAlias": true
+    },
+    "v691_idn_borneo-samarinda_1wuuvdt": {
+      "keep": "x_idn_4",
+      "name": "Borneo Samarinda",
+      "keepName": "Borneo FC",
+      "country": "idn",
+      "reason": "Nome/identidade coincidente e identificador de origem 585858",
+      "addAlias": true
+    },
+    "v691_idn_dewa-united-f-c_to3tx7": {
+      "keep": "x_idn_10",
+      "name": "Dewa United F.C.",
+      "keepName": "Dewa United",
+      "country": "idn",
+      "reason": "Nome/identidade coincidente e identificador de origem 585860",
+      "addAlias": true
+    },
+    "v691_idn_psbs-biak-numfor_1mp87ms": {
+      "keep": "x_idn_16",
+      "name": "PSBS Biak Numfor",
+      "keepName": "PSBS Biak",
+      "country": "idn",
+      "reason": "Nome/identidade coincidente e identificador de origem 585877",
+      "addAlias": true
+    },
+    "v691_uzb_pakhtakor-tashkent_1eqjhx8": {
+      "keep": "x_uzb_0",
+      "name": "Pakhtakor Tashkent FK",
+      "keepName": "Pakhtakor",
+      "country": "uzb",
+      "reason": "Nome/identidade coincidente e identificador de origem 102141",
+      "addAlias": true
+    },
+    "v691_uzb_nasaf-qarshi_1797gs5": {
+      "keep": "x_uzb_1",
+      "name": "Nasaf Qarshi",
+      "keepName": "Nasaf",
+      "country": "uzb",
+      "reason": "Nome/identidade coincidente e identificador de origem 102153",
+      "addAlias": true
+    },
+    "v691_irq_al-zawra-a_1tky55w": {
+      "keep": "x_irq_2",
+      "name": "Al-Zawra'a SC",
+      "keepName": "Al Zawraa",
+      "country": "irq",
+      "reason": "Nome/identidade coincidente e identificador de origem 101659",
+      "addAlias": true
+    },
+    "v691_irq_talaba_1ixfgvo": {
+      "keep": "x_irq_3",
+      "name": "Talaba SC",
+      "keepName": "Al Talaba",
+      "country": "irq",
+      "reason": "Nome/identidade coincidente e identificador de origem 101660",
+      "addAlias": true
+    },
+    "v691_irq_najaf_beehfm": {
+      "keep": "x_irq_7",
+      "name": "Najaf FC",
+      "keepName": "Al Najaf",
+      "country": "irq",
+      "reason": "Nome/identidade coincidente e identificador de origem 101643",
+      "addAlias": true
+    },
+    "v691_irq_al-kahraba_1g3o336": {
+      "keep": "x_irq_8",
+      "name": "Al-Kahraba",
+      "keepName": "Al Kahrabaa",
+      "country": "irq",
+      "reason": "Nome/identidade coincidente e identificador de origem 101662",
+      "addAlias": true
+    },
+    "v691_irq_al-mina-a_1oofppk": {
+      "keep": "x_irq_11",
+      "name": "Al-Mina'a SC",
+      "keepName": "Al Minaa",
+      "country": "irq",
+      "reason": "Nome/identidade coincidente e identificador de origem 101644",
+      "addAlias": true
+    },
+    "v691_vie_haiphong_nb1r2a": {
+      "keep": "x_vie_7",
+      "name": "Haiphong Football Club",
+      "keepName": "Hai Phong",
+      "country": "vie",
+      "reason": "Nome/identidade coincidente e identificador de origem 179222",
+      "addAlias": true
+    },
+    "v691_sgp_lion-city-sailors-f-c_cforxq": {
+      "keep": "x_sgp_0",
+      "name": "Lion City Sailors F.C.",
+      "keepName": "Lion City Sailors",
+      "country": "sgp",
+      "reason": "Nome/identidade coincidente e identificador de origem 67366",
+      "addAlias": true
+    },
+    "v691_egy_tala-ea-el-gaish_1jc9qbv": {
+      "keep": "x_egy_16",
+      "name": "Tala'ea El Gaish SC",
+      "keepName": "Talaea El Gaish",
+      "country": "egy",
+      "reason": "Nome/identidade coincidente e identificador de origem 101747",
+      "addAlias": true
+    },
+    "v691_rsa_stellenbosch-f-c_1qqg790": {
+      "keep": "x_rsa_3",
+      "name": "Stellenbosch F.C.",
+      "keepName": "Stellenbosch",
+      "country": "rsa",
+      "reason": "Nome/identidade coincidente e identificador de origem 207873",
+      "addAlias": true
+    },
+    "v691_rsa_amazulu-f-c_1wljag1": {
+      "keep": "x_rsa_6",
+      "name": "AmaZulu F.C.",
+      "keepName": "AmaZulu",
+      "country": "rsa",
+      "reason": "Nome/identidade coincidente e identificador de origem 102100",
+      "addAlias": true
+    },
+    "v691_tun_ca-bizertine_hn6w44": {
+      "keep": "x_tun_7",
+      "name": "CA Bizertine",
+      "keepName": "CA Bizertin",
+      "country": "tun",
+      "reason": "Nome/identidade coincidente e identificador de origem 102107",
+      "addAlias": true
+    },
+    "v691_nga_rivers-united-f-c_ngkj8w": {
+      "keep": "x_nga_3",
+      "name": "Rivers United F.C.",
+      "keepName": "Rivers United",
+      "country": "nga",
+      "reason": "Nome/identidade coincidente e identificador de origem 184466",
+      "addAlias": true
+    },
+    "v691_nor_aalesunds_1dzuzfr": {
+      "keep": "v691_nor_aalesund_geer53",
+      "name": "Aalesunds FK",
+      "keepName": "Aalesund",
+      "country": "nor",
+      "reason": "Nome/identidade coincidente e identificador de origem 8404",
+      "addAlias": true
+    },
+    "v691_pol_polonia-warsaw_qu04h3": {
+      "keep": "v691_pol_polonia-warszawa_w462qa",
+      "name": "Polonia Warsaw",
+      "keepName": "Polonia Warszawa",
+      "country": "pol",
+      "reason": "Nome/identidade coincidente e identificador de origem 2183",
+      "addAlias": true
+    },
+    "v691_aze_imishli_1dgl31w": {
+      "keep": "v691_aze_imisli_54skei",
+      "name": "Imishli",
+      "keepName": "İmişli",
+      "country": "aze",
+      "reason": "Nome/identidade coincidente e identificador de origem 1786024",
+      "addAlias": true
+    },
+    "v691_uru_danubio-f-c_1qhcfxu": {
+      "keep": "x_uru_3",
+      "name": "Danubio F.C.",
+      "keepName": "Danubio",
+      "country": "uru",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_uru_atletico-river-plate_1vj2w8o": {
+      "keep": "x_uru_8",
+      "name": "Club Atlético River Plate",
+      "keepName": "River Plate de Montevideo",
+      "country": "uru",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_uru_c-a-cerro_16q90v2": {
+      "keep": "x_uru_6",
+      "name": "C.A. Cerro",
+      "keepName": "Cerro",
+      "country": "uru",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_par_nacional_1dkyp3l": {
+      "keep": "x_par_4",
+      "name": "Nacional",
+      "keepName": "Nacional de Asuncion",
+      "country": "par",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_par_sportivo-2-de-mayo_11hnngn": {
+      "keep": "x_par_9",
+      "name": "Club Sportivo 2 de Mayo",
+      "keepName": "2 de Mayo",
+      "country": "par",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_alianza-valledupar_mzqp03": {
+      "keep": "x_col_12",
+      "name": "Alianza Valledupar",
+      "keepName": "Alianza FC",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_alianza-petrolera-f-c_1q5d8s": {
+      "keep": "x_col_12",
+      "name": "Alianza Petrolera F.C.",
+      "keepName": "Alianza FC",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_atletico-junior_tf4lcx": {
+      "keep": "x_col_4",
+      "name": "Atlético Junior",
+      "keepName": "Junior",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_junior-de-barranquilla_zmcput": {
+      "keep": "x_col_4",
+      "name": "Junior de Barranquilla",
+      "keepName": "Junior",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_bucaramanga_1gd3uct": {
+      "keep": "x_col_14",
+      "name": "Bucaramanga",
+      "keepName": "Atletico Bucaramanga",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_boyaca-chico-f-c_ianq4d": {
+      "keep": "x_col_17",
+      "name": "Boyacá Chicó F.C.",
+      "keepName": "Boyaca Chico",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_deportivo-independiente-medellin_q3nawx": {
+      "keep": "x_col_6",
+      "name": "Deportivo Independiente Medellín",
+      "keepName": "Independiente Medellin",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_gold-eagles_142mya6": {
+      "keep": "x_col_15",
+      "name": "Gold Eagles",
+      "keepName": "Aguilas Doradas",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_fortaleza_1ws7wfz": {
+      "keep": "x_col_11",
+      "name": "Fortaleza Fútbol Club",
+      "keepName": "Fortaleza CEIF",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_col_internacional-de-bogota_3p2k05": {
+      "keep": "x_col_10",
+      "name": "Internacional de Bogotá",
+      "keepName": "La Equidad",
+      "country": "col",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_la-serena_1dnciks": {
+      "keep": "x_chi_11",
+      "name": "La Serena",
+      "keepName": "Deportes La Serena",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_deportivo-universidad-catolica_1jj2jlz": {
+      "keep": "x_chi_2",
+      "name": "Club Deportivo Universidad Católica",
+      "keepName": "Universidad Catolica",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_c-d-palestino_1md24ql": {
+      "keep": "x_chi_3",
+      "name": "C.D. Palestino",
+      "keepName": "Palestino",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_social-y-deportivo-colo-colo_kyxzfr": {
+      "keep": "x_chi_0",
+      "name": "Club Social y Deportivo Colo Colo",
+      "keepName": "Colo-Colo",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_deportivo-huachipato_uv1exr": {
+      "keep": "x_chi_8",
+      "name": "Club Deportivo Huachipato",
+      "keepName": "Huachipato",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_deportivo-nublense_1pteurd": {
+      "keep": "x_chi_12",
+      "name": "Club Deportivo Ñublense",
+      "keepName": "Nublense",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_de-deportes-limache_1aqsv3v": {
+      "keep": "x_chi_15",
+      "name": "Club de Deportes Limache",
+      "keepName": "Deportes Limache",
+      "country": "chi",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_asociacion-deportiva-tarma_vxgviy": {
+      "keep": "x_per_9",
+      "name": "Asociación Deportiva Tarma",
+      "keepName": "ADT",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_deportivo-los-chankas_1e74x37": {
+      "keep": "x_per_12",
+      "name": "Deportivo Los Chankas",
+      "keepName": "Los Chankas",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_universidad-tecnica-de-cajamarca_hbsmbn": {
+      "keep": "x_per_8",
+      "name": "Universidad Técnica de Cajamarca",
+      "keepName": "UTC",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_social-sports-and-cultural-merchan_fioh6f": {
+      "keep": "x_per_13",
+      "name": "Social, Sports and Cultural Club Merchants United",
+      "keepName": "Comerciantes Unidos",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_juan-pablo-ii-college_18ny3u3": {
+      "keep": "x_per_16",
+      "name": "Juan Pablo II College",
+      "keepName": "Juan Pablo II",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_per_cienciano-del-cusco_497t2v": {
+      "keep": "x_per_5",
+      "name": "Cienciano del Cusco",
+      "keepName": "Cienciano",
+      "country": "per",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ven_deportivo-la-guaira-f-c_du4hir": {
+      "keep": "x_ven_3",
+      "name": "Deportivo La Guaira F.C.",
+      "keepName": "Deportivo La Guaira",
+      "country": "ven",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ven_deportivo-rayo-zuliano_10a8jd1": {
+      "keep": "x_ven_11",
+      "name": "Deportivo Rayo Zuliano",
+      "keepName": "Rayo Zuliano",
+      "country": "ven",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ven_universidad-central-de-venezuela_19vffph": {
+      "keep": "x_ven_4",
+      "name": "Universidad Central de Venezuela Fútbol Club",
+      "keepName": "Universidad Central",
+      "country": "ven",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_mex_atletico-de-san-luis_1euta58": {
+      "keep": "x_mex_15",
+      "name": "Atletico de San Luis",
+      "keepName": "Atletico San Luis",
+      "country": "mex",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_mex_deportivo-toluca-f-c_nibwuy": {
+      "keep": "x_mex_6",
+      "name": "Deportivo Toluca F.C.",
+      "keepName": "Toluca",
+      "country": "mex",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_mex_de-monterrey_7aj3o9": {
+      "keep": "x_mex_5",
+      "name": "Club de Fútbol Monterrey",
+      "keepName": "Monterrey",
+      "country": "mex",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_jpn_urawa-reds_1vqwvj": {
+      "keep": "x_jpn_2",
+      "name": "Urawa Reds",
+      "keepName": "Urawa Red Diamonds",
+      "country": "jpn",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_den_f-c-copenhagen_16oq31h": {
+      "keep": "x_den_0",
+      "name": "F.C. Copenhagen",
+      "keepName": "FC Copenhagen",
+      "country": "den",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ken_murang-a-seal_1dpc5pp": {
+      "keep": "x_ken_11",
+      "name": "Murang’a SEAL",
+      "keepName": "Muranga SEAL",
+      "country": "ken",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_chi_union-cagadera_zrlaro": {
+      "keep": "x_chi_14",
+      "name": "Unión Cagadera",
+      "keepName": "Union La Calera",
+      "country": "chi",
+      "reason": "Q719383 corresponde à Unión La Calera (nome corrompido)",
+      "addAlias": false
+    },
+    "v691_chi_universitario-de-peru_ftq0zs": {
+      "keep": "x_chi_5",
+      "name": "Universitario de Perú",
+      "keepName": "Audax Italiano",
+      "country": "chi",
+      "reason": "Q758689 corresponde ao Audax Italiano (nome corrompido)",
+      "addAlias": false
+    }
+  },
+  "nonclubs": {
+    "v691_col_categoria-primera-a_47ukx7": "Categoria Primera A",
+    "v691_ecu_liga-pro-serie-a_sto06r": "Liga Pro Serie A",
+    "v691_per_peruvian-primera-division_5bzwdl": "Peruvian Primera División",
+    "v691_mex_copa-mx_13z9atn": "Copa MX",
+    "v691_mex_liga-mx_1v1q7kt": "Liga MX",
+    "v691_cyp_cypriot-first-division_1veo7nu": "Cypriot First Division"
+  },
+  "firstTiers": {
+    "chi": {
+      "up": [
+        "v691_chi_c-d-universidad-de-concepcion_8fsnjc",
+        "v691_chi_deportes-concepcion_1dtmy7e"
+      ],
+      "down": [
+        "x_chi_4",
+        "x_chi_13"
+      ],
+      "count": 16,
+      "source": "https://www.campeonatochileno.cl/noticias/hay-fixture-de-la-liga-de-primera-2026/",
+      "quota": 2,
+      "firstTierIds": [
+        "v691_chi_c-d-universidad-de-concepcion_8fsnjc",
+        "v691_chi_deportes-concepcion_1dtmy7e",
+        "x_chi_0",
+        "x_chi_1",
+        "x_chi_10",
+        "x_chi_11",
+        "x_chi_12",
+        "x_chi_14",
+        "x_chi_15",
+        "x_chi_2",
+        "x_chi_3",
+        "x_chi_5",
+        "x_chi_6",
+        "x_chi_7",
+        "x_chi_8",
+        "x_chi_9"
+      ]
+    },
+    "col": {
+      "up": [
+        "v691_col_jaguares-de-cordoba_17oxdk0",
+        "v691_col_cucuta-deportivo_1hv3gqk"
+      ],
+      "down": [
+        "x_col_16",
+        "x_col_19"
+      ],
+      "count": 20,
+      "source": "https://dimayor.com.co/wp-content/uploads/2026/01/REGLAMENTO-LIGA-2026-V11-1.pdf",
+      "quota": 2,
+      "firstTierIds": [
+        "v691_col_cucuta-deportivo_1hv3gqk",
+        "v691_col_jaguares-de-cordoba_17oxdk0",
+        "x_col_0",
+        "x_col_1",
+        "x_col_10",
+        "x_col_11",
+        "x_col_12",
+        "x_col_13",
+        "x_col_14",
+        "x_col_15",
+        "x_col_17",
+        "x_col_18",
+        "x_col_2",
+        "x_col_3",
+        "x_col_4",
+        "x_col_5",
+        "x_col_6",
+        "x_col_7",
+        "x_col_8",
+        "x_col_9"
+      ]
+    },
+    "par": {
+      "up": [
+        "v691_par_rubio-nu_6324qq",
+        "v691_par_sportivo-san-lorenzo_1k7xyoh"
+      ],
+      "down": [
+        "x_par_8",
+        "x_par_11"
+      ],
+      "count": 12,
+      "source": "https://www.apf.org.py/clubes-apertura",
+      "quota": 2,
+      "firstTierIds": [
+        "v691_par_rubio-nu_6324qq",
+        "v691_par_sportivo-san-lorenzo_1k7xyoh",
+        "x_par_0",
+        "x_par_1",
+        "x_par_10",
+        "x_par_2",
+        "x_par_3",
+        "x_par_4",
+        "x_par_5",
+        "x_par_6",
+        "x_par_7",
+        "x_par_9"
+      ]
+    },
+    "uru": {
+      "up": [
+        "v691_uru_albion-f-c_14uijb9",
+        "v691_uru_central-espanol_l9pgs4"
+      ],
+      "down": [
+        "x_uru_8",
+        "x_uru_11"
+      ],
+      "count": 16,
+      "source": "https://www.elobservador.com.uy/futbol/la-copa-auf-uruguay-2026-tendra-su-sorteo-este-martes-mira-los-equipos-clasificados-y-como-sera-la-forma-disputa-un-cupo-la-copa-libertadores-juego-n6053731",
+      "quota": 3,
+      "firstTierIds": [
+        "v691_uru_albion-f-c_14uijb9",
+        "v691_uru_central-espanol_l9pgs4",
+        "x_uru_0",
+        "x_uru_1",
+        "x_uru_10",
+        "x_uru_12",
+        "x_uru_13",
+        "x_uru_14",
+        "x_uru_15",
+        "x_uru_2",
+        "x_uru_3",
+        "x_uru_4",
+        "x_uru_5",
+        "x_uru_6",
+        "x_uru_7",
+        "x_uru_9"
+      ]
+    }
+  },
+  "renames": {
+    "v691_chi_matias-aliaga_1klyh3o": {
+      "old": "Matias Aliaga FC",
+      "name": "Santiago Wanderers",
+      "short": "SW",
+      "source": "https://www.wikidata.org/wiki/Q719338",
+      "palette": [
+        "#008044",
+        "#ffffff",
+        "#1b4d2b"
+      ],
+      "aliases": [
+        "Santiago Wanderers",
+        "Club de Deportes Santiago Wanderers"
+      ],
+      "oldAlias": false
+    },
+    "x_col_10": {
+      "old": "La Equidad",
+      "name": "Internacional de Bogotá",
+      "short": "IB",
+      "source": "https://interbogota.com/nace-internacional-de-bogota-el-nuevo-club-de-futbol-de-la-capital-2/",
+      "palette": [
+        "#c39f64",
+        "#000000",
+        "#ffffff"
+      ],
+      "aliases": [
+        "Internacional de Bogotá",
+        "Inter Bogotá",
+        "La Equidad"
+      ],
+      "oldAlias": true
+    }
+  },
+  "paletteUpdates": {
+    "v691_par_rubio-nu_6324qq": [
+      "#11864b",
+      "#ffffff",
+      "#085729"
+    ],
+    "v691_chi_c-d-universidad-de-concepcion_8fsnjc": [
+      "#efc331",
+      "#154e91",
+      "#ffffff"
+    ]
+  },
+  "rosterReplacements": {
+    "x_col_10": "v691_col_internacional-de-bogota_3p2k05"
+  },
+  "deferredDuplicates": {
+    "v691_ecu_vinotinto_1jz3fk0": {
+      "keep": "x_ecu_15",
+      "name": "Vinotinto",
+      "keepName": "Vinotinto del Ecuador",
+      "country": "ecu",
+      "reason": "Nome/identidade coincidente e identificador de origem 1446544",
+      "addAlias": true
+    },
+    "v691_ecu_liga-de-quito-ldu_1md84fd": {
+      "keep": "x_ecu_0",
+      "name": "Liga de Quito (LDU)",
+      "keepName": "LDU Quito",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_liga-deportiva-universitaria-de-qu_b62vg0": {
+      "keep": "x_ecu_0",
+      "name": "Liga Deportiva Universitaria de Quito",
+      "keepName": "LDU Quito",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_universidad-catolica-quito_1yfsuxa": {
+      "keep": "x_ecu_5",
+      "name": "Universidad Católica (Quito)",
+      "keepName": "Universidad Catolica del Ecuador",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_universidad-catolica_8f4hwq": {
+      "keep": "x_ecu_5",
+      "name": "Universidad Católica",
+      "keepName": "Universidad Catolica del Ecuador",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_manta-f-c_164j3p0": {
+      "keep": "x_ecu_14",
+      "name": "Manta F.C.",
+      "keepName": "Manta",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_sport-emelec_qwriil": {
+      "keep": "x_ecu_3",
+      "name": "Club Sport Emelec",
+      "keepName": "Emelec",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_sociedad-deportiva-aucas_10bxdi3": {
+      "keep": "x_ecu_4",
+      "name": "Sociedad Deportiva Aucas",
+      "keepName": "Aucas",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_orense-s-c_jujpmq": {
+      "keep": "x_ecu_12",
+      "name": "Orense S.C.",
+      "keepName": "Orense",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_deportivo-el-nacional_19uq3ua": {
+      "keep": "x_ecu_7",
+      "name": "Club Deportivo El Nacional",
+      "keepName": "El Nacional",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_mushuc-runa-sporting_zqx6c9": {
+      "keep": "x_ecu_11",
+      "name": "Mushuc Runa Sporting Club",
+      "keepName": "Mushuc Runa",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_delfin-sporting_7lymkk": {
+      "keep": "x_ecu_10",
+      "name": "Delfín Sporting Club",
+      "keepName": "Delfin",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_libertad_2wghht": {
+      "keep": "x_ecu_13",
+      "name": "Libertad Fútbol Club",
+      "keepName": "Libertad de Loja",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    },
+    "v691_ecu_c-d-cuenca_bggmz0": {
+      "keep": "x_ecu_6",
+      "name": "C.D. Cuenca",
+      "keepName": "Deportivo Cuenca",
+      "country": "ecu",
+      "reason": "Identidade nominal inequívoca revisada no catálogo",
+      "addAlias": true
+    }
+  }
+}
