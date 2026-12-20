@@ -1,7 +1,7 @@
 """Actual updater UI, real IndexedDB and exact game calendar; deterministic source fixtures."""
 from pathlib import Path
 from datetime import datetime,timezone
-import json,sys,hashlib,tempfile,subprocess,shutil,mimetypes
+import json,sys,hashlib,tempfile,subprocess,shutil,mimetypes,time
 from urllib.parse import urlsplit,unquote
 from playwright.sync_api import sync_playwright
 from fix_club_update_18400 import obj,DATA
@@ -143,12 +143,32 @@ def main():
    if u.hostname in ('en.wikipedia.org','pt.wikipedia.org','www.wikidata.org'):calls.append(req.request.url)
    req.abort()
   page.route('**/*',route)
-  def setup():
-   page.goto('http://localhost:8400/',wait_until='domcontentloaded',timeout=180000)
-   page.wait_for_function('!!window.__club400&&!!window.__club400Sync')
-   return page.evaluate('()=>window.__club400.setup()')
+  # The production CSP intentionally disallows unsafe-eval. Playwright's
+  # wait_for_function evaluates a string in the page's main realm on each poll
+  # (and is blocked by that policy). Poll via the existing direct CDP evaluation
+  # instead, pumping Playwright events so intercepted requests can complete.
+  # Keep the app CSP, actual UI clicks, and all persistence assertions intact.
+  def poll(predicate,description,timeout=90):
+   deadline=time.monotonic()+timeout
+   while True:
+    value=predicate()
+    if value:return value
+    if time.monotonic()>=deadline:raise AssertionError('Timed out: '+description)
+    page.wait_for_timeout(100)
   run=lambda f:page.evaluate('()=>window.__club400.'+f)
   sync=lambda f:page.evaluate('()=>window.__club400Sync.'+f)
+  def setup():
+   page.goto('http://localhost:8400/',wait_until='domcontentloaded',timeout=180000)
+   poll(lambda:page.evaluate('()=>!!window.__club400&&!!window.__club400Sync'),'test hooks installed')
+   return run('setup()')
+  def wait_phase(expected):
+   def completed():
+    snapshot=sync('snapshot()')
+    if snapshot['busy']:return False
+    if snapshot['phase'] in ('error','cancelled','unavailable'):
+     raise AssertionError('Update did not complete: '+json.dumps(snapshot,ensure_ascii=False))
+    return snapshot['phase']==expected
+   poll(completed,'update phase '+expected)
   try:
    before=setup()
    assert before['flamengo']['name']=='Leonardo Jardim' and before['former']['name']=='Joaquín Papa' and before['former']['natCode']=='ECU'
@@ -156,8 +176,8 @@ def main():
    sync('seedCache()');initial=len(calls);run('open()')
    page.locator('#fbrsync-scope').select_option('club');page.locator('#fbrsync-club').select_option('t0')
    page.locator('[data-fbrsync="consult"]').click()
-   page.wait_for_function("!window.__club400Sync.snapshot().busy&&window.__club400Sync.result()?.coaches===1",timeout=90000)
-   outcome=sync('result()');assert outcome['clubs']==2 and outcome['players']==0 and outcome['coachName']=='Joaquín Papa' and outcome['coachChanged'] and outcome['rosterUnverified']==1,outcome
+   wait_phase('partial')
+   outcome=sync('result()');assert outcome['coaches']==1 and outcome['clubs']==2 and outcome['players']==0 and outcome['coachName']=='Joaquín Papa' and outcome['coachChanged'] and outcome['rosterUnverified']==1,outcome
    assert len(calls)>initial
    detail=page.locator('[data-fbrsync-detail]').inner_text();assert 'Joaquín Papa' in detail and 'Elenco não confirmado' in detail,detail
    stored=run('saved()');assert stored['current']['name']=='Joaquín Papa' and stored['current']['natCode']=='URU' and stored['current']['dob']=='1986-10-23'
@@ -167,13 +187,13 @@ def main():
    assert stored['players']==before['flaPlayers'] and stored['formerly']==before['formerPlayers']
    assert stored['current']['syncProvenance']['sourceId']=='official' and stored['current']['syncProvenance']['match']=='official-former-club'
    page.locator('[data-fbrsync="consult"]').click()
-   page.wait_for_function("!window.__club400Sync.snapshot().busy&&window.__club400Sync.snapshot().phase==='unconfirmed'",timeout=90000)
+   wait_phase('unconfirmed')
    result=sync('result()');assert result['coaches']==0 and result['players']==0,result
    assert len(run('saved()')['meta']['history'])==1
    # Real reload of the app; storage and memory agree.
    setup();reloaded=run('restore()');assert reloaded['current']['name']=='Joaquín Papa' and reloaded['former'] is None
    run('open()');page.locator('[data-fbrsync="undo"]').click()
-   page.wait_for_function("!window.__club400Sync.snapshot().busy&&window.__club400Sync.snapshot().phase==='restored'")
+   wait_phase('restored')
    undone=run('saved()');assert undone['current']['name']=='Leonardo Jardim' and undone['former']['name']=='Joaquín Papa' and undone['former']['natCode']=='ECU'
    assert undone['players']==before['flaPlayers'] and undone['formerly']==before['formerPlayers']
    # Forged official row must not validate.
