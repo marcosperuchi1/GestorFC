@@ -455,12 +455,15 @@ Run-Python '.github/scripts/fix_club_visuals_loan_vacation_18398.py'
 Run-Python '.github/scripts/set_desktop_version_18398.py'
 Run-Python '.github/scripts/fix_club_identity_18399.py'
 Run-Python '.github/scripts/set_desktop_version_18399.py'
+Run-Python '.github/scripts/fix_club_update_18400.py'
+Run-Python '.github/scripts/set_desktop_version_18400.py'
 Run-Python '.github/scripts/test_competition_pyramid_18397.py'
 Run-Python '.github/scripts/test_player_loans_18395.py'
 Run-Python '.github/scripts/test_player_loans_ui_18395.py'
 Run-Python '.github/scripts/test_loan_offer_round_18396.py'
 Run-Python '.github/scripts/test_club_visuals_loan_vacation_18398.py'
-Run-Python '.github/scripts/test_club_identity_18399.py'")
+Run-Python '.github/scripts/test_club_identity_18399.py'
+Run-Python '.github/scripts/test_club_update_18400.py'")
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_season_sync_18310.py'")) { throw 'Otimizacao de ferias ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/fix_new_season_vacation_18311.py'")) { throw 'Hotfix 18.311 ausente.' }
 if (-not $source.Contains("Run-Python '.github/scripts/optimize_rankings_finals_18312.py'")) { throw 'Arquitetura 18.312 ausente.' }

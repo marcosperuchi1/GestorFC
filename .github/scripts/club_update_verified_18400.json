@@ -1,0 +1,45 @@
+{
+  "verifiedAppointments": {
+    "t0": {
+      "club": "Flamengo",
+      "country": "bra",
+      "name": "Joaquín Papa",
+      "aliases": ["Joaquín Papa Monestier"],
+      "dob": "1986-10-23",
+      "natCode": "URU",
+      "identity": "coach-joaquin-papa-monestier",
+      "formerClub": "x_ecu_1",
+      "formerClubName": "Independiente del Valle",
+      "replaced": ["Leonardo Jardim"],
+      "confirmedDate": "2026-12-11",
+      "reviewedAt": "2026-12-20T18:30:00Z",
+      "validUntil": "2027-01-03",
+      "evidenceUrl": "https://www.flamengo.com.br/noticias/futebol/joaquin-papa-e-o-novo-tecnico-do-flamengo",
+      "profileUrl": "https://auf.org.uy/historico-planteles/231/1/",
+      "followupUrl": "https://www.flamengo.com.br/flamengo/noticias/futebol/joaquin-papa-e-eduardo-barroca-visitam-ct-e-avancam-no-planejamento-da-temporada-de-2027"
+    }
+  },
+  "firstTiers": {
+    "arg": {
+      "source": "https://www.afa.com.ar/primerabnacional/posts/se-realizo-el-sorteo-de-la-liga-profesional-2026-ya-se-conocen-los-grupos-del-torneo-apertura-y-torneo-clausura",
+      "count": 30,
+      "firstTierIds": ["t320","t321","t322","t323","t324","t325","t326","t327","t328","t329","t330","t331","t332","t333","t334","t335","t336","t337","t338","t339","t340","t341","t342","t343","t344","t345","t346","t347","t348","t349"],
+      "up": ["t340","t341","t342","t343","t344","t345","t346","t347","t348","t349"],
+      "down": [],
+      "lowerPromoted": ["v58_arg_3_01","v58_arg_3_02","v58_arg_3_03","v58_arg_3_04","v58_arg_3_05","v58_arg_3_06","v58_arg_3_07","v58_arg_3_08","v58_arg_3_09","v58_arg_3_10","v58_arg_3_11"],
+      "lowerRelegated": ["t359"],
+      "lowerSource": "https://www.afa.com.ar/11256/posts/primera-nacional-fixture-para-la-temporada-2026",
+      "movementQuota": 2,
+      "format": "adapted"
+    },
+    "ven": {
+      "source": "https://ligafutve.org/el-30-de-enero-rodara-el-balon-en-el-torneo-apertura-de-la-liga-futve/",
+      "count": 14,
+      "firstTierIds": ["x_ven_0","x_ven_1","x_ven_2","x_ven_3","x_ven_4","x_ven_5","x_ven_6","x_ven_7","x_ven_8","x_ven_9","x_ven_10","x_ven_11","x_ven_12","v691_ven_trujillanos_8c2pqy"],
+      "up": ["v691_ven_trujillanos_8c2pqy"],
+      "down": ["x_ven_13"],
+      "movementQuota": 1,
+      "format": "adapted"
+    }
+  }
+}
