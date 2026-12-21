@@ -84,8 +84,8 @@ window.__arg401={
  setup(){
   state={year:2026,seed:401,teams:WorldCatalog.clubs.filter(t=>!t.v18397Inactive).map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]}})),playerIndex:{},players:{},free:[],coaches:{},user:'t321',userCoachId:'test',userEmployed:true,schedule:[],worldHistory:[],internationalHistory:[],cupWinners:{},cupRunners:{},news:[]};
   E.setupSeason(state);compCountry='arg';compDivision=1;
-  const host=document.createElement('div');host.id='arg401-test';host.style.cssText='position:fixed;inset:0;overflow:auto;background:#281516;z-index:2147483647;';
-  document.body.appendChild(host);render=()=>{host.innerHTML=v54LeagueTable();};render();
+  const host=document.createElement('div');host.id='arg401-test';host.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#281516;z-index:2147483647;';
+  document.body.classList.add('v54-competitions-view');document.body.appendChild(host);render=()=>{host.innerHTML='<div class="v54-competitions-screen" style="flex:1;min-height:0"><div class="v54-competition-shell" style="flex:1;min-height:0">'+v54LeagueTable()+'</div></div>';v197EmbedCompetitionTabsDOM(host);v247DecorateCompetitionStandings(host);};render();
   return {year:state.year,groups:state.v18401Arg.groups.map(x=>x.length)};
  },
  final(){
@@ -136,6 +136,8 @@ def main():
             result=page.evaluate('()=>window.__arg401.setup()');assert result['groups']==[15,15],result
             host=page.locator('#arg401-test')
             assert host.locator('tbody tr').count()==30
+            assert host.locator('.v18402-split-panel > .panel-head').is_visible()
+            assert host.locator('.v216-mls-stage').count()==0
             assert 'Zona A' in host.inner_text() and 'Zona B' in host.inner_text()
             host.locator('[data-v18401-ar="clausura"]').click()
             assert page.evaluate('()=>window.__arg401.current()')=='clausura'
@@ -146,7 +148,14 @@ def main():
             assert '32 jogos por clube' in host.inner_text()
             host.locator('[data-v18401-ar="apertura"]').click()
             page.evaluate('()=>window.__arg401.final()')
+            assert host.locator('.v216-mls-stage').count()==0
+            host.locator('[data-v18402-phase="playoffs"]').click()
+            assert host.locator('table').count()==0 and host.locator('.v216-mls-stage').count()==4
             assert 'Campeão do Apertura:' in host.inner_text() and '2 × 1' in host.inner_text()
+            host.locator('[data-v18402-phase="results"]').click()
+            assert host.locator('.v18402-results').is_visible() and host.locator('table').count()==0
+            host.locator('[data-v18402-phase="regular"]').click()
+            assert host.locator('tbody tr').count()==30 and host.locator('.v216-mls-stage').count()==0
             assert page.evaluate('()=>window.__arg401.historicLabels()')==['Argentina · Apertura','Argentina · Clausura']
             report.update(actualLeagueRenderer=True,phaseButtonsClicked=True,annualTableUi=True,finalScoreUi=True,distinctHistoricalLabels=True)
         except Exception:

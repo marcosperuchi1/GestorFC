@@ -1,0 +1,19 @@
+{
+  "sources": [
+    "https://ligafutve.org/la-fase-final-del-torneo-apertura-ya-definio-sus-enfrentamientos/",
+    "https://ligafutve.org/habra-clasico-en-la-fase-final-y-mucho-mas-asi-se-vivio-el-sorteo-del-g8-del-torneo-clausura/",
+    "https://ligafutve.org/clubes-aprueban-el-formato-de-competicion-de-la-temporada-2027-de-la-liga-futve/",
+    "https://ligafutve.org/arranca-la-temporada-2026-de-la-liga-futve-2-apuestas-royal/",
+    "https://ligafutve.org/clasificacion-liga-futve-2-fase-final-temporada-2026/"
+  ],
+  "firstTier": {"2026":"14; 13 rounds per short tournament; top 8, two seeded groups of 4, 6 matches each, single final, absolute final home/away if different winners","2027":"13 regular rounds each, home/away knockout and absolute final; 8 knockout qualifiers assumed pending full regulations"},
+  "secondTier2026": {
+    "existingActiveCount": 10,
+    "officialStartingCount": 17,
+    "western": ["Academia Puerto Cabello B","Atlético Barinas","Barquisimeto","Deportivo Lara","El Vigía","Real Frontera","Ureña","Yaracuyanos","Zamora B"],
+    "eastern": ["Aragua","Ávila FC","Bolívar","Deportivo Miranda","Dynamo Puerto","Marítimo de La Guaira","Mineros de Guayana","Monagas B"],
+    "regular": "four round robins within each geographical group",
+    "final": "two-leg quarterfinals, semifinals and final; actual 2026 eastern withdrawal caused a final repechage",
+    "status": "audit only; missing clubs, outdated tiers, reserve-team eligibility and roster provenance require a separate catalog migration; no artificial additions or removals."
+  }
+}
