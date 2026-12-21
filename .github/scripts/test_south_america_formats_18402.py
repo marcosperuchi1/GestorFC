@@ -96,6 +96,22 @@ window.__split402={
  },
  switchCountry(ct){compCountry=ct;render();},
  quadrangular(){const M=state.v18402Ven,P=M.periods.apertura,ids=M.ids.slice(0,8);P.groups=[ids.slice(0,4),ids.slice(4)];P.groupStats=Object.fromEntries(ids.map(id=>[id,{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]} ]));render();},
+ populate(){
+  const M=state.v18401Arg,P=M.periods.apertura,ids=M.participants.slice(0,16);
+  P.ties.r16=Array.from({length:8},(_,i)=>({home:ids[2*i],away:ids[2*i+1],winner:ids[2*i],result:{home:1,away:0,pens:null}}));
+  const t=P.ties.r16[0];t.result={home:2,away:2,pens:[5,4]};
+  state.schedule.find(d=>d.v18401ARPlan?.period==='apertura'&&d.v18401ARPlan?.phase==='r16').fixtures.push({id:'bracket-403-actual',home:t.home,away:t.away,country:'arg',division:1,legs:1,leg:1,result:t.result,v18401AR:{period:'apertura',phase:'r16',tie:0}});
+  const before=JSON.stringify(M);render();
+  const model=v51BracketModel('split:arg:apertura'),tree=v222TreeOrder(v222ClassicSpec(model,model.scope));
+  if(JSON.stringify(M)!==before)throw Error('Bracket renderer mutated career');
+  return {r16:tree.r16.map(n=>n.index),qf:tree.qf.map(n=>[n.a,n.b]),expected:[[0,7],[3,4],[1,6],[2,5]].map(ij=>ij.map(i=>ids[2*i])),detail:model.stages[0].nodes[0].actual,other:!!v51BracketModel('cup:bra')};
+ },
+ venKnockout(){
+  const M=state.v18402Ven,P=M.periods.apertura,ids=M.ids;M.format='knockout';
+  P.ties.qf=[{a:ids[0],b:ids[1],score:[3,1],results:[{home:1,away:1},{home:2,away:0}],winner:ids[0]}];
+  v18402Views.ven.period='apertura';v18402Views.ven.phase='playoffs';render();
+ },
+ clearFixture(){for(const d of state.schedule)d.fixtures=d.fixtures.filter(f=>f.id!=='bracket-403-actual');},
  current(){return v18402Views[selectedCountry()].phase;}
 };
 """
@@ -134,7 +150,35 @@ def main():
    bounds=head.bounding_box();assert bounds and bounds['y']>=0 and bounds['height']>=30
    cols=host.locator('.v629-mls-conf');left,right=cols.nth(0).bounding_box(),cols.nth(1).bounding_box();assert left and right and right['x']>left['x']+left['width']-2 and abs(right['y']-left['y'])<5
    assert host.locator('.v197-competition-header-tabs').count()==0
-   host.locator('[data-v18402-phase="playoffs"]').click();assert host.locator('.v216-mls-stage').count()==4 and host.locator('table').count()==0
+   host.locator('[data-v18402-phase="playoffs"]').click()
+   board=host.locator('.v222-bracket-board')
+   assert board.is_visible() and host.locator('table').count()==0
+   assert board.locator('.v222-col').count()==7 and board.locator('.v222-tie').count()==15
+   assert board.locator('.v222-pending-name').count()==30 and board.locator('.v222-leg.pending').count()==30
+   assert board.locator('.v222-links path').count()==14 and board.locator('.v222-final-mark').is_visible()
+   col=board.locator('.v222-col');boxes=[col.nth(i).bounding_box() for i in range(7)]
+   assert all(boxes) and all(boxes[i]['x']<boxes[i+1]['x'] for i in range(6))
+   assert abs((boxes[0]['x']+boxes[-1]['x']+boxes[-1]['width'])/2-(boxes[3]['x']+boxes[3]['width']/2))<6
+   assert board.locator('.v222-score-head.one').count()==15 and board.locator('.v222-score-head.two').count()==0
+   assert host.locator('.v18403-expand').is_visible()
+   # Real responsive geometry: every column stays within its horizontal
+   # scrollable board, and the 4 round-of-16 cards do not overlap.
+   for side in ('left','right'):
+    cards=board.locator('.v222-r16.'+side+' .v222-tie')
+    cardboxes=[cards.nth(i).bounding_box() for i in range(4)]
+    assert all(cardboxes) and all(cardboxes[i]['y']+cardboxes[i]['height']<=cardboxes[i+1]['y']+1 for i in range(3))
+   data=page.evaluate('()=>window.__split402.populate()')
+   assert data['r16']==[0,7,3,4,1,6,2,5] and data['qf']==data['expected'] and data['detail'] and data['other'],data
+   assert board.locator('.v222-r16.left .v222-tie').first.locator('.v222-leg').all_inner_texts()==['2','2']
+   assert '5 × 4' in board.locator('.v222-pens').first.inner_text()
+   assert board.locator('.v222-r16 .v222-team.winner').count()==8
+   assert board.locator('[data-scope="split:arg:apertura"][data-phase="r16"][data-index="0"]').count()==1
+   host.locator('[data-v18401-ar="clausura"]').click()
+   host.locator('[data-v18402-phase="playoffs"]').click()
+   assert board.locator('.v222-pending-name').count()==30
+   host.locator('[data-v18401-ar="apertura"]').click()
+   page.evaluate('()=>window.__split402.clearFixture()')
+   # Continue existing regression, including normal results and standings.
    host.locator('[data-v18402-phase="results"]').click();assert host.locator('.v18402-results').is_visible() and host.locator('.v196-comp-result').count()==15
    host.locator('[data-v18402-result-step="1"]').click();assert 'Rodada 2' in host.inner_text()
    host.locator('[data-v18402-phase="regular"]').click();assert host.locator('tbody tr').count()==30
@@ -142,6 +186,12 @@ def main():
    host.locator('[data-v18402-phase="playoffs"]').click();assert 'quadrangulares' in host.inner_text()
    page.evaluate('()=>window.__split402.quadrangular()');assert host.locator('tbody tr').count()==8 and host.locator('.v629-mls-conf').count()==2
    host.locator('[data-v18402-ven-period="annual"]').click();assert host.locator('tbody tr').count()==14 and '26 jogos por clube' in host.inner_text()
+   page.evaluate('()=>window.__split402.venKnockout()')
+   assert board.locator('.v222-col').count()==5 and board.locator('.v222-tie').count()==7
+   assert board.locator('.v222-links path').count()==6 and board.locator('.v222-score-head.two').count()==7
+   assert board.locator('.v222-qf.left .v222-tie').first.locator('.v222-leg').all_inner_texts()==['1','2','1','0']
+   split_report=dict(ok=True,version='18.403.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest(),sameCupRenderer=True,fullPlaceholderTree=True,connectedMirroredGeometry=True,singleLegScores=True,actualTieDetailsScope=True,fixedEngineCrossovers=True,periodIsolation=True,readOnlyModel=True,venezuelaTwoLegBracket=True,oldCupPreserved=True)
+   (root/'split-bracket-18403-tests.json').write_text(json.dumps(split_report,indent=2),encoding='utf8')
    report.update(argentinaMlsHeader=True,bracketSeparated=True,resultsNavigation=True,noDuplicateHeader=True,venezuelaQuadUI=True,annualTableUI=True)
   except Exception:
    print('BROWSER_ERRORS',errors[-12:],flush=True);raise

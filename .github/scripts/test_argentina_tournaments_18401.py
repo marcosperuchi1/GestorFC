@@ -150,8 +150,8 @@ def main():
             page.evaluate('()=>window.__arg401.final()')
             assert host.locator('.v216-mls-stage').count()==0
             host.locator('[data-v18402-phase="playoffs"]').click()
-            assert host.locator('table').count()==0 and host.locator('.v216-mls-stage').count()==4
-            assert 'Campeão do Apertura:' in host.inner_text() and '2 × 1' in host.inner_text()
+            assert host.locator('table').count()==0 and host.locator('.v222-tie').count()==15
+            assert 'Campeão do Apertura:' in host.inner_text() and host.locator('.v222-final .v222-leg').all_inner_texts()==['2','1']
             host.locator('[data-v18402-phase="results"]').click()
             assert host.locator('.v18402-results').is_visible() and host.locator('table').count()==0
             host.locator('[data-v18402-phase="regular"]').click()

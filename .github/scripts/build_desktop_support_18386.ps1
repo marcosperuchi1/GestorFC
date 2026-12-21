@@ -461,6 +461,8 @@ Run-Python '.github/scripts/fix_argentina_tournaments_18401.py'
 Run-Python '.github/scripts/set_desktop_version_18401.py'
 Run-Python '.github/scripts/fix_south_america_formats_18402.py'
 Run-Python '.github/scripts/set_desktop_version_18402.py'
+Run-Python '.github/scripts/fix_split_bracket_18403.py'
+Run-Python '.github/scripts/set_desktop_version_18403.py'
 Run-Python '.github/scripts/test_competition_pyramid_18397.py'
 Run-Python '.github/scripts/test_player_loans_18395.py'
 Run-Python '.github/scripts/test_player_loans_ui_18395.py'
@@ -576,4 +578,3 @@ $generated = Join-Path $PSScriptRoot 'build_desktop_support_18386_generated.ps1'
 Set-Content $generated $text -Encoding utf8
 & $generated
 if ($LASTEXITCODE -ne 0) { throw 'Falha no build 18.386.' }
-
