@@ -6,7 +6,7 @@ from urllib.parse import urlsplit,unquote
 CALENDAR=r"""
 const E=require('./engine.cjs'),A=require('node:assert/strict');
 const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive),fresh=()=>({p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
-function fixture(year){return {year,seed:404,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:'x_col_0',userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:[],cupWinners:{},cupRunners:{},news:[]};}
+function fixture(year,internationalHistory=[]){if(year>2026){A.equal(new Set(internationalHistory.filter(x=>x.year===year-1&&['lib','sud'].includes(x.id)).map(x=>x.id)).size,2,'later-season fixture requires both continental titleholders');}return {year,seed:404,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:'x_col_0',userCoachId:'test',schedule:[],worldHistory:[],internationalHistory,cupWinners:{},cupRunners:{},news:[]};}
 const periods=['apertura','clausura'];
 function simulate(s){
  const M=s.v18404Col,all=[];
@@ -43,8 +43,27 @@ function simulate(s){
  A(!s.v18110LeagueTitles[s.year+'|league:col:1']);
  return all;
 }
+function checkContinental(s){
+ const lib=s.competitions.lib,sud=s.competitions.sud,entries=[...lib.directGroup,...lib.libPhase2Base,...lib.libPhase1];
+ A.equal(lib.directGroup.length,28);A.equal(lib.libPhase2Base.length,13);A.equal(lib.libPhase1.length,6);
+ A.equal(entries.length,47);A.equal(new Set(entries).size,47);
+ A.equal(sud.participants.length,44);A.equal(new Set(sud.participants).size,44);
+ A(sud.participants.every(id=>!entries.includes(id)));
+ if(s.year===2027){
+  for(const rec of s.internationalHistory)A(lib.directGroup.includes(rec.champion));
+  for(const champ of new Set(s.v18404ColPrevious.champions))A(lib.directGroup.includes(champ));
+  A.equal(entries.filter(id=>E.team(s,id).country==='col').length,4);
+  A.equal(sud.sudFirstByCountry.col.length,4);
+  A(sud.sudFirstByCountry.col.includes(s.worldHistory[0].countries[0].cup),'national cup priority');
+ }
+}
+let continuation=null;
 for(const year of [2026,2027]){
- const s=fixture(year);E.setupSeason(s);const M=s.v18404Col;
+ // Start 2027 with the actual short-tournament champions and complete prior
+ // continental titleholder records. A synthetic empty 2027 world is invalid:
+ // the existing Libertadores selector correctly requires two extra holders.
+ const s=year===2026?fixture(2026):continuation;
+ A(s&&s.year===year);E.setupSeason(s);checkContinental(s);const M=s.v18404Col;
  A(M&&M.ids.length===20);A(s.schedule.length<=160,'calendar limit: '+s.schedule.length);
  const required=year===2026?52:56,leagueDays=s.schedule.filter(d=>d.type==='league'&&!d.v100CompletionRepair);
  A.equal(E._colDates(M),required);
@@ -75,11 +94,15 @@ for(const year of [2026,2027]){
  if(year===2026){
   const old={year:2026,day:3,teams:s.teams.filter(t=>t.country==='col'&&t.division===1),schedule:E.roundRobin(M.ids,true).map((gs,i)=>({round:i+1,type:'league',fixtures:gs.map((f,j)=>({...f,id:'legacy-'+i+'-'+j,country:'col',division:1,result:null}))}))};
   const before=JSON.stringify(old.schedule);A.equal(E._repair(old,true).missing,0);A.equal(JSON.stringify(old.schedule),before);A.equal(E._pending(old).length,380);
-  const next=fixture(2027);next.v18404ColPrevious={year:2026,champions:periods.map(k=>M.periods[k].champion),order:M.ids};next.worldHistory=[{year:2026,countries:[{country:'col',cup:M.ids.find(id=>!next.v18404ColPrevious.champions.includes(id))}]}];next.internationalHistory=[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}];E.setupSeason(next);
-  for(const champ of new Set(next.v18404ColPrevious.champions))A(next.competitions.lib.directGroup.includes(champ));
+  const titleholders=[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}];
+  A(titleholders.every(x=>active.some(t=>t.id===x.champion)));
+  continuation=fixture(2027,titleholders);
+  const champions=periods.map(k=>M.periods[k].champion),reclass=E._colOrder(M.ids,M.reclass);
+  continuation.v18404ColPrevious={year:2026,champions,order:reclass};
+  continuation.worldHistory=[{year:2026,countries:[{country:'col',cup:[...reclass].reverse().find(id=>!champions.includes(id))}]}];
  }
 }
-console.log(JSON.stringify({calendar2026:true,calendar2027:true,colombiaDatesRetained:true,legacyTrimPreserved:true,reversedHomeAway:true,derbyRound:true,seededKnockout:true,quadrangularGroups:true,groupHeadHomeLast:true,aggregateWinner:true,reclassificationAllPhases:true,twoChampionsArchived:true,noFakeAnnualTitle:true,rollingRelegation:true,legacySchedulePreserved:true,packedModel:true,continentalChampions:true}));
+console.log(JSON.stringify({calendar2026:true,calendar2027:true,colombiaDatesRetained:true,legacyTrimPreserved:true,reversedHomeAway:true,derbyRound:true,seededKnockout:true,quadrangularGroups:true,groupHeadHomeLast:true,aggregateWinner:true,reclassificationAllPhases:true,twoChampionsArchived:true,noFakeAnnualTitle:true,rollingRelegation:true,legacySchedulePreserved:true,packedModel:true,continentalChampions:true,continentalSlotsAndCupPriority:true,seasonContinuationWithHistory:true}));
 """
 MATCH=r"""
 const E=require('./engine.cjs'),A=require('node:assert/strict');
@@ -117,7 +140,7 @@ def main():
  for mark in ('FUTBR_COLOMBIA_TOURNAMENTS_18404','FUTBR_COLOMBIA_TOURNAMENTS_UI_18404'):assert source.count(mark)==1
  a=source.index('const Engine = (() => {');b=source.index("if(typeof module!=='undefined'&&module.exports)",a)
  catalog=json.JSONDecoder().raw_decode(source.split('const WorldCatalog = ',1)[1])[0]
- engine=source[a:b].replace('return {v18395Record,','return {_trim:v662TrimLegacyLeagueTail,_colDates:v18404ColDates,_colGroupOrder:v18404ColGroupOrder,_colPrep:v18404ColPrepare,_colRecord:v18404ColRecord,_colDown:v18404ColRelegationOrder,_repair:v100CoreEnsureLeagueSchedule,_pending:v100CorePendingLeagueFixtures,v18395Record,',1)
+ engine=source[a:b].replace('return {v18395Record,','return {_trim:v662TrimLegacyLeagueTail,_colDates:v18404ColDates,_colOrder:v18404ColOrder,_colGroupOrder:v18404ColGroupOrder,_colPrep:v18404ColPrepare,_colRecord:v18404ColRecord,_colDown:v18404ColRelegationOrder,_repair:v100CoreEnsureLeagueSchedule,_pending:v100CorePendingLeagueFixtures,v18395Record,',1)
  report={}
  with tempfile.TemporaryDirectory() as tmp:
   d=Path(tmp);(d/'engine.cjs').write_text('const WorldCatalog='+json.dumps(catalog,ensure_ascii=False)+';const BundledRosters={};\n'+engine+'\nmodule.exports=Engine;',encoding='utf8')

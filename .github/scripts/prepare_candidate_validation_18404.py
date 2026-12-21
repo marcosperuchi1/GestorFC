@@ -17,7 +17,7 @@ required="""  for name in ('colombia-tournaments-18404-install.json','colombia-t
     raise RuntimeError('18.404 regression failed: '+name)
   if source.count('FUTBR_COLOMBIA_TOURNAMENTS_18404')!=1:raise RuntimeError('Missing Colombia tournaments')
   report=json.loads((root/'colombia-tournaments-18404-tests.json').read_text(encoding='utf8'))
-  if not all(report.get(x) is True for x in ('calendar2026', 'calendar2027', 'colombiaDatesRetained', 'legacyTrimPreserved', 'reversedHomeAway', 'derbyRound', 'seededKnockout', 'quadrangularGroups', 'groupHeadHomeLast', 'aggregateWinner', 'reclassificationAllPhases', 'twoChampionsArchived', 'noFakeAnnualTitle', 'rollingRelegation', 'legacySchedulePreserved', 'packedModel', 'continentalChampions', 'realMatchEngine', 'scorersNotDuplicated', 'regularOnlyForRelegation', 'workerSnapshotCompact', 'actualAuditStable', 'sharedCupBracket', 'independentSemesters', 'quadrangularUI', 'annualTableUI', 'resultsNavigation')):
+  if not all(report.get(x) is True for x in ('calendar2026', 'calendar2027', 'colombiaDatesRetained', 'legacyTrimPreserved', 'reversedHomeAway', 'derbyRound', 'seededKnockout', 'quadrangularGroups', 'groupHeadHomeLast', 'aggregateWinner', 'reclassificationAllPhases', 'twoChampionsArchived', 'noFakeAnnualTitle', 'rollingRelegation', 'legacySchedulePreserved', 'packedModel', 'continentalChampions', 'continentalSlotsAndCupPriority', 'seasonContinuationWithHistory', 'realMatchEngine', 'scorersNotDuplicated', 'regularOnlyForRelegation', 'workerSnapshotCompact', 'actualAuditStable', 'sharedCupBracket', 'independentSemesters', 'quadrangularUI', 'annualTableUI', 'resultsNavigation')):
    raise RuntimeError('18.404 Colombia regression incomplete')
 """
 replace(anchor,required+anchor)
