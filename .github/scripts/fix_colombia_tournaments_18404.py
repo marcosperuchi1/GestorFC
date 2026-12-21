@@ -41,10 +41,11 @@ ENGINE=r"""
     return out;
   }
   function v18404ColPlans(P){return P.format==='knockout'?['qf','sf','final'].flatMap(phase=>[1,2].map(leg=>({phase,leg,legs:2}))):[...Array.from({length:6},(_,i)=>({phase:'quad',round:i+1})),...([1,2].map(leg=>({phase:'final',leg,legs:2})))];}
+  function v18404ColDates(M){return M.regularRounds*2+V18404_COL.reduce((k,p)=>k+v18404ColPlans(M.periods[p]).length,0);}
   function v18404ColInstall(s,M){
     if(!M)return;
-    const days=s.schedule.filter(d=>d.type==='league'&&!d.v100CompletionRepair),total=M.regularRounds*2+V18404_COL.reduce((k,p)=>k+v18404ColPlans(M.periods[p]).length,0);
-    if(days.length<total)throw Error('Colômbia: calendário sem datas suficientes.');
+    const days=s.schedule.filter(d=>d.type==='league'&&!d.v100CompletionRepair),total=v18404ColDates(M);
+    if(days.length<total)throw Error('Colômbia: calendário sem datas suficientes ('+days.length+'/'+total+').');
     const slots=Array.from({length:total},(_,i)=>Math.round(i*(days.length-1)/(total-1))),first=roundRobin(M.ids,false);
     if(M.regularRounds===20)first.splice(9,0,v18404ColDerbies(s,M.ids));
     let n=0;
@@ -198,7 +199,11 @@ function v18404ColPage(M){
 def main():
  root=Path(sys.argv[1]).resolve();p=root/'src/index.html';s=p.read_text(encoding='utf8')
  roster=root/'src/assets/data/rosters.v310.bin';digest=hashlib.sha256(roster.read_bytes()).hexdigest()
- s=rep(s,"rounds=c.id==='ven'&&Number(div)===1&&v18402VenActive(s)?","rounds=c.id==='col'&&Number(div)===1&&v18404ColActive(s)?Array.from({length:s.v18404Col.regularRounds*2+(s.year===2026?14:16)},()=>[]):c.id==='ven'&&Number(div)===1&&v18402VenActive(s)?")
+ s=rep(s,"rounds=c.id==='ven'&&Number(div)===1&&v18402VenActive(s)?","rounds=c.id==='col'&&Number(div)===1&&v18404ColActive(s)?Array.from({length:v18404ColDates(s.v18404Col)},()=>[]):c.id==='ven'&&Number(div)===1&&v18402VenActive(s)?")
+ # Brazil's legacy optimizer runs before the split-league installers. Keep the
+ # reserved (still empty) Colombia dates, using the same count as generation.
+ # Legacy saves without the model keep the original trimming behavior.
+ s=rep(s,"function v662TrimLegacyLeagueTail(s,target){\n    target=Math.max(1,Number(target)||38);","function v662TrimLegacyLeagueTail(s,target){\n    target=Math.max(1,Number(target)||38,v18404ColActive(s)?v18404ColDates(s.v18404Col):0);")
  s=rep(s,"function v100CoreSkipLeague(ct,div,ids,s){return ","function v100CoreSkipLeague(ct,div,ids,s){return (ct==='col'&&div===1&&v18404ColActive(s))||")
  s=rep(s,"if(!f?.result||v18402VenPost(f)||","if(!f?.result||v18404ColPost(f)||v18402VenPost(f)||")
  s=rep(s,"if(!ct||div<1||div>4||(ct==='ven'","if(!ct||div<1||div>4||(ct==='col'&&div===1&&v18404ColActive(s))||(ct==='ven'")

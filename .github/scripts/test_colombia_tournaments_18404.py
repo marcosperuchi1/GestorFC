@@ -46,6 +46,18 @@ function simulate(s){
 for(const year of [2026,2027]){
  const s=fixture(year);E.setupSeason(s);const M=s.v18404Col;
  A(M&&M.ids.length===20);A(s.schedule.length<=160,'calendar limit: '+s.schedule.length);
+ const required=year===2026?52:56,leagueDays=s.schedule.filter(d=>d.type==='league'&&!d.v100CompletionRepair);
+ A.equal(E._colDates(M),required);
+ A(leagueDays.length>=required,'reserved league dates: '+leagueDays.length+'/'+required);
+ A.equal(leagueDays.filter(d=>d.v18404COLPlan).length,year===2026?14:16);
+ A.equal(leagueDays.filter(d=>d.v18404COLPlan||d.fixtures.some(f=>f.v18404COL)).length,required);
+ // The real legacy optimizer used to trim the still-empty tail to other leagues'
+ // final date. Test the exact function on a copy before the Colombian installer.
+ const empty=()=>Array.from({length:required+2},(_,i)=>({type:'league',round:i+1,fixtures:i<46?[{id:'other-'+i}]:[],prepared:true}));
+ const reserved={year,day:0,v18404Col:M,schedule:empty()};
+ E._trim(reserved,38); A.equal(reserved.schedule.length,required);
+ A.equal(reserved.schedule.at(-1).round,required);
+ const legacy={year,day:0,schedule:empty()}; E._trim(legacy,38); A.equal(legacy.schedule.length,46);
  const regular=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18404COL);
  A.equal(regular.length,year===2026?380:400);A.equal(M.periods.apertura.format,year===2026?'knockout':'quadrangular');
  A.equal(E._repair(s,true).missing,0);A(!E._pending(s).some(f=>f.country==='col'&&f.division===1));
@@ -67,7 +79,7 @@ for(const year of [2026,2027]){
   for(const champ of new Set(next.v18404ColPrevious.champions))A(next.competitions.lib.directGroup.includes(champ));
  }
 }
-console.log(JSON.stringify({calendar2026:true,calendar2027:true,reversedHomeAway:true,derbyRound:true,seededKnockout:true,quadrangularGroups:true,groupHeadHomeLast:true,aggregateWinner:true,reclassificationAllPhases:true,twoChampionsArchived:true,noFakeAnnualTitle:true,rollingRelegation:true,legacySchedulePreserved:true,packedModel:true,continentalChampions:true}));
+console.log(JSON.stringify({calendar2026:true,calendar2027:true,colombiaDatesRetained:true,legacyTrimPreserved:true,reversedHomeAway:true,derbyRound:true,seededKnockout:true,quadrangularGroups:true,groupHeadHomeLast:true,aggregateWinner:true,reclassificationAllPhases:true,twoChampionsArchived:true,noFakeAnnualTitle:true,rollingRelegation:true,legacySchedulePreserved:true,packedModel:true,continentalChampions:true}));
 """
 MATCH=r"""
 const E=require('./engine.cjs'),A=require('node:assert/strict');
@@ -105,7 +117,7 @@ def main():
  for mark in ('FUTBR_COLOMBIA_TOURNAMENTS_18404','FUTBR_COLOMBIA_TOURNAMENTS_UI_18404'):assert source.count(mark)==1
  a=source.index('const Engine = (() => {');b=source.index("if(typeof module!=='undefined'&&module.exports)",a)
  catalog=json.JSONDecoder().raw_decode(source.split('const WorldCatalog = ',1)[1])[0]
- engine=source[a:b].replace('return {v18395Record,','return {_colGroupOrder:v18404ColGroupOrder,_colPrep:v18404ColPrepare,_colRecord:v18404ColRecord,_colDown:v18404ColRelegationOrder,_repair:v100CoreEnsureLeagueSchedule,_pending:v100CorePendingLeagueFixtures,v18395Record,',1)
+ engine=source[a:b].replace('return {v18395Record,','return {_trim:v662TrimLegacyLeagueTail,_colDates:v18404ColDates,_colGroupOrder:v18404ColGroupOrder,_colPrep:v18404ColPrepare,_colRecord:v18404ColRecord,_colDown:v18404ColRelegationOrder,_repair:v100CoreEnsureLeagueSchedule,_pending:v100CorePendingLeagueFixtures,v18395Record,',1)
  report={}
  with tempfile.TemporaryDirectory() as tmp:
   d=Path(tmp);(d/'engine.cjs').write_text('const WorldCatalog='+json.dumps(catalog,ensure_ascii=False)+';const BundledRosters={};\n'+engine+'\nmodule.exports=Engine;',encoding='utf8')
