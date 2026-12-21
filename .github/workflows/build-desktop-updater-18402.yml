@@ -62,6 +62,11 @@ jobs:
           python -c "import glob,py_compile; [py_compile.compile(p,doraise=True) for p in glob.glob('.github/scripts/*1837[5-9].py')+glob.glob('.github/scripts/*18380.py')+glob.glob('.github/scripts/*18381.py')+glob.glob('.github/scripts/*18382.py')+glob.glob('.github/scripts/*18383.py')+glob.glob('.github/scripts/*18384.py')+glob.glob('.github/scripts/*18385.py')+glob.glob('.github/scripts/*18386.py')+glob.glob('.github/scripts/*18387.py')+glob.glob('.github/scripts/*18388.py')+glob.glob('.github/scripts/*18389.py')+glob.glob('.github/scripts/*18390.py')+glob.glob('.github/scripts/*18391.py')+glob.glob('.github/scripts/*18392.py')+glob.glob('.github/scripts/*18393.py')+glob.glob('.github/scripts/*18394.py')+glob.glob('.github/scripts/*18395.py')+glob.glob('.github/scripts/*18396.py')+glob.glob('.github/scripts/*18397.py')+glob.glob('.github/scripts/*18398.py')+glob.glob('.github/scripts/*18399.py')+glob.glob('.github/scripts/*18400.py')+glob.glob('.github/scripts/*18401.py')+glob.glob('.github/scripts/*18402.py')]"
           if ($LASTEXITCODE -ne 0) { throw 'Python syntax invalid' }
           if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw 'Original Tauri signer unavailable' }
+      - name: Verify publisher version, immutable release assets and manifest order
+        shell: pwsh
+        run: |
+          python .github/scripts/test_publisher_version_18402.py
+          if ($LASTEXITCODE -ne 0) { throw 'Updater publication preflight failed' }
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc

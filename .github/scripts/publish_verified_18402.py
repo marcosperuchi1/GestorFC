@@ -4,8 +4,12 @@ import base64, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.erro
 from pathlib import Path
 
 VERSION = "18.402.0"
-MIN_PREDECESSOR = (18,400,0)
-TARGET = (18,401,0)
+# Desktop release numbering is major.sequential_build.0. Derive the
+# comparison tuples from the single release identity, never copy stale tuples.
+TARGET = tuple(int(part) for part in VERSION.split("."))
+if len(TARGET) != 3 or TARGET[1] < 1 or TARGET[2] != 0:
+    raise RuntimeError("Unsupported desktop release version: " + VERSION)
+MIN_PREDECESSOR = (TARGET[0], TARGET[1] - 1, 0)
 EXE = "FutBR-Manager-18.402-Windows.exe"
 BASE = "https://download.futbrmanager.com.br/updates/"
 FEED = BASE + "latest.json"
@@ -183,7 +187,7 @@ def publish(root,key):
     require(MIN_PREDECESSOR<=origin_version<=TARGET and public_before<=origin_version,"Origin/public version disagreement or downgrade refused")
     print(json.dumps({"publicBefore":".".join(map(str,public_before)),"originBefore":".".join(map(str,origin_version)),"target":VERSION}),flush=True)
     if origin_version==TARGET:
-        require(before==manifest_bytes,"Version 18.396 already exists with different metadata; refusing overwrite")
+        require(before==manifest_bytes,f"Version {VERSION} already exists with different metadata; refusing overwrite")
     # Versioned file names are immutable. Existing identical objects are reused.
     for path in (exe,sig):
         keyname="updates/"+path.name
@@ -219,4 +223,4 @@ if __name__=="__main__":
     mode,root=sys.argv[1:3]
     if mode=="prepare":prepare(Path(root).resolve(),Path(sys.argv[3]).resolve())
     elif mode=="publish":publish(Path(root).resolve(),Path(sys.argv[3]).resolve())
-    else:raise SystemExit("usage: promote_verified_artifact_18_395.py prepare|publish <workdir> [key]")
+    else:raise SystemExit(f"usage: {Path(__file__).name} prepare|publish <workdir> [key]")
