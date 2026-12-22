@@ -1,7 +1,7 @@
 """Check new memberships, source provenance, retained roster data, and real-engine regression."""
 from pathlib import Path
 import json,sys
-from fix_missing_clubs_18409 import obj,sha,DEFS,VERSION,CRC,BOL,ITA_A,ITA_B
+from fix_missing_clubs_18409 import obj,sha,DEFS,VERSION,CRC,BOL,ITA_A,ITA_B,assert_roster_roles
 def main():
  root=Path(sys.argv[1]);s=(root/'src/index.html').read_text(encoding='utf8')
  r=json.loads((root/'missing-clubs-18409-install.json').read_text(encoding='utf8'))
@@ -20,6 +20,7 @@ def main():
   assert t['country']==c['country'] and t['division']==c['division'] and not t.get('v18397Inactive')
   assert t['clubPalette']==c['palette'] and t['color']==c['palette'][0] and t['v18409Club']
   rows=bootstrap[id]['_p'];assert len(rows)==r['rosterCounts'][id]>=20
+  assert assert_roster_roles(rows,t['name'])==r['rosterRoles'][id]
   assert bootstrap[id]['prebuiltInitial'] and bootstrap[id]['source'].startswith('https://')
   for row in rows:
    assert row[12]['real'] and row[8] and row[8] not in identities

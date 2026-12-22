@@ -28,6 +28,21 @@ delete crests.records[tid];assert.equal(crests.url({id:tid}),'');assert(!(tid in
 assert.equal(ids.length,60)
 console.log('READERS OK',ids.length,'teams',ids.reduce((n,k)=>n+R[k].players.length,0),'records')
 console.time('career')
+// Validate the actual decoded roster before creating a career, so every
+// deficient position is reported instead of stopping at the first club.
+const pending409=path.join(root,'missing-clubs-18409-install.json')
+const minRoles={GOL:2,ZAG:3,LAT:3,VOL:2,MEI:3,ATA:3};
+if(fs.existsSync(pending409)){
+ const plan=JSON.parse(fs.readFileSync(pending409,'utf8')),problems=[];
+ for(const id of Object.values(plan.targetIds)){
+  const players=R[id]?.players||[];
+  for(const [role,minimum] of Object.entries(minRoles)){
+   const n=players.filter(p=>p.pos===role).length;
+   if(n<minimum)problems.push({id,role,actual:n,minimum});
+  }
+ }
+ assert.deepEqual(problems,[],'Todos os novos elencos devem respeitar os mínimos por posição');
+}
 const s=E.createCareer({seed:18397,club:ids[0],manager:'Teste',rosterData:R})
 console.timeEnd('career')
 let n=0,real=0,maxDiff=0,foreign=0,empty=[],dropped=[],err=[],mismatch=[]
@@ -62,6 +77,9 @@ if(fs.existsSync(install409)){
  }
  for(const id of targets){
   const t=s.teams.find(t=>t.id===id);assert(t&&t.lineup.length===11&&new Set(t.lineup).size===11&&t.roster.length>=18,id);
+  for(const [role,minimum] of Object.entries(minRoles)){
+   assert(t.roster.filter(i=>s.players[i]?.pos===role).length>=minimum,id+' '+role+' no elenco inicial');
+  }
   const pids=[...t.roster,...(t.proReserve||[]),...(t.academy||[])];
   const p=pids.map(i=>s.players[i]);assert(p.filter(x=>x.real).length>=18,id);
   for(const rp of R[id].players){

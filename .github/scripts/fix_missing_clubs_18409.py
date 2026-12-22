@@ -3,7 +3,7 @@ Player names are factual season snapshots; game ratings and adapted roles are es
 Original binary, old IDs, existing career files and the production updater remain unchanged.
 """
 from pathlib import Path
-from collections import defaultdict
+from collections import defaultdict,Counter
 import hashlib,json,sys,re,unicodedata
 HERE=Path(__file__).resolve().parent
 VERSION='18.409.0'
@@ -15,6 +15,13 @@ ITA_A=['t'+str(i) for i in range(120,140)]
 ITA_B=['t140','t141','t143','t144','t145','t147','t148','t150','t151','t152','t153','t154','t156','t158','t159','v58_ita_3_01','v58_ita_3_02','v58_ita_3_20','v58_ita_3_16','v18409_ita_hellas_verona']
 ARCHIVE={'v691_crc_municipal-liberia_1mj89wn':'x_crc_9','v691_bol_c-d-jorge-wilstermann_14bueyy':'x_bol_5'}
 GAME_SOURCE='https://www.legab.it/seriebkt/classifica'
+# Must match the actual motor's prebuilt-initial rule for 20+ players.
+ROLE_MIN={'GOL':2,'ZAG':3,'LAT':3,'VOL':2,'MEI':3,'ATA':3}
+def assert_roster_roles(rows,club):
+ counts=Counter(p[1] for p in rows)
+ deficits={k:v-counts[k] for k,v in ROLE_MIN.items() if counts[k]<v}
+ if deficits:raise RuntimeError(f'Elenco inicial incompleto: {club}: {deficits}; posições: {dict(counts)}')
+ return dict(counts)
 def sha(data):return hashlib.sha256(data).hexdigest()
 def obj(s,a):
  start=s.index(a)+len(a);v,n=json.JSONDecoder().raw_decode(s[start:]);return v,start,start+n
@@ -98,7 +105,11 @@ def patch_rosters(bootstrap,index,raw,by,targets):
    if hits:
     tid,i,row=min(hits,key=lambda h:(not bool(h[2][8]),abs(h[2][2]-age),h[0],h[1]))
     nr=list(row)+[None]*max(0,13-len(row));nr[0]=name
-    # Preserve established identity, position, age, rating and other attributes.
+    # The old roster row can carry an obsolete or previously estimated position.
+    # Use the curated role for this club's new-season roster; keep identity, age,
+    # rating, nationality and all other data. Changed roles remain explicitly estimated.
+    if nr[1]!=role:
+     nr[1]=role;nr[5]=int(nr[5] or 0)|1
     nr[8]=nr[8] or 'v18409:'+norm(name)+':'+nat
     meta=dict(nr[12] or {});meta.update(real=True);meta.pop('supportFictional',None);meta.pop('initialFiller',None);nr[12]=meta
     for ft,fi,fr in hits:
@@ -110,7 +121,7 @@ def patch_rosters(bootstrap,index,raw,by,targets):
     nr=[name,role,age,nat,rating,5|(2 if c.get('ageEstimated') else 0),None,None,'v18409:'+norm(name)+':'+nat,None,None,None,{'real':True,'ovrEstimated':True}]
    rows.append(nr)
   assert len(rows)>=20 and len({p[8] for p in rows})==len(rows)
-  assert sum(p[1]=='GOL' for p in rows)>=2
+  assert_roster_roles(rows,c['name'])
   newrows[id]={'_p':rows,'status':'source','source':c.get('rosterSource',c['source']),'coverage':'season-roster+game-ovr-estimate','prebuiltInitial':True,'note':'Factual, public season roster snapshot (source attribution above). Ratings and some roles/ages are game estimates.','coach':{'name':c['coach'],'natCode':c['coachNat'],'real':True,'source':c.get('coachSource',c['source'])}}
  # Overlay only donor rosters with players moved. Original data file is unchanged.
  for tid,indices in deletes.items():
@@ -140,7 +151,7 @@ def main():
  s=rep(s,"if(club.id.startsWith('v18397_')&&roster.coverage==='season-roster+game-ovr-estimate')continue;","if((club.id.startsWith('v18397_')||club.v18409Club)&&roster.coverage==='season-roster+game-ovr-estimate')continue;")
  s=rep(s,"if(rp.ovrEstimated&&String(rp.identityKey||'').startsWith('v18397:'))p.ovrEstimated=true;","if(rp.ovrEstimated&&/^v(?:18397|18409):/.test(String(rp.identityKey||'')))p.ovrEstimated=true;")
  p.write_text(s,encoding='utf8')
- report=dict(ok=True,version=VERSION,newClubIds=sorted(set(by)-old),targetIds=targets,legacyIdsSha256=sha('\n'.join(sorted(old)).encode()),rosterBinarySha256=digest,rosterCounts=counts,donorOverrides=donors,moves=moves,archivedAliases=ARCHIVE,serieA=ITA_A,serieB=[targets.get(id,id) for id in ITA_B],crc=[targets.get(id,id) for id in CRC],bol=[targets.get(id,id) for id in BOL],activeClubs=sum(not t.get('v18397Inactive') for t in by.values()),totalClubs=len(by),deferredPlayerIdentities=deferred)
+ report=dict(ok=True,version=VERSION,newClubIds=sorted(set(by)-old),targetIds=targets,legacyIdsSha256=sha('\n'.join(sorted(old)).encode()),rosterBinarySha256=digest,rosterCounts=counts,rosterRoles={id:assert_roster_roles(bootstrap[id]['_p'],by[id]['name']) for id in targets.values()},donorOverrides=donors,moves=moves,archivedAliases=ARCHIVE,serieA=ITA_A,serieB=[targets.get(id,id) for id in ITA_B],crc=[targets.get(id,id) for id in CRC],bol=[targets.get(id,id) for id in BOL],activeClubs=sum(not t.get('v18397Inactive') for t in by.values()),totalClubs=len(by),deferredPlayerIdentities=deferred)
  (root/'missing-clubs-18409-install.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  print(json.dumps({**report,'moves':len(moves)},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
