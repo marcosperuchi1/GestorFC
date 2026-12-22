@@ -30,8 +30,8 @@ for(const f of all){assert(!retired.has(f.home)&&!retired.has(f.away),'Inactive 
 const league=s.schedule.filter(x=>x.type==='league').flatMap(x=>x.fixtures||[]);
 for(const [co,d] of Object.entries(a.firstTiers)){
  const f=league.filter(f=>f.country===co&&Number(f.division)===1),ids=new Set(d.firstTierIds);
- assert.equal(f.length,d.count*(d.count-1),co+' schedule');
- assert.equal(new Set(f.map(x=>x.home+'>'+x.away)).size,f.length);
+ assert.equal(f.length,d.count*(d.count-1)*(co==='par'?2:1),co+' schedule');
+ assert.equal(new Set(f.map(x=>(co==='par'?x.v18405RP.period+'|':'')+x.home+'>'+x.away)).size,f.length);
  assert(f.every(x=>ids.has(x.home)&&ids.has(x.away)&&x.home!==x.away));
 }
 console.log(JSON.stringify({realCalendarExecuted:true,noArchivedFixtures:true,exactFirstTierMembership:true,oldSaveCountsAccepted:true,closedMlsPreserved:true,promotionCounts:true,calendarFixtures:all.length,calendarStages:s.schedule.length}));
@@ -75,3 +75,4 @@ def main():
     (root/'club-identity-18399-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+
