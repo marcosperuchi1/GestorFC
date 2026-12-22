@@ -29,7 +29,7 @@ const all=s.schedule.flatMap(x=>x.fixtures||[]);
 for(const f of all){assert(!retired.has(f.home)&&!retired.has(f.away),'Inactive club fixture '+JSON.stringify(f))}
 const league=s.schedule.filter(x=>x.type==='league').flatMap(x=>x.fixtures||[]);
 for(const [co,d] of Object.entries(a.firstTiers)){
- const f=league.filter(f=>f.country===co&&Number(f.division)===1),ids=new Set(d.firstTierIds);
+ const f=league.filter(f=>f.country===co&&Number(f.division)===1&&(!f.v18407SC||f.v18407SC.phase==='regular')),ids=new Set(d.firstTierIds);
  assert.equal(f.length,d.count*(d.count-1)*(co==='par'?2:1),co+' schedule');
  assert.equal(new Set(f.map(x=>(co==='par'?x.v18405RP.period+'|':'')+x.home+'>'+x.away)).size,f.length);
  assert(f.every(x=>ids.has(x.home)&&ids.has(x.away)&&x.home!==x.away));
