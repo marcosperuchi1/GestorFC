@@ -55,8 +55,12 @@ def main():
  root=Path(sys.argv[1]);source=(root/'src/index.html').read_text(encoding='utf8')
  catalog=json.loads(source.split('const WorldCatalog = ',1)[1].split(';\n',1)[0]);install=json.loads((root/'competition-pyramid-18397-install.json').read_text(encoding='utf8'))
  clubs=catalog['clubs'];new=set(install['newClubIds']);bootstrap=json.loads(source.split('const V310_BOOTSTRAP_ROSTERS=',1)[1].split(';\n',1)[0])
- assert set(bootstrap)==new
- old_ids=sorted(t['id'] for t in clubs if t['id'] not in new)
+ report409=root/'missing-clubs-18409-install.json'
+ extra=json.loads(report409.read_text(encoding='utf8')) if report409.exists() else {}
+ added=set(extra.get('newClubIds',[]));overlays=set(extra.get('targetIds',{}).values())|set(extra.get('donorOverrides',[]))
+ assert set(bootstrap)==new|overlays
+ bootstrap={id:r for id,r in bootstrap.items() if id in new}
+ old_ids=sorted(t['id'] for t in clubs if t['id'] not in new|added)
  assert len(old_ids)==install['originalClubCount']
  assert hashlib.sha256('\n'.join(old_ids).encode('utf8')).hexdigest()==install['originalIdsSha256']
  identities=set()
@@ -99,3 +103,4 @@ def main():
  report['sourceSha256']=hashlib.sha256(source.encode('utf8')).hexdigest()
  (root/'competition-pyramid-18397-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

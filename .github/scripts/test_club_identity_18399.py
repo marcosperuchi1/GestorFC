@@ -7,15 +7,15 @@ const assert=require('node:assert/strict'),E=require('./engine.cjs'),a=require('
 const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive);
 const by=new Map(E.WorldCatalog.clubs.map(t=>[t.id,t]));
 const retired=new Set([...Object.keys(a.duplicates),...Object.keys(a.nonclubs)]);
-assert.equal(active.length,5532);assert.equal(by.size,5688);
+assert.equal(active.length,data.finalActiveClubs??5532);assert.equal(by.size,data.finalTotalClubs??5688);
 for(const [id,d] of Object.entries(a.duplicates)){
  assert(by.get(id).v18397Inactive);assert(!by.get(d.keep).v18397Inactive);
  assert.equal(by.get(id).v18399CanonicalClubId,d.keep);
 }
 for(const id of Object.keys(a.nonclubs))assert(by.get(id).v18397Inactive);
 for(const id of Object.keys(a.deferredDuplicates))assert(!by.get(id).v18397Inactive);
-for(const n of [5532,5628,5677,5688])assert(E._validCount(n));
-for(const n of [0,5531,5533,5676,5689])assert(!E._validCount(n));
+for(const n of [5532,5628,5677,5688,active.length,by.size])assert(E._validCount(n));
+for(const n of [0,5531,5533,5676,5689].filter(n=>n!==active.length&&n!==by.size))assert(!E._validCount(n));
 assert.equal(E._quota('usa',1,2,30,20),0);
 for(const [co,d] of Object.entries(a.firstTiers)){
  const teams=active.filter(t=>t.country===co&&t.division===1);
@@ -40,7 +40,11 @@ def main():
     root=Path(sys.argv[1]);source=(root/'src/index.html').read_text(encoding='utf8')
     audit=json.loads(AUDIT.read_text(encoding='utf8'));install=json.loads((root/'club-identity-18399-install.json').read_text(encoding='utf8'))
     catalog,_,_=obj(source,'const WorldCatalog = ');by={t['id']:t for t in catalog['clubs']};ids=sorted(by)
-    assert digest('\n'.join(ids).encode())==install['allClubIdsSha256'] and len(ids)==5688
+    report409=root/'missing-clubs-18409-install.json'
+    extra=json.loads(report409.read_text(encoding='utf8')) if report409.exists() else {}
+    before=[id for id in ids if id not in extra.get('newClubIds',[])]
+    assert digest('\n'.join(before).encode())==install['allClubIdsSha256'] and len(before)==5688
+    install.update(finalActiveClubs=extra.get('activeClubs',5532),finalTotalClubs=extra.get('totalClubs',5688))
     assert source.count('FUTBR_CLUB_IDENTITY_18399')==1 and '!v18399ValidTeamCount(s.teams.length)' in source
     assert source.count('WorldCatalog.clubs.filter(c=>!c.v18397Inactive)')>=1
     for id,d in audit['renames'].items():
@@ -71,8 +75,9 @@ def main():
         proc=subprocess.run(['node',str(d/'test.cjs')],capture_output=True,text=True,timeout=120)
         if proc.returncode:raise RuntimeError(proc.stderr[-6000:])
         report=json.loads(proc.stdout.strip().splitlines()[-1])
-    report.update(ok=True,version='18.399.0',allIdsPreserved=True,explicitReviewedPairs=True,noNewFabricatedClubs=True,existingRosterReused=True,untouchedRosterBinary=True,unresolvedIdentityPairsPreserved=True,activeClubs=5532,duplicates=139,nonclubs=6,countries=55,realRosterPlayers=players,sourceSha256=hashlib.sha256(source.encode('utf8')).hexdigest())
+    report.update(ok=True,version='18.399.0',allIdsPreserved=True,explicitReviewedPairs=True,noNewFabricatedClubs=True,existingRosterReused=True,untouchedRosterBinary=True,unresolvedIdentityPairsPreserved=True,activeClubs=5532,finalActiveClubs=install['finalActiveClubs'],duplicates=139,nonclubs=6,countries=55,realRosterPlayers=players,sourceSha256=hashlib.sha256(source.encode('utf8')).hexdigest())
     (root/'club-identity-18399-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+
 

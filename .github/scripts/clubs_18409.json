@@ -1,0 +1,107 @@
+{
+ "v18409_crc_escorpiones_de_belen": {
+  "name": "Escorpiones de Belén",
+  "short": "ESC",
+  "country": "crc",
+  "division": 1,
+  "base": 65,
+  "city": "Belén, Heredia",
+  "stadium": "Polideportivo de Belén",
+  "capacity": 1000,
+  "palette": [
+   "#092653",
+   "#60bde7",
+   "#f7cc27"
+  ],
+  "aliases": [
+   "Escorpiones de Belén Fútbol Club",
+   "Escorpiones FC",
+   "Escorpiones"
+  ],
+  "source": "https://es.wikipedia.org/wiki/Escorpiones_de_Bel%C3%A9n_F%C3%BAtbol_Club",
+  "colors": "https://www.footballkitarchive.com/es/camiseta-local-escorpiones-de-belen-2026-27-514626/",
+  "coach": "Andrés Arias",
+  "coachNat": "CRC",
+  "players": "Ricardo Montenegro|GOL|26|CRC;Johnny Álvarez|GOL|26|CRC;Orlando Calvo|ZAG|27|CUB;Abraham Solera|ZAG|21|CRC;Leandro Mena|LAT|21|CUB;Waylon Francis|LAT|36|CRC;Pablo Morera|ZAG|29|CRC;Emanuel Salazar|LAT|21|CRC;Alexander Jiménez|ZAG|25|CRC;Carlos Ordóñez|ZAG|24|COL;José Arturo Tello|VOL|24|CRC;Erikson Arias|VOL|25|CRC;Christian Muñoz|MEI|26|CRC;Greivin Fonseca|MEI|26|CRC;Ricardo Peña|VOL|22|CRC;Fred Juárez|MEI|26|CRC;Néstor Monge|VOL|36|CRC;Michael Camejo|MEI|21|CUB;Esthuar Dávila|MEI|26|CRC;Ian Fernández|MEI|19|CRC;Abner Hidalgo|ATA|26|CRC;Rodolfo Montiel|ATA|28|CRC;Anderson Fernández|ATA|26|CRC;Elian Morales|ATA|26|CRC;Deyver Vega|ATA|34|CRC;Javier Camareno|ATA|28|CRC;Josué Serrano|ATA|26|CRC;Mauro Gutiérrez|ATA|25|CRC;Anderson Núñez|ATA|28|CRC;Raúl López|ATA|27|CRC;John Jairo Ruiz|ATA|32|CRC;Danilo Pimpinati|ATA|26|BRA"
+ },
+ "v18409_crc_inter_san_carlos": {
+  "name": "Inter San Carlos",
+  "short": "ISC",
+  "country": "crc",
+  "division": 1,
+  "base": 66,
+  "city": "Ciudad Quesada, Alajuela",
+  "stadium": "Estadio Carlos Ugalde Álvarez",
+  "capacity": 4500,
+  "palette": [
+   "#146943",
+   "#e3bc38",
+   "#ffffff"
+  ],
+  "aliases": [
+   "Internacional de San Carlos",
+   "Inter de San Carlos",
+   "Inter San Carlos FC",
+   "Inter de San Carlos F.C."
+  ],
+  "source": "https://es.wikipedia.org/wiki/Inter_de_San_Carlos",
+  "colors": "https://www.footballkitarchive.com/es/camiseta-local-inter-san-carlos-2026-27-501113/",
+  "coach": "César Alpízar",
+  "coachNat": "CRC",
+  "players": "Aarón Cruz|GOL|35|CRC;Berny Rojas|GOL|20|CRC;Guido Jiménez|GOL|29|CRC;Antonny Monreal|GOL|32|CRC;Jonathan Chacón|ZAG|29|CRC;Joel Ramos|ZAG|24|CRC;Cristhian Gamboa|LAT|22|PAN;Juan Luis Pérez|ZAG|27|CRC;José Arias|LAT|20|CRC;Daniel Vargas|LAT|27|CRC;Carlos Martínez|LAT|27|CRC;Nendalí Mendoza|VOL|27|NIC;Glen Casanova|VOL|23|CRC;Sebastián Castro|MEI|26|CRC;Yamir Villan|MEI|22|CRC;Óscar Leal|MEI|19|CRC;Armando Rodríguez|VOL|28|CRC;Kendall Porras|MEI|25|CRC;Wilmer Azofeifa|VOL|32|CRC;Aikel Pennant|MEI|18|CRC;Maikol Vega|MEI|20|CRC;Samuel Román|MEI|28|CRC;Erick Torres|ATA|33|MEX;Joel Campbell|ATA|34|CRC;Rachid Chirino|ATA|26|CRC;Carlos Villegas|ATA|27|CRC;Fabricio Alemán|ATA|23|CRC;Andrés Gómez|ATA|26|CRC;Yamil Leal|ATA|19|CRC;Jefferson Sánchez|ATA|24|CRC;Randy Vega|ATA|24|CRC;Yeudid López|ATA|19|CRC;Joseph Bolaños|ATA|28|CRC",
+  "coachSource": "https://crhoy.com/deportes/13-movimientos-asi-arranca-el-mercado-de-fichajes-del-futbol-tico/"
+ },
+ "v18409_bol_abb": {
+  "name": "Academia del Balompié Boliviano",
+  "short": "ABB",
+  "country": "bol",
+  "division": 1,
+  "base": 64,
+  "city": "La Paz",
+  "stadium": "Municipal de El Alto",
+  "capacity": 25000,
+  "palette": [
+   "#f3d321",
+   "#1c4994",
+   "#ffffff"
+  ],
+  "aliases": [
+   "Club ABB",
+   "ABB",
+   "Academia del Balompié Boliviano (ABB)"
+  ],
+  "source": "https://es.wikipedia.org/wiki/Club_ABB",
+  "colors": "https://elpotosi.net/deporte/20241202_abb-celebrara-40-anos-con-su-debut-como-liguero.html",
+  "coach": "Jaime Jemio",
+  "coachNat": "BOL",
+  "coachSource": "https://futbol.unitel.bo/division-profesional/abb-ficha-a-villegas-como-gerente-deportivo-y-a-su-ayudante-como-tecnico-EE24463689",
+  "players": "Aldair Riascos|GOL|31|BOL;Santiago Paz|GOL|22|BOL;Santiago Delgadillo|GOL|22|BOL;Jairo Cuéllar|GOL|27|BOL;Jean Riascos|ZAG|34|BOL;Sebastián Claure|LAT|27|BOL;Carlos Jemio|ZAG|30|BOL;Pablo Vaca|ZAG|24|BOL;Sebastián Reyes|ZAG|29|BOL;Fabio Zamora|LAT|20|BOL;Denilson Gutiérrez|LAT|28|BOL;Omar Preciado|ZAG|27|COL;Zinedinne La Fuente|LAT|21|BOL;Augusto Seimandi|ZAG|31|ARG;Denilson Valda|LAT|29|BOL;Adelan|ZAG|25|BRA;Alejandro Chumacero|VOL|35|BOL;Andrés Guillermo|VOL|20|BOL;Percy Añez|MEI|21|BOL;Marco Salazar|MEI|22|BOL;Rodderyck Perozo|MEI|33|VEN;Isaac Mollinedo|MEI|20|BOL;Alejandro Bejarano|VOL|42|BOL;Bryan Espinoza|MEI|23|BOL;Adriel Guillermo|MEI|18|BOL;Jhairo Flores|MEI|19|BOL;Jeffrey Minah|VOL|23|GHA;Layonel Figueroa|ATA|27|BOL;José Briceño|ATA|24|BOL;Emanuel Paniagua|ATA|21|BOL;Juan Fajardo|ATA|30|COL;Gary Rea|ATA|23|BOL;Alejandro Camacho|ATA|18|BOL;Jairo Rojas|ATA|20|BOL;Freddy Abastoflor|ATA|33|BOL;Esteban Condori|ATA|28|BOL;Jair Catuy|ATA|34|PAN"
+ },
+ "v18409_ita_hellas_verona": {
+  "name": "Hellas Verona",
+  "short": "VER",
+  "country": "ita",
+  "division": 2,
+  "base": 72,
+  "city": "Verona",
+  "stadium": "Stadio Marcantonio Bentegodi",
+  "capacity": 39211,
+  "palette": [
+   "#17376d",
+   "#f7db29",
+   "#f7db29"
+  ],
+  "aliases": [
+   "Hellas Verona Football Club",
+   "H. Verona",
+   "Hellas Verona F.C."
+  ],
+  "source": "https://www.hellasverona.it/squadre/prima-squadra",
+  "rosterSource": "https://it.wikipedia.org/wiki/Hellas_Verona_Football_Club_2026-2027",
+  "colors": "https://it.wikipedia.org/wiki/Hellas_Verona_Football_Club",
+  "coach": "Marco Baroni",
+  "coachNat": "ITA",
+  "ageEstimated": true,
+  "players": "Nicola Leali|GOL|33|ITA;Giacomo Toniolo|GOL|22|ITA;Simone Perilli|GOL|31|ITA;Martin Frese|LAT|28|DEN;Gabriele Zappa|LAT|26|ITA;Andrias Edmundsson|ZAG|26|FRO;Domagoj Bradarić|LAT|26|CRO;Paweł Dawidowicz|ZAG|31|POL;Tobias Slotsager|ZAG|20|DEN;Nicolò Calabrese|ZAG|21|ITA;Seid Korač|ZAG|24|LUX;Suat Serdar|VOL|29|GER;Tomáš Suslov|MEI|24|SVK;Grigoris Kastanos|MEI|28|CYP;Abdou Harroui|MEI|28|MAR;Nunzio Lella|VOL|26|ITA;Antoine Bernède|VOL|27|FRA;Edoardo Iannoni|VOL|25|ITA;Amin Sarr|ATA|25|SWE;Mattia Compagnon|ATA|25|ITA;Dailon Livramento|ATA|25|CPV;Samuele Mulattieri|ATA|26|ITA;Daniel Mosquera|ATA|27|COL;Kacper Sezonienko|ATA|23|POL;Caleb Ekuban|ATA|32|GHA"
+ }
+}
