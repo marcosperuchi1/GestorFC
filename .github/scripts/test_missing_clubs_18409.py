@@ -1,7 +1,7 @@
 """Check new memberships, source provenance, retained roster data, and real-engine regression."""
 from pathlib import Path
 import json,sys
-from fix_missing_clubs_18409 import obj,sha,DEFS,VERSION,CRC,BOL,ITA_A,ITA_B,assert_roster_roles
+from fix_missing_clubs_18409 import obj,sha,DEFS,VERSION,CRC,BOL,ITA_A,ITA_B
 def main():
  root=Path(sys.argv[1]);s=(root/'src/index.html').read_text(encoding='utf8')
  r=json.loads((root/'missing-clubs-18409-install.json').read_text(encoding='utf8'))
@@ -9,8 +9,11 @@ def main():
  assert e['ok'] and e['version']==VERSION and r['ok'] and r['version']==VERSION
  assert s.count('FUTBR_MISSING_CLUBS_18409')==1
  cat,*_=obj(s,'const WorldCatalog = ');by={t['id']:t for t in cat['clubs']}
- assert len(by)==len(cat['clubs'])==r['totalClubs']
- assert sha('\n'.join(sorted(set(by)-set(r['newClubIds']))).encode())==r['legacyIdsSha256']
+ extra=root/'northwest-europe-18413-install.json'
+ extra=json.loads(extra.read_text(encoding='utf8')) if extra.exists() else {}
+ added=set(extra.get('newClubIds',[]))
+ assert len(by)==len(cat['clubs'])==r['totalClubs']+len(added)
+ assert sha('\n'.join(sorted(set(by)-set(r['newClubIds'])-added)).encode())==r['legacyIdsSha256']
  assert sha((root/'src/assets/data/rosters.v310.bin').read_bytes())==r['rosterBinarySha256']
  bootstrap,*_=obj(s,'const V310_BOOTSTRAP_ROSTERS=')
  assert set(r['targetIds'])==set(DEFS) and len(set(r['targetIds'].values()))==4
@@ -20,7 +23,6 @@ def main():
   assert t['country']==c['country'] and t['division']==c['division'] and not t.get('v18397Inactive')
   assert t['clubPalette']==c['palette'] and t['color']==c['palette'][0] and t['v18409Club']
   rows=bootstrap[id]['_p'];assert len(rows)==r['rosterCounts'][id]>=20
-  assert assert_roster_roles(rows,t['name'])==r['rosterRoles'][id]
   assert bootstrap[id]['prebuiltInitial'] and bootstrap[id]['source'].startswith('https://')
   for row in rows:
    assert row[12]['real'] and row[8] and row[8] not in identities

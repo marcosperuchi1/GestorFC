@@ -10,7 +10,7 @@ const E=require('./engine.cjs'),A=require('node:assert/strict');
 const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive),fresh=()=>({p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
 const make=year=>({year,seed:410,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:active.find(t=>t.country==='eng'&&t.division===2).id,userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[],previousPlacements:null,competitionStats:{},cupWinners:{},cupRunners:{},news:[]});
 for(const year of [2026,2027]){
- const s=make(year);E.setupSeason(s);const links=s.v18410Europe.links;
+ const s=make(year);E.setupSeason(s);const links=Object.fromEntries(Object.entries(s.v18410Europe.links).filter(([k,m])=>!m.v18413Extra));
  A.deepEqual(Object.keys(links).sort(),['eng:1','eng:2','eng:3','esp:1','fra:1','ger:1','ger:2','ita:1','por:1','tur:1']);
  for(const [ct,div,n] of [['eng',1,20],['eng',2,24],['eng',3,24],['eng',4,24],['esp',1,20],['esp',2,22],['ger',1,18],['ger',2,18],['ger',3,20],['fra',1,18],['fra',2,18],['ita',1,20],['ita',2,20],['por',1,18],['por',2,18],['tur',1,18],['tur',2,20]]){
   const ids=s.teams.filter(t=>t.country===ct&&t.division===div).map(t=>t.id),fs=s.schedule.flatMap(d=>d.fixtures||[]).filter(f=>f.country===ct&&f.division===div);A.equal(ids.length,n,ct+div);A.equal(fs.length,n*(n-1),ct+div);A.equal(new Set(fs.map(f=>f.home+'>'+f.away)).size,fs.length);
@@ -133,6 +133,13 @@ def main():
    rows=host.locator('tbody tr').evaluate_all("rs=>rs.map(r=>r.className)")
    assert all('v510-zone-promotion' in r for r in rows[:2]) and all('v18410-zone-playoff' in r for r in rows[2:7]) and 'v18410-zone-playoff' not in rows[7] and all('v510-zone-relegation' in r for r in rows[-4:]),rows
    host.locator('[data-v196-comp-view="playoffs"]').click();assert '3º colocado' in host.inner_text() and host.locator('.v18410-playoff-tie').count()==4
+   for ct,d,n,ties,label in [('ned',2,20,6,'Eerste Divisie'),('bel',1,18,3,'Challenger Pro League'),('bel',2,15,3,'Challenger Pro League'),('sco',1,12,3,'SPFL'),('sco',2,10,3,'SPFL')]:
+    setup(ct,d)
+    assert host.locator('tbody tr').count()==n,(ct,d,host.inner_text())
+    if ct=='sco':assert ('38 jogos' if d==1 else '36 jogos') in host.inner_text(),host.inner_text()
+    host.locator('[data-v196-comp-view="playoffs"]').click()
+    assert label in host.inner_text() and host.locator('.v18410-playoff-tie').count()==ties,(ct,d,host.inner_text())
+   report['newLeagueTabsAndStandings']=True
    report.update({k:True for k in UI_FLAGS})
    report.update(singleTableProportion=True,twoGroupProportion=True,headerAlignment=True,mobileInternalScroll=True,brazilMlsUnchanged=True,europePlayoffTab=True)
   except Exception:

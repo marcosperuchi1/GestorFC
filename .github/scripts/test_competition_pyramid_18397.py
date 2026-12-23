@@ -60,7 +60,9 @@ def main():
  added=set(extra.get('newClubIds',[]));overlays=set(extra.get('targetIds',{}).values())|set(extra.get('donorOverrides',[]))
  assert set(bootstrap)==new|overlays
  bootstrap={id:r for id,r in bootstrap.items() if id in new}
- old_ids=sorted(t['id'] for t in clubs if t['id'] not in new|added)
+ extra413=root/'northwest-europe-18413-install.json'
+ added413=set(json.loads(extra413.read_text(encoding='utf8'))['newClubIds']) if extra413.exists() else set()
+ old_ids=sorted(t['id'] for t in clubs if t['id'] not in new|added|added413)
  assert len(old_ids)==install['originalClubCount']
  assert hashlib.sha256('\n'.join(old_ids).encode('utf8')).hexdigest()==install['originalIdsSha256']
  identities=set()

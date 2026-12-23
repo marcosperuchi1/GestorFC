@@ -42,9 +42,11 @@ def main():
     catalog,_,_=obj(source,'const WorldCatalog = ');by={t['id']:t for t in catalog['clubs']};ids=sorted(by)
     report409=root/'missing-clubs-18409-install.json'
     extra=json.loads(report409.read_text(encoding='utf8')) if report409.exists() else {}
-    before=[id for id in ids if id not in extra.get('newClubIds',[])]
+    r413=root/'northwest-europe-18413-install.json'
+    x413=json.loads(r413.read_text(encoding='utf8')) if r413.exists() else {}
+    before=[id for id in ids if id not in extra.get('newClubIds',[]) and id not in x413.get('newClubIds',[])]
     assert digest('\n'.join(before).encode())==install['allClubIdsSha256'] and len(before)==5688
-    install.update(finalActiveClubs=extra.get('activeClubs',5532),finalTotalClubs=extra.get('totalClubs',5688))
+    install.update(finalActiveClubs=x413.get('activeClubs',extra.get('activeClubs',5532)),finalTotalClubs=x413.get('totalClubs',extra.get('totalClubs',5688)))
     assert source.count('FUTBR_CLUB_IDENTITY_18399')==1 and '!v18399ValidTeamCount(s.teams.length)' in source
     assert source.count('WorldCatalog.clubs.filter(c=>!c.v18397Inactive)')>=1
     for id,d in audit['renames'].items():

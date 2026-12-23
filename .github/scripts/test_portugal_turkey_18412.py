@@ -10,7 +10,7 @@ const catalog=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive);
 const make=year=>({year,seed:412,teams:catalog.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:catalog.find(t=>t.country==='por'&&t.division===2).id,userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[],previousPlacements:null,competitionStats:{},cupWinners:{},cupRunners:{},news:[]});
 for(const year of [2026,2027]){
  const s=make(year);E.setupSeason(s);const P=s.v18410Europe.links['por:1'],T=s.v18410Europe.links['tur:1'];A(P&&T);A(s.schedule.length<=160);const length=s.schedule.length;
- const cal=s.v18410Europe.calendar,base=s.schedule.slice(0,length-cal.added),legacyLinks=Object.values(s.v18410Europe.links).filter(m=>!['por','tur'].includes(m.ct));
+ const cal=s.v18410Europe.calendar,base=s.schedule.slice(0,length-cal.added),legacyLinks=Object.values(s.v18410Europe.links).filter(m=>!m.v18413Extra&&!['por','tur'].includes(m.ct));
  const oldClubs=new Set(s.teams.filter(t=>legacyLinks.some(m=>t.country===m.ct&&[m.upper,m.lower].includes(Number(t.division)))).map(t=>t.id));
  let last=-1;for(const [i,d] of base.entries())if(d.type==='league'&&d.fixtures.some(f=>oldClubs.has(f.home)||oldClubs.has(f.away)))last=i;
  const reuse=base.slice(last+1).filter(d=>d.type==='league'&&!d.v100CompletionRepair).length;
