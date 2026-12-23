@@ -1,0 +1,3841 @@
+{
+ "jong_genk": {
+  "source": "https://www.proleague.be/fr/equipes/jong-genk-25/squad",
+  "players": [
+   [
+    "Daan Van Laere",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Vic Debusschere",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Mariyan Boev",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Émile Doucouré",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Kayden Pierre",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Christiaan Ravych",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Brad Manguelle",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Milan Roganovic",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ken Nkuba",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Adrian Palacios",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Sami El Morabet",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Yumeki Yoshinaga",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Wout Kapers",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Zion Henry",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Alpha Barry",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ali Badra Diabaté",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Emmanuel Sarfo",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Matteo De Notarpietro",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Tinus Moorthamer",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Yaimar Medina",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ibrahima Bangoura",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Nikolas Sattlberger",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Moussa Kone",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Manu Mocsnik",
+    "M",
+    null,
+    null
+   ],
+   [
+    "August De Wannemacker",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Christian Akpan",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Lander Borgers",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Elie Mbavu",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Loïc Alvarez",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Precious Ogbeiwi",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jelle Driessen",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jens De Groof",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Aaron Bibout",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Noah Adedeji-Sternberg",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jerry Afriyie",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Mustapha Koma",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Prince N'Salambi",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Saif Lazar",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jonathan Coenen",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Shakhmurat Dauletov",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Kiyan Achahbar",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Djoully Nzoko",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Thierno Baldé",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Kim Myeong-Jun",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Victory Beniangba",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "jong_gent": {
+  "source": "https://www.proleague.be/fr/equipes/jong-kaa-gent-23/squad",
+  "players": [
+   [
+    "Kjell Peersman",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Bas Evers",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Noa Vandenabeele",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Victor De Coninck",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Ferre Van Herrewege",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Liam Wauters",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Gilles De Meyer",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Abdoul Ayindé",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Hannes Vernemmen",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Eric Simporé",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mamadou Diallo",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Matties Volckaert",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Hermene Fandio",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Arthur De Kimpe",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Preben Blondeel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Trey Kongolo",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Victor Vandenbroucke",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Abdul Ouedraogo",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Rayan Garcia Belkacem",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Michiel Cauwel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mathias Delorge",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Matisse Samoise",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tibe De Vlieger",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Mohammed El Âdfaoui",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Lars Cooman",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Joachim Djamba-Shango",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noah Laghmich",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Oleksandr Soroka",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Miķelis Menniks",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Alexandre Chaidron",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Gyano Vanderdonck",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Loris Pirotte",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Kyrell Wilson",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Moctar Diop",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Max Dean",
+    "F",
+    null,
+    null
+   ],
+   [
+    "El Hadji Seck",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Simon Buggea",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Abubakar Abdullahi",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jemiah Umolu",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Ali Sylla",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Ibrahima Cisse",
+    "F",
+    null,
+    null
+   ],
+   [
+    "David Mukuna",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Ruslan Vydysh",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Daniel Wisdom",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Yassin Mohammed",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Saïdou Touré",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "lierse": {
+  "source": "https://www.proleague.be/fr/equipes/k-lierse-s-k-27/squad",
+  "players": [
+   [
+    "Jarno De Smet",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Louis Daems",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Arnaud Dobbels",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Willem Van Clemen",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Kiany Vroman",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Pietro Perdichizzi",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Sam Vanderhallen",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Wout De Buyser",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jano Willems",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Pieter De Schrijver",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Yassin Aouriaghel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Noah De Ridder",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Vincent De Vos",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jenthe Mertens",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Thiebe Van Elsuwege",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Bryan Smeets",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noam Mayoka-Tika",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Yohan Mboko",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Christian Kouam",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Demba Sylla",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Dylan Dassy",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Elton Yeboah",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Daan De Peuter",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Mansour Sy",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Saïf-Eddine Boutkabout",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Dannel Nkulikiyimana",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Rayan El Touile",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Pierre Dwomoh",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Marko Mitrovic",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Yassin Hidraoui",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Cristian Makaté",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Alexandre Stanic",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Samih El Touile",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Kyan Himpe",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Virgil Bachy",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jayden Braaf",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Lun Boncina",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "lokeren": {
+  "source": "https://www.proleague.be/fr/equipes/ksc-lokeren-28/squad",
+  "players": [
+   [
+    "Jorn Brondeel",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Simon Vervacke",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Viktor Van Israel",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Tani Deen",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Céryl De Schrijver",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Robin Denuit",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Djovkar Doudaev",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Aramis Cerpentier",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Senne Torck",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jordi Palacios",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jérôme Arens",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jarno Vervaque",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Andreas Spegelaere",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Diego Cámara",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ibrahim Digberekou",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jonas Lietaert",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Joppe Van Damme",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Luan Simnica",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jorden Aigboje",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Max Pau",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Toon Janssen",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Matias Lloci",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Salim Ben Seghir",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Rune Van Den Bergh",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Nathan Saboh",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jassim Mazouz",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Anisse Brrou",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tom Boere",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Vancy Mabanza",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Aboubacar Dindane",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Ademola Ola-Adebomi",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Sam Van Aerschot",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Ilyas Zerioh",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Modeste Duku",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "patro_eisden": {
+  "source": "https://www.proleague.be/fr/equipes/patro-eisden-maasmechelen-31/squad",
+  "players": [
+   [
+    "Jordi Belin",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Alesio Pano",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Lars Van Parys",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Koen Van Langendonck",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Lars Dietz",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Kevin Kis",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Hasan Jahic",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jordan Renson",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ilias Lebbar",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Raoul Kenne",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Haji Mnoga",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Kjetil Borry",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Justin Munezero",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Aloïs Penin",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Radja Nainggolan",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Stef Peeters",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tsubasa Kasayanagi",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Sami Lahssaini",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jimmy Kaparos",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Louis Verstraete",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tarek Loutfi",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ablie Saidiba",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Seok-Ju Hong",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Zakaria Atteri",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Rento Takaoka",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jan Dahlke",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Burak Sayin",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Isaías Delpupo",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jeremy Bokila",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "rsca_futures": {
+  "source": "https://www.proleague.be/fr/equipes/rsca-futures-17/squad",
+  "players": [
+   [
+    "Mattis Seghers",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Timon Vanhoutte",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Michiel Haentjens",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Daan Gilis",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Lander Gijsbers",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Kamiel Timmermans",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Zoumana Keita",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Thomas Foket",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Check Koité",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Joel Matadi",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Kylian Liema Olinga",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Omar Sarr",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mohamed Amine Mahroug",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Milan Debast",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ludovick Wola-Wetshay",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Nunzio Engwanda-Ongena",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Babatunde Akomolede",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Adjani Mujangi Bia",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Mohamed Abdellaoui",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Joël Kana",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ilyas Benktib",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Gorak Ghale",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noa Ojea",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Joshua-Williame Nga Kana",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Alexander De Ridder",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noah Kalonji",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Alexis Flips",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tristan Degreef",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Elyèss Dao",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Enzo Sternal",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Rami Lougmani",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jayden Onia-Seke",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Gassimou Sylla",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Dwight Ede Eriyo",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Terry Van De Ven",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Pape Aliya N'dao",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Willsem Boussaid",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "hasselt": {
+  "source": "https://www.proleague.be/fr/equipes/sporting-hasselt-35/squad",
+  "players": [
+   [
+    "Milo Roekaerts",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Lars Geluykens",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Leonardo Cascio",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Cheick Thiam",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jérémie Mugabo",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Lucca Lucker",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Niels Verburgh",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Andres Labie",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mathisse Dassen",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jarno Jourquin",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Japhet Muanza",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ethan Butera",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Alain-Jerry Matoka",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Geoffry Hairemans",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Loïc Masscho",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Siebe Van Keymolen",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ryan Sanusi",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Lucas Vankerkhoven",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Nicolas Gerits",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Robbe Haven",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Mehdi Bounou",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Livio Milts",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Nicolas Orye",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Javan Ngoyi",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Wilson Da Costa",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tuur Dierckx",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Lino Decresson",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "club_nxt": {
+  "source": "https://www.proleague.be/teams/club-nxt-20/squad",
+  "players": [
+   [
+    "Stefan Ostoici",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Axl De Corte",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Argus Vanden Driessche",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Thibeau Kestemont",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Xander Vandenberghe",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Samba Coulibaly",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Emmanuel Fejokwu",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Briek Morel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mateo Haesaert",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Dahrel Tchitchi",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Samuel Gomez Van Hoogen",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Andre Garcia",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Alexander Vandeperre",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Wout Verlinden",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mohamed Elbay",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Denis Odoi",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Axl Wins",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Cheveyo Tsawa",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jonah Billiet",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Lynnt Audoor",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Utku Kurtal",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Alejandro Granados",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Lucas Delorge",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ilyas Bouazzaoui",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tian Nai Koren",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Gianluca Okon-Engstler",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Emiel Callens",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Naïm Amengai",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Wisdom Mike",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Milan Robberechts",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Elijah Ly",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jessi Da Silva",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Andrej Vasovic",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Al-Hassan Kamara",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Matteo Soria",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Clever Ossohou",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jakke Van Britsom",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Kevin Angulo",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "virton": {
+  "source": "https://www.proleague.be/teams/royal-excelsior-virton-34/squad",
+  "players": [
+   [
+    "Célestin De Schrevel",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Nicolas Closset",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Aladin Bizimana",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Brad-Hamilton Mantsounga",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Allan Tchaptchet",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ehsan Kari",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Teddy Mézague",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Junior Ntenda",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Steeven Assengue",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Hugo Lambotte",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Valentin Sanson",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Yassine Ben Hamed",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Maxime Guillaume",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Gaëtan Arib",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Paul Wade",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Alliou Dembélé",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Luca Maiorano",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Ihab Goudani El Baraka",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Antoine Valério",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Adama Diop",
+    "M",
+    null,
+    null
+   ],
+   [
+    "William Simba",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Yanis Lentini",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Marks Inchaud",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Abdelsamad Hachem",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tyrone Tormin",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Lorenzo De Geyndt",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Nathan Fernandes",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Noah Bailen-Cobo",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "jong_az": {
+  "source": "https://az.nl/teams/jong-az",
+  "players": [
+   [
+    "Kiyani Zeggen",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Koen Schilder",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Nick Homan",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Ismail Ka",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Jur Schipper",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Jesper Zwart",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Kiani Inge",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Rayan Atikallah",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mathijs Menu",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Kevin Van Ouytsel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Iain De Jongh",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Frej Elkjær Andersen",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jeremiah Esajas",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Saviola Simons",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Bohdan Budko",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Hessel De Wit",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Julian Sijbrands",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Julian Oerip",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Tomas Johannessen",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Rick Luijer",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Enoch Mastoras",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Rio Robbemond",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jasper Hartog",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Yoël van den Ban",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Kevin Toppenberg",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tycho De Wit",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Melle Roede",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jerolldino Bergraaf",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Maximilian Ibrahimovic",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "jong_utrecht": {
+  "source": "https://fcutrecht.nl/teams/jong-fc-utrecht/",
+  "players": [
+   [
+    "Justin Eversen",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Laolu Oladipo",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Martin Tsankov",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Noël Beulens",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Driss Laaouina",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Viggo Plantinga",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Ferdinand Pohl",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Yousri Sbai",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Wessel Kooy",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jamie Schuldes",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Thomas Reinders",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Abdullah Aslani",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noa Dundas",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Kenji Goes",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Matyáš Havelka",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jaygo van Ommeren",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jessey Sneijder",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Massien Ghaddari",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Nana Gyamfi-Amoah",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tijn den Boggende",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Björn Menzo",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jerayno Hunte",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Levi Rietveld",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Richie Omorowa",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "jong_ajax": {
+  "source": "https://www.ajax.nl/teams/jong-ajax",
+  "players": [
+   [
+    "Charlie Setford",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Ryan van de Pavert",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mark Verkuijl",
+    "M",
+    null,
+    null
+   ],
+   [
+    "David Kalokoh",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Tijn Peters",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Abdellah Ouazane",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Avery Appiah",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Aymean El Hani",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Damián van der Vaart",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Emre Ünüvar",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jinairo Johnson",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Luca Messori",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Marvyn Muzungu",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mylo van der Lans",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jano Monserrate",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Gerónimo Spina",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Sinclair de Falco",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Diego Pugno",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Mohamed Abdalla",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Leroy Fränkel",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Faouad Zahouani",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Abdoulaye Camara",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Levi Acheampong",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jeshurun Simeon",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Paolo Da Silva",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Anass Moumane",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Leo Salazar",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Jahyendrow Amour",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Valentijn van der Velde",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Elias Mechrouh",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "rfc_liege": {
+  "source": "https://fcliege.be/fr/equipe_1e/",
+  "players": [
+   [
+    "Oregan Ravet",
+    "G",
+    25,
+    null
+   ],
+   [
+    "Alexis Andre Jr",
+    "G",
+    29,
+    null
+   ],
+   [
+    "Joshua Mpenza",
+    "G",
+    20,
+    null
+   ],
+   [
+    "Thomas Wauters",
+    "G",
+    18,
+    null
+   ],
+   [
+    "Jonathan D’Ostilio",
+    "D",
+    32,
+    null
+   ],
+   [
+    "Stephen Reynaerts",
+    "M",
+    21,
+    null
+   ],
+   [
+    "Elie Ilunga Kitoko",
+    "D",
+    22,
+    null
+   ],
+   [
+    "Pierre-Yves Ngawa",
+    "D",
+    34,
+    null
+   ],
+   [
+    "Eric N’Jo",
+    "D",
+    22,
+    null
+   ],
+   [
+    "Reno Wilmots",
+    "M",
+    29,
+    null
+   ],
+   [
+    "Valentin Guillaume",
+    "M",
+    25,
+    null
+   ],
+   [
+    "Kevin Shkurti",
+    "M",
+    22,
+    null
+   ],
+   [
+    "Birane Wane",
+    "M",
+    21,
+    null
+   ],
+   [
+    "Simon Paulet",
+    "M",
+    26,
+    null
+   ],
+   [
+    "Afonso N’Salambi",
+    "M",
+    20,
+    null
+   ],
+   [
+    "Kays Ruiz",
+    "M",
+    23,
+    null
+   ],
+   [
+    "Benoît Bruggeman",
+    "M",
+    29,
+    null
+   ],
+   [
+    "Damien Mouchamps",
+    "F",
+    30,
+    null
+   ],
+   [
+    "Kylian Hazard",
+    "F",
+    30,
+    null
+   ],
+   [
+    "Adham Refai",
+    "F",
+    18,
+    null
+   ],
+   [
+    "Nacim Dendani",
+    "F",
+    20,
+    null
+   ],
+   [
+    "Ousmane Camara",
+    "F",
+    20,
+    null
+   ],
+   [
+    "Ryan Ogam",
+    "F",
+    21,
+    null
+   ],
+   [
+    "Naël Lawson",
+    "F",
+    18,
+    null
+   ],
+   [
+    "Harrison Ondo-Eyi",
+    "F",
+    21,
+    null
+   ],
+   [
+    "Arnold Qevani",
+    "F",
+    18,
+    null
+   ]
+  ]
+ },
+ "francs_borains": {
+  "source": "https://www.francsborains.be/equipe-a/",
+  "players": [
+   [
+    "Noah Jauny",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Victor Swinnen",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Paul Tilloy",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Rafael Celsi",
+    "G",
+    null,
+    null
+   ],
+   [
+    "Aboubakar El Kaamouchi",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Levi Malungu",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Dorian Dessoleil",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Nicolas Wasbauer",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Mathias Francotte",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Xavier Preijs",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Jason Dalle Molle",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Romeo Monticelli",
+    "D",
+    null,
+    null
+   ],
+   [
+    "Rabby Mateta",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Philipp Wydra",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Kéres Masangu",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Jovan Mituljikic",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Enguerran Faucon",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Yannis Kari",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Nils Ortel",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Noah Diliberto",
+    "M",
+    null,
+    null
+   ],
+   [
+    "Aboubacar Ali",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Dieumerci Ndongala",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Raymond Asante",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Lucas Lima",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Enzo Faty",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Séverin Nioule",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Corenthyn Lavie",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Maxime Bastian",
+    "F",
+    null,
+    null
+   ],
+   [
+    "Hossni Soye Ndime",
+    "F",
+    null,
+    null
+   ]
+  ]
+ },
+ "telstar": {
+  "source": "https://sctelstar.nl/mannen/selectie-staf",
+  "players": [
+   [
+    "Ronald Koeman Jr",
+    "G",
+    31,
+    "NED"
+   ],
+   [
+    "Jeff Hardeveld",
+    "D",
+    31,
+    "NED"
+   ],
+   [
+    "Gerald Alders",
+    "D",
+    21,
+    "NED"
+   ],
+   [
+    "Abdelnour Soualhia",
+    "D",
+    25,
+    "FRA"
+   ],
+   [
+    "Prince Aning",
+    "D",
+    22,
+    "NED"
+   ],
+   [
+    "Isaiah Ahmed",
+    "M",
+    20,
+    "CUW"
+   ],
+   [
+    "Rui Mendes",
+    "F",
+    26,
+    "POR"
+   ],
+   [
+    "Emirhan Demircan",
+    "F",
+    21,
+    "TUR"
+   ],
+   [
+    "Jelani Seedorf",
+    "F",
+    21,
+    "NED"
+   ],
+   [
+    "Tyrone Owusu",
+    "M",
+    27,
+    "NED"
+   ],
+   [
+    "Nökkvi Þórisson",
+    "F",
+    26,
+    "ISL"
+   ],
+   [
+    "Finn Mulder",
+    "G",
+    18,
+    "NED"
+   ],
+   [
+    "Harrie Kuster",
+    "M",
+    20,
+    "NED"
+   ],
+   [
+    "Sem Valk",
+    "D",
+    24,
+    "NED"
+   ],
+   [
+    "Nils Rossen",
+    "M",
+    21,
+    "NED"
+   ],
+   [
+    "Gabi Caschili",
+    "D",
+    23,
+    "NED"
+   ],
+   [
+    "Fabiano Rust",
+    "M",
+    21,
+    "NED"
+   ],
+   [
+    "Daan Reiziger",
+    "G",
+    25,
+    "NED"
+   ],
+   [
+    "Fofin Turay",
+    "F",
+    22,
+    "NED"
+   ],
+   [
+    "Noach Shenkman",
+    "M",
+    19,
+    "NED"
+   ],
+   [
+    "Patrick Brouwer",
+    "F",
+    25,
+    "NED"
+   ],
+   [
+    "Rojendro Oudsten",
+    "D",
+    18,
+    "SUR"
+   ],
+   [
+    "Ar'Jany Martha",
+    "D",
+    22,
+    "CUW"
+   ],
+   [
+    "Marvin Peersman",
+    "D",
+    35,
+    "NED"
+   ],
+   [
+    "Nigel Ogidi Nwankwo",
+    "D",
+    27,
+    "NED"
+   ]
+  ]
+ },
+ "lommel": {
+  "source": "https://www.lommelsk.be/nl/eerste-ploeg.php?ploeg=0",
+  "players": [
+   [
+    "Nikola Ivezić",
+    "G",
+    23,
+    "MNE"
+   ],
+   [
+    "Jason van Duiven",
+    "F",
+    21,
+    "NED"
+   ],
+   [
+    "Timothy Eyoma",
+    "D",
+    26,
+    "ENG"
+   ],
+   [
+    "Shawn Adewoye",
+    "D",
+    26,
+    "BEL"
+   ],
+   [
+    "Dries Wouters",
+    "D",
+    29,
+    "BEL"
+   ],
+   [
+    "Joey Pelupessy",
+    "M",
+    33,
+    "IDN"
+   ],
+   [
+    "Juho Talvitie",
+    "F",
+    21,
+    "FIN"
+   ],
+   [
+    "Nicolas Rommens",
+    "M",
+    31,
+    "BEL"
+   ],
+   [
+    "Don-Angelo Konadu",
+    "F",
+    20,
+    "NED"
+   ],
+   [
+    "Tom Reyners",
+    "M",
+    26,
+    "BEL"
+   ],
+   [
+    "Stredair Owusu Appuah",
+    "F",
+    22,
+    "FRA"
+   ],
+   [
+    "Elijah Odede",
+    "F",
+    19,
+    "NGA"
+   ],
+   [
+    "Jhon Banguera",
+    "D",
+    22,
+    "COL"
+   ],
+   [
+    "Jesper Tolinsson",
+    "D",
+    23,
+    "SWE"
+   ],
+   [
+    "Lucas Schoofs",
+    "M",
+    29,
+    "BEL"
+   ],
+   [
+    "Emile Vandecraen",
+    "D",
+    18,
+    "BEL"
+   ],
+   [
+    "Djordje Gordić",
+    "M",
+    21,
+    "SRB"
+   ],
+   [
+    "Matthias Pieklak",
+    "G",
+    19,
+    "BEL"
+   ],
+   [
+    "Josias Lama",
+    "D",
+    21,
+    "BEL"
+   ],
+   [
+    "Ralf Seuntjens",
+    "F",
+    37,
+    "NED"
+   ],
+   [
+    "Rik Vercauteren",
+    "G",
+    25,
+    "BEL"
+   ],
+   [
+    "Henry Oware",
+    "D",
+    22,
+    "GHA"
+   ],
+   [
+    "Sverre Nypan",
+    "M",
+    19,
+    "NOR"
+   ],
+   [
+    "Isaiah Dada-Mascoll",
+    "M",
+    20,
+    "ENG"
+   ],
+   [
+    "Niek Corthouts",
+    "F",
+    20,
+    "BEL"
+   ],
+   [
+    "Tristan Gooijer",
+    "D",
+    21,
+    "NED"
+   ],
+   [
+    "Melvin Ramundo",
+    "G",
+    18,
+    "BEL"
+   ],
+   [
+    "Lars Beirinckx",
+    "F",
+    18,
+    "BEL"
+   ],
+   [
+    "Alexander Reumers",
+    "F",
+    19,
+    "BEL"
+   ],
+   [
+    "Sam de Grand",
+    "D",
+    21,
+    "NED"
+   ]
+  ]
+ },
+ "stenhousemuir": {
+  "source": "https://www.stenhousemuirfc.com/teams/1st-team-squads/",
+  "players": [
+   [
+    "Darren Jamieson",
+    "G",
+    35,
+    "SCO"
+   ],
+   [
+    "Ross Meechan",
+    "D",
+    31,
+    "SCO"
+   ],
+   [
+    "Gregor Buchanan",
+    "D",
+    36,
+    "SCO"
+   ],
+   [
+    "Sam Young",
+    "D",
+    20,
+    "SCO"
+   ],
+   [
+    "Euan O'Reilly",
+    "M",
+    26,
+    "SCO"
+   ],
+   [
+    "Finn Robson",
+    "M",
+    23,
+    "SCO"
+   ],
+   [
+    "Andrew Shinnie",
+    "M",
+    37,
+    "SCO"
+   ],
+   [
+    "Lewis O'Donnell",
+    "M",
+    21,
+    "SCO"
+   ],
+   [
+    "Kinlay Bilham",
+    "D",
+    23,
+    "SCO"
+   ],
+   [
+    "Dale Carrick",
+    "F",
+    32,
+    "SCO"
+   ],
+   [
+    "Michael Anderson",
+    "M",
+    26,
+    "SCO"
+   ],
+   [
+    "Scott Bright",
+    "D",
+    19,
+    "SCO"
+   ],
+   [
+    "Gus Stevenson",
+    "F",
+    19,
+    "SCO"
+   ],
+   [
+    "Lewis Hodgkiss",
+    "M",
+    19,
+    "SCO"
+   ],
+   [
+    "Hamzad Kargbo",
+    "F",
+    24,
+    "ENG"
+   ],
+   [
+    "Leyton Grant",
+    "M",
+    20,
+    "SCO"
+   ],
+   [
+    "Nicky Jamieson",
+    "D",
+    29,
+    "SCO"
+   ],
+   [
+    "Callum Penman",
+    "D",
+    19,
+    "SCO"
+   ],
+   [
+    "Robbie Hemfrey",
+    "G",
+    24,
+    "SCO"
+   ],
+   [
+    "Louis Lloyd",
+    "F",
+    22,
+    "WAL"
+   ],
+   [
+    "Oscar MacIntyre",
+    "D",
+    22,
+    "SCO"
+   ],
+   [
+    "Matthew Gillies",
+    "M",
+    19,
+    "SCO"
+   ]
+  ]
+ },
+ "st_johnstone": {
+  "source": "https://www.perthstjohnstonefc.co.uk/squads/mens/",
+  "players": [
+   [
+    "Toby Steward",
+    "G",
+    21,
+    "ENG"
+   ],
+   [
+    "Enes Alić",
+    "D",
+    26,
+    "BIH"
+   ],
+   [
+    "Cheick Diabaté",
+    "D",
+    25,
+    "ENG"
+   ],
+   [
+    "Morgan Boyes",
+    "D",
+    25,
+    "WAL"
+   ],
+   [
+    "Božo Mikulić",
+    "D",
+    29,
+    "CRO"
+   ],
+   [
+    "Taylor Steven",
+    "M",
+    21,
+    "SCO"
+   ],
+   [
+    "Jason Holt",
+    "M",
+    33,
+    "SCO"
+   ],
+   [
+    "Josh Fowler",
+    "F",
+    24,
+    "ENG"
+   ],
+   [
+    "Jamie Gullan",
+    "F",
+    27,
+    "SCO"
+   ],
+   [
+    "Sam Stanton",
+    "M",
+    32,
+    "SCO"
+   ],
+   [
+    "Matty Foulds",
+    "D",
+    28,
+    "ENG"
+   ],
+   [
+    "Kai Fotheringham",
+    "F",
+    23,
+    "SCO"
+   ],
+   [
+    "Ross Sinclair",
+    "G",
+    25,
+    "SCO"
+   ],
+   [
+    "Danny Schmidt",
+    "M",
+    23,
+    "GER"
+   ],
+   [
+    "Logan Chalmers",
+    "M",
+    26,
+    "SCO"
+   ],
+   [
+    "Macaulay Tait",
+    "M",
+    20,
+    "SCO"
+   ],
+   [
+    "Matty Todd",
+    "M",
+    25,
+    "SCO"
+   ],
+   [
+    "Joel Cotterill",
+    "M",
+    21,
+    "WAL"
+   ],
+   [
+    "Josh Campbell",
+    "M",
+    26,
+    "SCO"
+   ],
+   [
+    "Liam Smith",
+    "D",
+    30,
+    "SCO"
+   ],
+   [
+    "Reece McAlear",
+    "M",
+    24,
+    "SCO"
+   ],
+   [
+    "Unax Álvarez",
+    "F",
+    24,
+    "ESP"
+   ],
+   [
+    "Ruari Paton",
+    "F",
+    25,
+    "IRL"
+   ]
+  ]
+ },
+ "jong_psv": {
+  "source": "https://www.psv.nl/teams?dbid=2&season=2026-2027&subteam=290&team=psv-jong&toplevel=squad&typeofpage=98969",
+  "players": [
+   [
+    "Kane Aerts",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Stijn Kuijsten",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Eskil Moedt",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Khadim Ngom",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Nick Olij",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Tijn Smolenaars",
+    "G",
+    null,
+    "NED"
+   ],
+   [
+    "Michael Bresser",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "King Duah",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Yarek Gasiorowski",
+    "D",
+    null,
+    "ESP"
+   ],
+   [
+    "Brent Jonkers",
+    "D",
+    null,
+    "BEL"
+   ],
+   [
+    "Wessel Kuhn",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Rivas Manuhutu",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Jorvimar Martina",
+    "D",
+    null,
+    "CUW"
+   ],
+   [
+    "Fabian Merién",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Madi Monamay",
+    "D",
+    null,
+    "BEL"
+   ],
+   [
+    "Lyfe Oldenstam",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Kyano Penso",
+    "D",
+    null,
+    "CUW"
+   ],
+   [
+    "Loek Schakenraad",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Dyran Stam",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Gino Verhulst",
+    "D",
+    null,
+    "NED"
+   ],
+   [
+    "Jonas Colaes",
+    "M",
+    null,
+    "BEL"
+   ],
+   [
+    "Shuryjano Cornecion",
+    "M",
+    null,
+    "CUW"
+   ],
+   [
+    "Sébas Ditmer",
+    "M",
+    null,
+    "NED"
+   ],
+   [
+    "Noah Fernandez",
+    "M",
+    null,
+    "BEL"
+   ],
+   [
+    "Jaden de Guzmán",
+    "M",
+    null,
+    "NED"
+   ],
+   [
+    "Philip Holseter-Karlsen",
+    "M",
+    null,
+    "NOR"
+   ],
+   [
+    "Jim Koller",
+    "M",
+    null,
+    "NED"
+   ],
+   [
+    "Boet Mulders",
+    "M",
+    null,
+    "NED"
+   ],
+   [
+    "Givenciyo Sabajo",
+    "M",
+    null,
+    "NED"
+   ],
+   [
+    "Ayoni Santos",
+    "M",
+    null,
+    "CPV"
+   ],
+   [
+    "Souleymane Sidibe",
+    "M",
+    null,
+    "ENG"
+   ],
+   [
+    "Manuel Bahaty",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Esmir Bajraktarević",
+    "F",
+    null,
+    "BIH"
+   ],
+   [
+    "Jairo Beerens",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Amir Bouhamdi",
+    "F",
+    null,
+    "MAR"
+   ],
+   [
+    "Mikkel Bro Hansen",
+    "F",
+    null,
+    "DEN"
+   ],
+   [
+    "Samuel Dumbili",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Austyn Jones",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Fabio Kluit",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Liam van Nistelrooy",
+    "F",
+    null,
+    "NED"
+   ],
+   [
+    "Keziah Oteng-Mensah",
+    "F",
+    null,
+    "GER"
+   ],
+   [
+    "Floris Bos",
+    "D",
+    null,
+    "NED"
+   ]
+  ],
+  "secondarySource": "https://en.wikipedia.org/wiki/Jong_PSV"
+ },
+ "raith_rovers": {
+  "source": "https://en.wikipedia.org/wiki/Raith_Rovers_F.C.",
+  "players": [
+   [
+    "Josh Rae",
+    "G",
+    null,
+    "SCO"
+   ],
+   [
+    "Jai Rowe",
+    "D",
+    null,
+    "ENG"
+   ],
+   [
+    "Zak Delaney",
+    "D",
+    null,
+    "IRL"
+   ],
+   [
+    "Paul Hanlon",
+    "D",
+    null,
+    "SCO"
+   ],
+   [
+    "Callum Fordyce",
+    "D",
+    null,
+    "SCO"
+   ],
+   [
+    "Jack Baird",
+    "D",
+    null,
+    "SCO"
+   ],
+   [
+    "Arron Lyall",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "Kyle Turner",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "George Oakley",
+    "F",
+    null,
+    "ENG"
+   ],
+   [
+    "Lewis Vaughan",
+    "F",
+    null,
+    "SCO"
+   ],
+   [
+    "John Robertson",
+    "F",
+    null,
+    "SCO"
+   ],
+   [
+    "Luke Armstrong",
+    "G",
+    null,
+    "WAL"
+   ],
+   [
+    "Calum Adamson",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "Scott Tiffoney",
+    "F",
+    null,
+    "SCO"
+   ],
+   [
+    "Lewis Stevenson",
+    "D",
+    null,
+    "SCO"
+   ],
+   [
+    "Paul McMullan",
+    "F",
+    null,
+    "SCO"
+   ],
+   [
+    "Anton Dowds",
+    "F",
+    null,
+    "SCO"
+   ],
+   [
+    "Scott Brown",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "Charlie Telfer",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "Ross Millen",
+    "D",
+    null,
+    "SCO"
+   ],
+   [
+    "Dylan Easton",
+    "M",
+    null,
+    "SCO"
+   ],
+   [
+    "Kai Montagu",
+    "M",
+    null,
+    "SCO"
+   ]
+  ]
+ }
+}

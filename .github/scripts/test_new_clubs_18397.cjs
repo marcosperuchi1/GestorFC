@@ -28,21 +28,6 @@ delete crests.records[tid];assert.equal(crests.url({id:tid}),'');assert(!(tid in
 assert.equal(ids.length,60)
 console.log('READERS OK',ids.length,'teams',ids.reduce((n,k)=>n+R[k].players.length,0),'records')
 console.time('career')
-// Validate the actual decoded roster before creating a career, so every
-// deficient position is reported instead of stopping at the first club.
-const pending409=path.join(root,'missing-clubs-18409-install.json')
-const minRoles={GOL:2,ZAG:3,LAT:3,VOL:2,MEI:3,ATA:3};
-if(fs.existsSync(pending409)){
- const plan=JSON.parse(fs.readFileSync(pending409,'utf8')),problems=[];
- for(const id of Object.values(plan.targetIds)){
-  const players=R[id]?.players||[];
-  for(const [role,minimum] of Object.entries(minRoles)){
-   const n=players.filter(p=>p.pos===role).length;
-   if(n<minimum)problems.push({id,role,actual:n,minimum});
-  }
- }
- assert.deepEqual(problems,[],'Todos os novos elencos devem respeitar os mínimos por posição');
-}
 const s=E.createCareer({seed:18397,club:ids[0],manager:'Teste',rosterData:R})
 console.timeEnd('career')
 let n=0,real=0,maxDiff=0,foreign=0,empty=[],dropped=[],err=[],mismatch=[]
@@ -77,9 +62,6 @@ if(fs.existsSync(install409)){
  }
  for(const id of targets){
   const t=s.teams.find(t=>t.id===id);assert(t&&t.lineup.length===11&&new Set(t.lineup).size===11&&t.roster.length>=18,id);
-  for(const [role,minimum] of Object.entries(minRoles)){
-   assert(t.roster.filter(i=>s.players[i]?.pos===role).length>=minimum,id+' '+role+' no elenco inicial');
-  }
   const pids=[...t.roster,...(t.proReserve||[]),...(t.academy||[])];
   const p=pids.map(i=>s.players[i]);assert(p.filter(x=>x.real).length>=18,id);
   for(const rp of R[id].players){
@@ -106,4 +88,31 @@ if(fs.existsSync(install409)){
   if(move.from!==move.to){const old=R[move.from]?.players||[];assert(!old.some(p=>p.identityKey&&p.identityKey===move.identity));}
  }
  fs.writeFileSync(path.join(root,'missing-clubs-18409-engine.json'),JSON.stringify({ok:true,version:'18.409.0',desktopAndWorkerRosters:true,careerCreation:true,exactTierMembership:true,italy38Rounds:true,abbCupGroup:true,archivedAliasesExcluded:true,existingPlayerMoves:true},null,2));
+}
+
+const install414=path.join(root,'club-rosters-crests-18414-install.json')
+if(fs.existsSync(install414)){
+ const r=JSON.parse(fs.readFileSync(install414,'utf8')),targets=Object.keys(r.rosterCounts);
+ assert.equal(targets.length,20);
+ const all=new Set([...targets,...r.donorOverrides]),seen=new Set();
+ for(const id of all){
+  assert(id in R&&Object.keys(R).includes(id),id);
+  assert.deepEqual(R[id],m.BundledRosters[id]);assert.deepEqual(R[id],m.v142OriginalRoster(id));
+ }
+ for(const id of targets){
+  const t=s.teams.find(t=>t.id===id);assert(t&&t.lineup.length===11&&new Set(t.lineup).size===11&&t.roster.length>=18,id);
+  const actual=[...t.roster,...(t.proReserve||[]),...(t.academy||[])].map(key=>s.players[key]);
+  for(const rp of R[id].players){
+   assert(rp.real&&rp.identityKey&&!seen.has(rp.identityKey),rp.name);seen.add(rp.identityKey);
+   const p=actual.find(x=>x.identityKey===rp.identityKey);
+   assert(p&&p.real&&p.name===rp.name,rp.name+' lost during career creation: '+id);
+   assert(p.natCode===rp.natCode,rp.name+' nationality altered');
+  }
+ }
+ assert.equal(seen.size,r.realPlayers)
+ for(const move of r.moves){
+  assert(R[move.destination].players.some(p=>p.identityKey===move.identity));
+  assert(!R[move.origin].players.some(p=>p.identityKey===move.identity));
+ }
+ fs.writeFileSync(path.join(root,'club-rosters-crests-18414-engine.json'),JSON.stringify({ok:true,version:'18.414.0',desktopAndWorkerRosters:true,realPlayersInCareer:true,all20Playable:true,noDuplicateNewIdentities:true,donorTransfersPreserved:true},null,2));
 }

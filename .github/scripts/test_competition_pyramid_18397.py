@@ -58,6 +58,10 @@ def main():
  report409=root/'missing-clubs-18409-install.json'
  extra=json.loads(report409.read_text(encoding='utf8')) if report409.exists() else {}
  added=set(extra.get('newClubIds',[]));overlays=set(extra.get('targetIds',{}).values())|set(extra.get('donorOverrides',[]))
+ extra414=root/'club-rosters-crests-18414-install.json'
+ if extra414.exists():
+  r414=json.loads(extra414.read_text(encoding='utf8'))
+  overlays|=set(r414['rosterCounts'])|set(r414['donorOverrides'])
  assert set(bootstrap)==new|overlays
  bootstrap={id:r for id,r in bootstrap.items() if id in new}
  extra413=root/'northwest-europe-18413-install.json'
