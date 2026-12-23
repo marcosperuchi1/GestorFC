@@ -75,8 +75,24 @@ ENGINE=r"""
    }
    s.v18410Europe={year:Number(s.year),links};
    if(!Object.keys(links).length)return;
+   // Keep the previously verified calendar budget. The longest eligible
+   // European regular league is 46 rounds; other countries already reserve
+   // extra national dates. Reuse those only after every eligible regular
+   // fixture (including repaired rounds) and never share a date with an
+   // eligible club's other game.
+   const participating=new Set();
+   for(const M of Object.values(links))for(const t of s.teams)
+    if(t.country===M.ct&&[M.upper,M.lower].includes(Number(t.division)))participating.add(t.id);
+   let last=-1;
+   for(const [i,d] of s.schedule.entries())if(d.type==='league'&&(d.fixtures||[]).some(f=>participating.has(f.home)||participating.has(f.away)))last=i;
+   const reusable=s.schedule.slice(last+1).filter(d=>d.type==='league'&&!d.v100CompletionRepair&&d.v18410Slot==null&&!(d.fixtures||[]).some(f=>participating.has(f.home)||participating.has(f.away)));
    const max=Math.max(0,...s.schedule.filter(d=>d.type==='league').map(d=>Number(d.round)||0));
-   for(let slot=0;slot<5;slot++)s.schedule.push({type:'league',round:max+1+slot,label:'Playoffs europeus · '+(slot+1),fixtures:[],v18410Slot:slot});
+   let added=0;
+   for(let slot=0;slot<5;slot++){
+    if(reusable[slot]){reusable[slot].v18410Slot=slot;continue;}
+    s.schedule.push({type:'league',round:max+(++added),label:'Playoffs europeus · '+(slot+1),fixtures:[],v18410Slot:slot});
+   }
+   s.v18410Europe.calendar={reused:5-added,added};
   }
   const v18410Current=s=>s?.v18410Europe?.year===Number(s?.year)?s.v18410Europe:null;
   function v18410Seed(s,M){
@@ -113,7 +129,10 @@ ENGINE=r"""
    // Seed a hosts single games (unless neutral) and the second leg; the
    // promotion/relegation series uses lower-tier home first in this calendar.
    const home=legs===2&&leg===1?b:a,away=home===a?b:a,ix=home===a?0:1;
-   d.fixtures.push({id:'EU410-'+s.year+'-'+M.key+'-'+key+'-'+leg,home,away,country:M.ct,division:null,leg,legs,neutral,knockout:leg===legs&&!seeded,aggregate:leg===2?[t.score[ix],t.score[1-ix]]:[0,0],disciplineKey:'league:'+M.ct+':'+M.lower,result:null,v18410Playoff:{link:M.key,key,seeded,leg,legs}});
+   const id='EU410-'+s.year+'-'+M.key+'-'+key+'-'+leg,existing=d.fixtures.find(f=>f.id===id);
+   if(existing){if(existing.home!==home||existing.away!==away)throw Error('Playoff europeu: chave alterada '+M.key+' '+key);return;}
+   if(d.fixtures.some(f=>[f.home,f.away].some(club=>club===home||club===away)))throw Error('Playoff europeu: clube com dois jogos na mesma jornada '+M.key);
+   d.fixtures.push({id,home,away,country:M.ct,division:null,leg,legs,neutral,knockout:leg===legs&&!seeded,aggregate:leg===2?[t.score[ix],t.score[1-ix]]:[0,0],disciplineKey:'league:'+M.ct+':'+M.lower,result:null,v18410Playoff:{link:M.key,key,seeded,leg,legs}});
   }
   function v18410Prepare(s){
    const model=v18410Current(s),d=s.schedule?.[s.day];if(!model||d?.v18410Slot==null||d.v18410Prepared)return;
@@ -244,7 +263,7 @@ def main():
  root=Path(sys.argv[1]).resolve();path=root/'src/index.html';roster=root/'src/assets/data/rosters.v310.bin'
  digest=hashlib.sha256(roster.read_bytes()).hexdigest();s=path.read_text(encoding='utf8');s=patch(s);path.write_text(s,encoding='utf8')
  assert digest==hashlib.sha256(roster.read_bytes()).hexdigest()
- report=dict(ok=True,version=VERSION,balancedSharedRenderer=True,previousSavesUnchanged=True,rosterBinaryUnchanged=True,sources=RULE_SOURCES,scope=['eng','esp','ger','fra','ita'])
+ report=dict(ok=True,version=VERSION,balancedSharedRenderer=True,previousSavesUnchanged=True,calendarDatesReused=True,rosterBinaryUnchanged=True,sources=RULE_SOURCES,scope=['eng','esp','ger','fra','ita'])
  (root/'europe-standings-18410-install.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report))
 if __name__=='__main__':main()

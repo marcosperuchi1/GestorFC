@@ -9,7 +9,9 @@ VERSION = "18.411.0"
 TARGET = tuple(int(part) for part in VERSION.split("."))
 if len(TARGET) != 3 or TARGET[1] < 1 or TARGET[2] != 0:
     raise RuntimeError("Unsupported desktop release version: " + VERSION)
-MIN_PREDECESSOR = (TARGET[0], TARGET[1] - 1, 0)
+# 18.410 failed its calendar integration gate and was never published.
+# This combined candidate supersedes it; older public versions are still blocked.
+MIN_PREDECESSOR = (18, 409, 0)
 EXE = "FutBR-Manager-18.411-Windows.exe"
 BASE = "https://download.futbrmanager.com.br/updates/"
 FEED = BASE + "latest.json"
@@ -42,7 +44,7 @@ def verify_candidate_reports(root):
     require(hashlib.sha256(source.encode("utf8")).hexdigest()==digest,"Final packaged HTML changed")
     gates={
       "group-progress-18411-tests.json": (VERSION,('ok', 'staleCounterRecovered', 'deduplicatedLedger', 'playedScoresPreserved', 'pendingGamesRescheduled', 'noDuplicateKnockout', 'freshGroupCounts', 'saveResumeAt140', 'conflictingScoreRejected', 'annualRecovered', 'realVacationAdvance', 'authoritativeManualSync')),
-      "europe-standings-18410-tests.json": ("18.410.0",('ok', 'fiveLeagues', 'regularRounds', 'englandSevenFixtures', 'germanBarrages', 'franceLadder', 'spainPlayoff', 'italyPlayoff', 'balancedMovement', 'packedSave', 'legacyUntouched', 'noSameDayDuplicate', 'realMatchEngine', 'regularStatsPreserved', 'separatePlayoffScorers', 'singleTableProportion', 'twoGroupProportion', 'headerAlignment', 'mobileInternalScroll', 'brazilMlsUnchanged', 'europePlayoffTab')),
+      "europe-standings-18410-tests.json": ("18.410.0",('ok', 'fiveLeagues', 'regularRounds', 'englandSevenFixtures', 'germanBarrages', 'franceLadder', 'spainPlayoff', 'italyPlayoff', 'balancedMovement', 'packedSave', 'legacyUntouched', 'noSameDayDuplicate', 'realMatchEngine', 'regularStatsPreserved', 'separatePlayoffScorers', 'singleTableProportion', 'twoGroupProportion', 'headerAlignment', 'mobileInternalScroll', 'brazilMlsUnchanged', 'europePlayoffTab', 'calendarDatesReused', 'calendarBudget2026And2027')),
       "missing-clubs-18409-tests.json": ("18.409.0",('ok', 'desktopAndWorkerRosters', 'careerCreation', 'exactTierMembership', 'italy38Rounds', 'abbCupGroup', 'archivedAliasesExcluded', 'existingPlayerMoves', 'oldIdsPreserved', 'binaryUnchanged', 'sourceColors', 'italyThreePromotionPlaces', 'legacySaveCounts')),
       "mexico-costa-rica-18408-tests.json": ("18.408.0",('ok', 'calendar2026', 'calendar2027', 'atlanteTopTier', 'mexico17Rounds', 'noPlayIn', 'mexicoReseeding', 'seededAggregateTie', 'crc18Rounds', 'crcDirectTitle', 'crcGrandFinal', 'annualOnlyRegularPoints', 'movementQuotas', 'mexicoSixContinentalSlots', 'crcQualificationPriority', 'fourTitlesArchived', 'noGenericCup', 'legacySchedulePreserved', 'packedModel', 'workerSnapshotCompact', 'realMatchEngine', 'aggregateWinner', 'scorersNotDuplicated', 'annualPointsPreserved', 'actualAuditStable', 'sharedCupCards', 'independentTournaments', 'grandFinalUI', 'annualTableUI', 'resultsNavigation')),
       "bolivia-chile-18407-tests.json": ("18.407.0",('ok', 'calendar2026', 'calendar2027', 'annual30Rounds', 'boliviaInterseries', 'boliviaKnockout', 'boliviaRetention', 'chile2026Semifinals', 'chile2027Quarterfinals', 'chileTitlePlayoff', 'chileContinentalPlayoff', 'continentalSlots', 'championsArchived', 'legacySchedulePreserved', 'packedModel', 'workerSnapshotCompact', 'realMatchEngine', 'aggregateWinner', 'scorersNotDuplicated', 'annualPointsPreserved', 'actualAuditStable', 'sharedCupCards', 'independentTournaments', 'cupGroupsUI', 'annualTableUI', 'resultsNavigation')),
@@ -95,7 +97,7 @@ def prepare(root,key):
     (out/(EXE+".sig")).write_bytes((sig+"\n").encode("utf8"))
     subprocess.run(["cargo","run","--release","--quiet","--manifest-path",".github/tools/derive_tauri_pubkey/Cargo.toml",
                     "--","verify",str(key),str(out/EXE),str(out/(EXE+".sig"))],check=True,timeout=180)
-    manifest={"version":VERSION,"notes":"18.411: corrige a pausa de segurança na fase de grupos da Bolívia e do Chile, recupera placares já gravados e sincroniza os torneios após avanços manuais. Mantém as melhorias anteriores.",
+    manifest={"version":VERSION,"notes":"18.411: tabelas proporcionais, playoffs de acesso nas cinco grandes ligas europeias integrados ao calendário e recuperação da pausa de segurança na fase de grupos da Bolívia e do Chile. Preserva a carreira e os resultados registrados.",
               "platforms":{"windows-x86_64":{"signature":sig,"url":BASE+EXE}}}
     write_json(out/"latest.json",manifest)
     (out/"SHA256SUMS-18411.txt").write_bytes((expected+"  "+EXE+"\n").encode("ascii"))

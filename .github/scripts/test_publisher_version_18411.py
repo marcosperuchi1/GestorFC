@@ -104,7 +104,7 @@ class PublisherTests(unittest.TestCase):
     def test_release_identity(self):
         self.assertEqual(p.VERSION, "18.411.0")
         self.assertEqual(p.TARGET, p.version_of(self.manifest))
-        self.assertEqual(p.MIN_PREDECESSOR, (18, 410, 0))
+        self.assertEqual(p.MIN_PREDECESSOR, (18, 409, 0))
 
     def test_promote_predecessor_then_idempotent_retry(self):
         self.publish()
@@ -125,6 +125,12 @@ class PublisherTests(unittest.TestCase):
         self.publish()
         self.assertEqual(self.writes(), [])
         self.assertTrue(p.read_json(self.out / p.REPORT)["alreadyPublishedIdentically"])
+
+    def test_reject_older_unapproved_release(self):
+        self.storage.objects[self.storage.key] = json.dumps({"version": "18.408.0"}).encode()
+        with self.assertRaisesRegex(RuntimeError, "approved predecessor or target"):
+            self.publish()
+        self.assertEqual(self.writes(), [])
 
     def test_reject_newer_release(self):
         newer = (p.TARGET[0], p.TARGET[1] + 1, 0)

@@ -14,11 +14,17 @@ for(const year of [2026,2027]){
   const ids=s.teams.filter(t=>t.country===ct&&t.division===div).map(t=>t.id),fs=s.schedule.flatMap(d=>d.fixtures||[]).filter(f=>f.country===ct&&f.division===div);A.equal(ids.length,n,ct+div);A.equal(fs.length,n*(n-1),ct+div);A.equal(new Set(fs.map(f=>f.home+'>'+f.away)).size,fs.length);
   ids.forEach((id,i)=>{E.team(s,id).stats={...fresh(),p:2*(n-1),pts:60-i,w:10,gf:60-i,ga:i};});
  }
- const days=s.schedule.filter(d=>d.v18410Slot!=null);A.equal(days.length,5);A(s.schedule.slice(-5).every(d=>d.v18410Slot!=null));
+ const days=s.schedule.filter(d=>d.v18410Slot!=null);A.equal(days.length,5);
+ A.deepEqual(days.map(d=>d.v18410Slot),[0,1,2,3,4]);A(s.schedule.length<=160,'calendar limit '+year+': '+s.schedule.length);
+ A(s.v18410Europe.calendar.reused>=2,'expected at least two available national dates '+year);
+ const participating=new Set(s.teams.filter(t=>Object.values(links).some(m=>t.country===m.ct&&[m.upper,m.lower].includes(Number(t.division)))).map(t=>t.id));
+ const earliest=s.schedule.indexOf(days[0]),eligibleGames=s.schedule.flatMap((d,i)=>(d.type==='league'&&(d.fixtures||[]).some(f=>participating.has(f.home)||participating.has(f.away)))?[i]:[]);
+ A(eligibleGames.every(i=>i<earliest),'all eligible regular fixtures must precede playoffs');
  const seen=new Set(),counts={};
  for(const d of days){
-  s.day=s.schedule.indexOf(d);E._euPrep(s);E._euPrep(s);A.equal(new Set(d.fixtures.flatMap(f=>[f.home,f.away])).size,d.fixtures.length*2);
-  for(const f of d.fixtures){
+  s.day=s.schedule.indexOf(d);E._euPrep(s);E._euPrep(s);
+  for(const f of d.fixtures.filter(f=>f.v18410Playoff))A(!d.fixtures.some(g=>g!==f&&[g.home,g.away].some(id=>id===f.home||id===f.away)),'playoff club double booked');
+  for(const f of d.fixtures.filter(f=>f.v18410Playoff)){
    A(!seen.has(f.id));seen.add(f.id);const x=f.v18410Playoff,M=links[x.link],t=M.ties[x.key];counts[x.link]=(counts[x.link]||0)+1;
    // Force underdog promotion in 2026. For the German/French barrages,
    // test both a successful challenger and an incumbent staying up.
@@ -38,7 +44,7 @@ for(const year of [2026,2027]){
  A.deepEqual(JSON.parse(E.pack(s)).data.v18410Europe,s.v18410Europe);
 }
 const legacy={year:2026},link={upper:1,lower:2,up:['a'],down:['b']};A.equal(E._euLink(legacy,'eng',link),link);
-console.log(JSON.stringify({fiveLeagues:true,regularRounds:true,englandSevenFixtures:true,germanBarrages:true,franceLadder:true,spainPlayoff:true,italyPlayoff:true,balancedMovement:true,packedSave:true,legacyUntouched:true,noSameDayDuplicate:true}));
+console.log(JSON.stringify({fiveLeagues:true,regularRounds:true,englandSevenFixtures:true,germanBarrages:true,franceLadder:true,spainPlayoff:true,italyPlayoff:true,balancedMovement:true,packedSave:true,legacyUntouched:true,noSameDayDuplicate:true,calendarDatesReused:true,calendarBudget2026And2027:true}));
 """
 MATCH=r"""
 const E=require('./engine.cjs'),A=require('node:assert/strict');
@@ -64,6 +70,7 @@ window.__eu410={
    E.setupSeason(state);
   }
   compCountry=ct;compDivision=div;v196CompetitionViewByMode.set('league','main');
+  if(ct==='arg')v18401ARView=period;
   if(v18402Views[ct]){v18402Views[ct].period=period;v18402Views[ct].phase='regular';}
   let host=document.getElementById('eu410-test');if(!host){host=document.createElement('div');host.id='eu410-test';host.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;z-index:2147483647;background:#15232c';document.body.classList.add('v54-competitions-view');document.body.append(host);}
   render=()=>{host.innerHTML='<div class="v54-competitions-screen" style="flex:1;min-height:0"><div class="v54-competition-shell" style="flex:1;min-height:0">'+v54LeagueTable()+'</div></div>';v197EmbedCompetitionTabsDOM(host);v247DecorateCompetitionStandings(host);};render();

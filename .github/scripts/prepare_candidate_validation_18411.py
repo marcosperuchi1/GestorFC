@@ -16,6 +16,9 @@ required="""  for name in ('group-progress-18411-install.json','group-progress-1
    if report.get('ok') is not True or report.get('version')!='18.411.0':
     raise RuntimeError('18.411 regression failed: '+name)
   if source.count('FUTBR_GROUP_PROGRESS_18411')!=1:raise RuntimeError('Missing group-recovery marker')
+  eu=json.loads((root/'europe-standings-18410-tests.json').read_text(encoding='utf8'))
+  if not all(eu.get(x) is True for x in ('calendarDatesReused','calendarBudget2026And2027')):
+   raise RuntimeError('18.411 European calendar integration regression incomplete')
   report=json.loads((root/'group-progress-18411-tests.json').read_text(encoding='utf8'))
   if not all(report.get(x) is True for x in ('staleCounterRecovered', 'deduplicatedLedger', 'playedScoresPreserved', 'pendingGamesRescheduled', 'noDuplicateKnockout', 'freshGroupCounts', 'saveResumeAt140', 'conflictingScoreRejected', 'annualRecovered', 'realVacationAdvance', 'authoritativeManualSync')):
    raise RuntimeError('18.411 group progression regression incomplete')
