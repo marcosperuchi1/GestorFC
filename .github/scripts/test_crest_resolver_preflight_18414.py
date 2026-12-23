@@ -1,8 +1,8 @@
 """Exercise the actual patched resolver, plus two small source-shape regressions.
 This can run before expensive Windows materialization; no browser or network."""
-import json,subprocess,sys
+import json,re,subprocess,sys
 from pathlib import Path
-from fix_club_rosters_crests_18414 import patch_crest_lookup
+from fix_club_rosters_crests_18414 import patch_crest_lookup,patch_palette_lookup
 
 def validate_runtime(source,recovered):
  # Same source extraction boundaries used by the already-passing 18.397 test.
@@ -41,6 +41,40 @@ console.log("Recovered crest resolution, enumeration, manual priority, deletion:
  if result.returncode:raise RuntimeError(result.stderr[-4500:]+'\n'+result.stdout[-1500:])
  print(result.stdout.strip(),flush=True)
 
+def validate_palette_runtime(source,known,expected):
+ # Exercise the actual patched authoritative expression, not a reimplementation.
+ found=re.search(r'function authoritative\(t\)\{[^\n]*?;\}',source)
+ assert found,'Authoritative palette resolver was not found'
+ resolver=found.group(0)
+ # Fixtures emulate the data maps used by the historical resolver; the
+ # 18.399 name-guarded identity override must not disappear.
+ node='const assert=require("node:assert/strict");\n'
+ node+='const V18414_CLUB_PALETTES='+json.dumps({known:expected})+';\n'
+ node+='const known='+json.dumps(known)+', expected='+json.dumps(expected)+';\n'
+ node+="""
+ const explicit=t=>t?.manual||null;
+ const asPalette=p=>Array.isArray(p)?p:null;
+ const older=['#122334','#ffffff','#111111'], identity=['#654321','#111111','#ffffff'];
+ const local=['#175634','#ffffff','#111111'], automatic=['#123456','#fafafa','#161616'];
+ const manual=['#ff0000','#ffffff','#222222'];
+ const V18399_IDENTITY_PALETTES={old:{name:'Correct club',p:identity},[known]:{name:'Known',p:identity}};
+ const V18398_CLUB_PALETTES={old:older,[known]:older};
+ const dynamic={dyn:{p:local},[known]:{p:local}};
+ const AUTO={auto:{p:automatic},[known]:{p:automatic}};
+ """+resolver+"""
+ assert.deepEqual(authoritative({id:known,name:'Known'}),expected,'reviewed palette');
+ assert.deepEqual(authoritative({id:known,name:'Known',manual}),manual,'manual priority');
+ assert.deepEqual(authoritative({id:'old',name:'Wrong club'}),older,'identity-name mismatch falls back');
+ assert.deepEqual(authoritative({id:'dyn',name:'Dynamic club'}),local,'older dynamic fallback');
+ assert.deepEqual(authoritative({id:'auto',name:'Automatic club'}),automatic,'older automatic fallback');
+ assert.equal(authoritative({id:'unknown',name:'Unknown club'}),null,'unknown club fallback');
+ """+("assert.deepEqual(authoritative({id:'old',name:'Correct club'}),identity,'18.399 identity priority');\n" if 'V18399_IDENTITY_PALETTES' in resolver else '')+"""
+ console.log('Palette resolver: new colors, manual priority and legacy fallbacks OK');
+ """
+ result=subprocess.run(['node','-'],input=node,text=True,encoding='utf8',capture_output=True,timeout=30)
+ if result.returncode:raise RuntimeError(result.stderr[-4500:]+'\n'+result.stdout[-1500:])
+ print(result.stdout.strip(),flush=True)
+
 # The fixtures deliberately retain both a legacy and a refactored first
 # statement: the patch must not depend on the failing line.
 FIXTURE=r"""
@@ -69,5 +103,14 @@ def main():
  for first in ["if(Object.prototype.hasOwnProperty.call(v300CrestOverrides,id)&&v300CrestOverrides[id]?.data)return v300CrestOverrides[id];",
                "const record=v300CrestOverrides[id]; if(record?.data||record?.url)return record;"]:
   validate_runtime(patch_crest_lookup(FIXTURE.replace('FIRST',first),records),'known')
- print("Both legacy and refactored resolver source shapes passed.")
+ # Exact 18.398 and 18.399 source expressions (the latter caused the CI failure).
+ palette=['#144e7b','#ffffff','#121212']
+ legacy='function authoritative(t){return explicit(t)||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}'
+ inherited=legacy.replace('asPalette(V18398_CLUB_PALETTES','asPalette(V18399_IDENTITY_PALETTES[t?.id]?.name===t?.name?V18399_IDENTITY_PALETTES[t.id].p:null)||asPalette(V18398_CLUB_PALETTES')
+ for original in (legacy,inherited):
+  updated=patch_palette_lookup(original,{'known':palette})
+  # The change must not alter any character of the inherited fallback chain.
+  assert updated.split('asPalette(V18414_CLUB_PALETTES[t?.id])||',1)[1]==original.split('return explicit(t)||',1)[1]
+  validate_palette_runtime(updated,'known',palette)
+ print("Both inherited source shapes for crest and palette resolvers passed.")
 if __name__=='__main__':main()

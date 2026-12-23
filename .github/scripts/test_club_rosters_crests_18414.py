@@ -4,7 +4,7 @@ import json,sys,base64,hashlib,re
 from collections import Counter
 from fix_club_rosters_crests_18414 import TARGETS,DEFS,CRESTS,PALETTES,VERSION
 from fix_missing_clubs_18409 import obj,sha,norm
-from test_crest_resolver_preflight_18414 import validate_runtime
+from test_crest_resolver_preflight_18414 import validate_runtime,validate_palette_runtime
 FLAGS=('desktopAndWorkerRosters','realPlayersInCareer','all20Playable','noDuplicateNewIdentities','donorTransfersPreserved','all20Palettes','allRecoveredCrestsTransparent','manualOverridesPreserved','binaryAndClubIdsUnchanged','sourceProvenance','noFabricatedNationality')
 def main():
  root=Path(sys.argv[1]).resolve();s=(root/'src/index.html').read_text(encoding='utf8')
@@ -22,6 +22,7 @@ def main():
  assert s.count('FUTBR_CLUB_ROSTERS_CRESTS_18414')==1
  assert 'explicit(t)||asPalette(V18414_CLUB_PALETTES' in s
  validate_runtime(s,next(iter(crests)))
+ known=next(iter(palettes));validate_palette_runtime(s,known,palettes[known])
  names=set();ids=set()
  for id,(k,reserve,base) in TARGETS.items():
   t=by[id];rr=boot[id];rows=rr['_p'];confirmed={norm(p[0]):p for p in DEFS[k]['players']}

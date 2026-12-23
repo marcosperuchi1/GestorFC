@@ -149,6 +149,13 @@ def patch_crest_lookup(s,badge_records):
  s=rep(s,'Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||','Object.prototype.hasOwnProperty.call(V18414_REAL_CRESTS,p)||Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||',2)
  s=rep(s,'...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),','...Object.keys(V18414_REAL_CRESTS),...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),')
  return s
+def patch_palette_lookup(s,palettes):
+ """Insert the new lookup immediately after the existing explicit preference.
+ Preserve the entire remainder of the authoritative resolver, including the
+ 18.399 identity/name guard and any later fallback maps."""
+ js=json.dumps(palettes,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+ prefix='function authoritative(t){return explicit(t)||'
+ return rep(s,prefix,'const V18414_CLUB_PALETTES='+js+';\n'+prefix+'asPalette(V18414_CLUB_PALETTES[t?.id])||')
 def main():
  root=Path(sys.argv[1]);p=root/'src/index.html';s=p.read_text(encoding='utf8')
  assert 'FUTBR_NORTHWEST_EUROPE_18413' in s and 'FUTBR_CLUB_ROSTERS_CRESTS_18414' not in s
@@ -163,9 +170,7 @@ def main():
  # Keep the existing crest lookup intact; only decorate its output.
  badge_records={id:dict(data=r['data'],source=r['source'],verified=True,synthetic=False,autoDownloaded=True,manual=False,status='offline',v18414Recovered=True,affiliation=r['affiliation']) for id,r in CRESTS.items()}
  s=patch_crest_lookup(s,badge_records)
- js=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
- anchor='function authoritative(t){return explicit(t)||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}'
- s=rep(s,anchor,'const V18414_CLUB_PALETTES='+js(palettes)+';\nfunction authoritative(t){return explicit(t)||asPalette(V18414_CLUB_PALETTES[t?.id])||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}')
+ s=patch_palette_lookup(s,palettes)
  p.write_text(s,encoding='utf8')
  r=dict(ok=True,version=VERSION,rosterCounts={id:len(x['_p']) for id,x in rows.items()},realPlayers=sum(len(x['_p']) for x in rows.values()),unknownNationality=sum(p[3]=='UNK' for x in rows.values() for p in x['_p']),estimatedAge=sum(bool(p[5]&2) for x in rows.values() for p in x['_p']),donorOverrides=donors,moves=moves,deferred=deferred,palettes=sorted(palettes),recoveredCrests=sorted(CRESTS),replacedSyntheticCrests=[id for id,r in CRESTS.items() if r['originalSynthetic']],affiliationBadges=[id for id,r in CRESTS.items() if r['affiliation']],rosterBinarySha256=sha(raw),catalogIdsSha256=sha('\n'.join(sorted(by)).encode()),sources={id:x['source'] for id,x in rows.items()})
  (root/'club-rosters-crests-18414-install.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
