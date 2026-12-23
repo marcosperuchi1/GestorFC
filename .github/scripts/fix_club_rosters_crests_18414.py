@@ -124,6 +124,31 @@ def patch_catalog(cat,rows):
   p=PALETTES.get(id) or palettes[id];palettes[id]=p
   t.update(color=p[0],clubPalette=p,clubPalette1864=p,clubPaletteSource1864='Paleta revisada com escudo de referência; tonalidades aproximadas.',crestVerified=True,crestSource=r['source'],v18414CrestRecovered=True,v18414AffiliationBadge=r['affiliation'])
  return palettes
+def patch_crest_lookup(s,badge_records):
+ """Preserve the complete existing resolver, including its portable-cache
+ and manual-override implementation. The earlier 18.414 implementation
+ incorrectly depended on an internal line from an obsolete resolver."""
+ js=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+ prefix='/* FUTBR_CLUB_ROSTERS_CRESTS_18414 */\nconst V18414_REAL_CRESTS='+js(badge_records)+';\n'
+ prefix+='''function v18414PreferRecovered(id,current){
+  const recovered=Object.prototype.hasOwnProperty.call(V18414_REAL_CRESTS,id)?V18414_REAL_CRESTS[id]:null;
+  if(!recovered||v1894PortableCrestDeleted.has(id))return current;
+  // Keep any existing genuine or manually supplied image, including file URLs.
+  if(current&&(current.data||current.url)&&!current.synthetic&&(current.manual||!current.generatedOnce))return current;
+  return recovered;
+ }
+ function v300CrestRecord(id){return v18414PreferRecovered(id,v18414BaseCrestRecord(id));}
+ function v18414BaseCrestRecord(id){'''
+ s=rep(s,'function v300CrestRecord(id){',prefix)
+ # Display/cache resolution must still use the historical manual/timestamp
+ # ordering and offline asset support. Only replace its final generic result.
+ s=rep(s,'function v53Record(id){','''function v53Record(id){return v18414PreferRecovered(id,v18414BaseDisplayCrest(id));}
+ function v18414BaseDisplayCrest(id){''')
+ # Existing 18.397 proxy intercepts membership and enumeration. Extend the
+ # same known hooks so recovered IDs are visible to all consumers.
+ s=rep(s,'Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||','Object.prototype.hasOwnProperty.call(V18414_REAL_CRESTS,p)||Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||',2)
+ s=rep(s,'...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),','...Object.keys(V18414_REAL_CRESTS),...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),')
+ return s
 def main():
  root=Path(sys.argv[1]);p=root/'src/index.html';s=p.read_text(encoding='utf8')
  assert 'FUTBR_NORTHWEST_EUROPE_18413' in s and 'FUTBR_CLUB_ROSTERS_CRESTS_18414' not in s
@@ -135,28 +160,10 @@ def main():
  s=put(s,'const WorldCatalog = ',cat);s=put(s,'const V310_BOOTSTRAP_ROSTERS=',boot)
  s=rep(s,"if((club.id.startsWith('v18397_')||club.v18409Club)&&roster.coverage==='season-roster+game-ovr-estimate')continue;","if((club.id.startsWith('v18397_')||club.v18409Club||club.v18414Roster)&&roster.coverage==='season-roster+game-ovr-estimate')continue;")
  s=rep(s,"/^v(?:18397|18409):/.test(String(rp.identityKey||''))","/^v(?:18397|18409|18414):/.test(String(rp.identityKey||''))")
- # Recovered data is local, has original transparency, and overrides only generated or
- # missing badges. User-supplied/manual overrides retain priority.
+ # Keep the existing crest lookup intact; only decorate its output.
  badge_records={id:dict(data=r['data'],source=r['source'],verified=True,synthetic=False,autoDownloaded=True,manual=False,status='offline',v18414Recovered=True,affiliation=r['affiliation']) for id,r in CRESTS.items()}
+ s=patch_crest_lookup(s,badge_records)
  js=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
- anchor='function v53Record(id){const a=EmbeddedCrests[id],b=v4CrestCache[id];'
- s=rep(s,anchor,'/* FUTBR_CLUB_ROSTERS_CRESTS_18414 */\nconst V18414_REAL_CRESTS='+js(badge_records)+';\n'+anchor+'''const recovered=V18414_REAL_CRESTS[id];if(recovered&&!v1894PortableCrestDeleted.has(id)){
- if(v53Manual(a)&&a?.data)return a;if(v53Manual(b)&&b?.data)return b;
- if(a?.data&&!a.synthetic&&!a.generatedOnce)return a;if(b?.data&&!b.synthetic&&!b.generatedOnce)return b;
- return recovered;}''')
- # Match all badge consumers, including older direct EmbeddedCrests access, without
- # introducing duplicate assets. Keep manual overrides and explicit deletion.
- anchor="if(Object.prototype.hasOwnProperty.call(v300CrestOverrides,id)&&v300CrestOverrides[id]?.data)return v300CrestOverrides[id];"
- s=rep(s,anchor,'''const override=v300CrestOverrides[id],recovered18414=V18414_REAL_CRESTS[id];
- if(Object.prototype.hasOwnProperty.call(v300CrestOverrides,id)&&override?.data&&(!recovered18414||v1894PortableCrestDeleted.has(id)||!override.synthetic&&!override.generatedOnce))return override;
- if(recovered18414&&!v1894PortableCrestDeleted.has(id))return recovered18414;''')
- # The function above can be called during initialization, before v53Record's const.
- # Declare the catalog before v300CrestRecord to avoid TDZ on startup.
- declaration='const V18414_REAL_CRESTS='+js(badge_records)+';\n'
- assert s.count(declaration)==1;s=s.replace(declaration,'',1)
- s=rep(s,'function v300CrestRecord(id){',declaration+'function v300CrestRecord(id){')
- s=rep(s,'Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||','Object.prototype.hasOwnProperty.call(V18414_REAL_CRESTS,p)||Object.prototype.hasOwnProperty.call(v18397SeasonCrests,p)||',2)
- s=rep(s,'...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),','...Object.keys(V18414_REAL_CRESTS),...Object.keys(v18397SeasonCrests),...Object.keys(V300_CREST_INDEX),')
  anchor='function authoritative(t){return explicit(t)||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}'
  s=rep(s,anchor,'const V18414_CLUB_PALETTES='+js(palettes)+';\nfunction authoritative(t){return explicit(t)||asPalette(V18414_CLUB_PALETTES[t?.id])||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}')
  p.write_text(s,encoding='utf8')

@@ -94,6 +94,8 @@ jobs:
         run: |
           python .github/scripts/test_publisher_version_18414.py
           if ($LASTEXITCODE -ne 0) { throw 'Updater publication preflight failed' }
+          python .github/scripts/test_crest_resolver_preflight_18414.py
+          if ($LASTEXITCODE -ne 0) { throw 'Crest resolver regression failed before materialization' }
       - name: Confirm 18.413 is publicly available before starting the next build
         shell: pwsh
         run: |
