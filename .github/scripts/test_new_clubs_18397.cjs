@@ -94,7 +94,7 @@ const install414=path.join(root,'club-rosters-crests-18414-install.json')
 if(fs.existsSync(install414)){
  const r=JSON.parse(fs.readFileSync(install414,'utf8')),targets=Object.keys(r.rosterCounts);
  assert.equal(targets.length,20);
- const all=new Set([...targets,...r.donorOverrides]),seen=new Set();
+ const all=new Set([...targets,...r.donorOverrides]),seen=new Set(),support=new Set();
  for(const id of all){
   assert(id in R&&Object.keys(R).includes(id),id);
   assert.deepEqual(R[id],m.BundledRosters[id]);assert.deepEqual(R[id],m.v142OriginalRoster(id));
@@ -102,17 +102,28 @@ if(fs.existsSync(install414)){
  for(const id of targets){
   const t=s.teams.find(t=>t.id===id);assert(t&&t.lineup.length===11&&new Set(t.lineup).size===11&&t.roster.length>=18,id);
   const actual=[...t.roster,...(t.proReserve||[]),...(t.academy||[])].map(key=>s.players[key]);
-  for(const rp of R[id].players){
-   assert(rp.real&&rp.identityKey&&!seen.has(rp.identityKey),rp.name);seen.add(rp.identityKey);
+  const seed=R[id].players;
+  const senior=t.roster.map(key=>s.players[key]);
+  const minimum={GOL:2,ZAG:3,LAT:3,VOL:2,MEI:3,ATA:3};
+  for(const [pos,count] of Object.entries(minimum))assert(senior.filter(p=>p.pos===pos).length>=count,id+' senior position depth '+pos);
+  for(const rp of seed){
+   assert(rp.identityKey&&!seen.has(rp.identityKey)&&!support.has(rp.identityKey),rp.name);
    const p=actual.find(x=>x.identityKey===rp.identityKey);
-   assert(p&&p.real&&p.name===rp.name,rp.name+' lost during career creation: '+id);
-   assert(p.natCode===rp.natCode,rp.name+' nationality altered');
+   assert(p&&p.name===rp.name,rp.name+' lost during career creation: '+id);
+   if(rp.v18414Support){
+    assert(rp.real===false&&rp.supportFictional&&rp.initialFiller&&p.real===false,rp.name+' mislabeled simulated player');
+    assert(r.supportPlayers[id].some(x=>x.identity===rp.identityKey),rp.name);
+    support.add(rp.identityKey);
+   }else{
+    assert(rp.real&&p.real,rp.name+' lost real identity');seen.add(rp.identityKey);
+    assert(p.natCode===rp.natCode,rp.name+' nationality altered');
+   }
   }
  }
- assert.equal(seen.size,r.realPlayers)
+ assert.equal(seen.size,r.realPlayers);assert.equal(support.size,Object.values(r.supportPlayers).flat().length);
  for(const move of r.moves){
   assert(R[move.destination].players.some(p=>p.identityKey===move.identity));
   assert(!R[move.origin].players.some(p=>p.identityKey===move.identity));
  }
- fs.writeFileSync(path.join(root,'club-rosters-crests-18414-engine.json'),JSON.stringify({ok:true,version:'18.414.0',desktopAndWorkerRosters:true,realPlayersInCareer:true,all20Playable:true,noDuplicateNewIdentities:true,donorTransfersPreserved:true},null,2));
+ fs.writeFileSync(path.join(root,'club-rosters-crests-18414-engine.json'),JSON.stringify({ok:true,version:'18.414.0',desktopAndWorkerRosters:true,realPlayersInCareer:true,all20Playable:true,noDuplicateNewIdentities:true,donorTransfersPreserved:true,prebuiltRoleDepth:true,simulatedSupportIdentified:true},null,2));
 }

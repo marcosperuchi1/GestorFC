@@ -34,9 +34,62 @@ assert set(DEFS)=={v[0] for v in TARGETS.values()}
 # Names which appear for both a senior club and reserve: keep a single senior identity.
 def playername(row):return norm(row[0])
 def role(group,i):return {'G':'GOL','D':('ZAG' if i%2==0 else 'LAT'),'M':('VOL' if i%2==0 else 'MEI'),'F':'ATA'}[group]
+# The existing engine requires this floor before and after the prebuilt
+# squad split. Keep it strict; supply missing positions at build time.
+MIN_ROLES={'GOL':2,'ZAG':3,'LAT':3,'VOL':2,'MEI':3,'ATA':3}
+SMALL_ROSTER_MIN={'GOL':3,'ZAG':4,'LAT':4,'VOL':3,'MEI':4,'ATA':4}
+SIBLING={'ZAG':'LAT','LAT':'ZAG','VOL':'MEI','MEI':'VOL'}
+GROUP_ROLES={'D':{'ZAG','LAT'},'M':{'VOL','MEI'}}
+NAME_POOLS={
+ 'ned':(('Milan','Joris','Niels','Daan','Sven','Timo','Bram','Koen'),('Vermeulen','Van Dijk','Bakker','De Wit','Van den Berg','Vos','Van Leeuwen','Smit')),
+ 'bel':(('Mathis','Jasper','Lucas','Bram','Simon','Elias','Mats','Wout'),('De Smet','Vandenberghe','Peeters','Verstraeten','Maes','Van Acker','Verbeek','De Clercq')),
+ 'sco':(('Alasdair','Callum','Ewan','Finlay','Jamie','Lewis','Ross','Fraser'),('McLeod','Douglas','Graham','Fraser','Stewart','Cameron','Reid','Duncan')),
+}
+NATIONS={'ned':'NED','bel':'BEL','sco':'SCO'}
+def squad(p):
+ if len(p)>14 and p[14]:return {2:'youth',3:'reserve',4:'free'}.get(int(p[14]),'senior')
+ return (p[12] or {}).get('prebuiltSquad','senior') if len(p)>12 and isinstance(p[12],dict) else 'senior'
+def role_counts(rows,senior_only=False):
+ return Counter(p[1] for p in rows if not senior_only or squad(p)=='senior')
+def missing_roles(rows,senior_only=False):
+ # With >=20 rows the actual game uses the professional minimum; below it
+ # the legacy larger floor applies until the squad reaches 20 records.
+ counts=role_counts(rows,senior_only)
+ limits=MIN_ROLES if len(rows)>=20 else SMALL_ROSTER_MIN
+ return {pos:n-counts[pos] for pos,n in limits.items() if counts[pos]<n}
+def fill_prebuilt(id,rows,base,country,source_groups,taken_names):
+ """Only adapt positions explicitly marked estimated inside the same broad
+ source group; keep established positions intact. Prebuild any remaining
+ small shortage using the game's standard fictional-support metadata."""
+ adjustments=[]
+ for pos,need in missing_roles(rows,True).items():
+  other=SIBLING.get(pos)
+  if not other:continue
+  limits=MIN_ROLES if len(rows)>=20 else SMALL_ROSTER_MIN
+  for _ in range(need):
+   counts=role_counts(rows,True)
+   if counts[other]<=limits[other]:break
+   candidates=[p for p in rows if p[1]==other and (p[5] or 0)&1 and squad(p)=='senior' and pos in GROUP_ROLES.get(source_groups.get(norm(p[0])),set())]
+   if not candidates:break
+   p=candidates[-1];p[1]=pos;p[12]['v18414RoleBalanced']=True
+   adjustments.append({'player':p[0],'from':other,'to':pos})
+ support=[]
+ # At least twenty records; the selected target is then always the standard
+ # professional floor. Each added row reduces a shortage, never a real row.
+ for pos,n in (MIN_ROLES if len(rows)>=20 else SMALL_ROSTER_MIN).items():
+  for j in range(max(0,n-role_counts(rows,True)[pos])):
+   first,last=NAME_POOLS[country]
+   name=next(a+' '+b for a in first for b in last if norm(a+' '+b) not in taken_names)
+   taken_names.add(norm(name))
+   key='v18414-support:'+id+':'+pos+':'+str(j+1)
+   ovr=max(35,min(72,base-5))
+   rows.append([name,pos,22+(len(support)%5),NATIONS[country],ovr,7,None,None,key,None,None,None,{'real':False,'supportFictional':True,'initialFiller':True,'prebuiltSquad':'senior','localized':True,'nationalityKnown':True,'ovrEstimated':True,'v18414Support':True},None,None,ovr+3])
+   support.append({'player':name,'position':pos,'identity':key})
+ assert not missing_roles(rows,True),(id,missing_roles(rows,True))
+ return adjustments,support
 def patch_rosters(bootstrap,index,raw,by):
  assert len(raw.encode('utf-16-le'))==2*len(raw)
- records={};lookup=defaultdict(list)
+ records={};lookup=defaultdict(list);taken_names={norm(p[0]) for c in DEFS.values() for p in c["players"]}
  for id in set(index)|set(bootstrap):
   if id in bootstrap:r=bootstrap[id]
   else:
@@ -46,8 +99,9 @@ def patch_rosters(bootstrap,index,raw,by):
   records[id]=r
   for i,p in enumerate(r.get('_p',[])):
    if len(p)<9 or not isinstance(p[0],str):continue
+   taken_names.add(playername(p))
    meta=p[12] if len(p)>12 and isinstance(p[12],dict) else {}
-   if meta.get('supportFictional') or meta.get('initialFiller'):continue
+   if meta.get('real') is False or meta.get('supportFictional') or meta.get('initialFiller'):continue
    lookup[playername(p)].append((id,i,p))
  active=lambda id:id in by and not by[id].get('v18397Inactive')
  claims=defaultdict(set)
@@ -78,6 +132,11 @@ def patch_rosters(bootstrap,index,raw,by):
     if len(live)!=1:
      deferred.append(dict(player=name,club=id,reason='multiple live rows'));continue
     match=live[0]
+    # A transfer must not reduce a previously consolidated donor below its
+    # existing role floor, including after its prebuilt squad split.
+    remaining=[p for n,p in enumerate(records[donor]['_p']) if n!=match[1] and n not in deletions[donor]]
+    if records[donor].get('prebuiltInitial') and (missing_roles(remaining) or missing_roles(remaining,True)):
+     deferred.append(dict(player=name,club=id,reason='preserve donor prebuilt positional depth'));continue
    elif matches:
     # Missing catalog IDs retained in the historic raw roster index can supply
     # age/rating/position/nationality where the identity is unique.
@@ -89,7 +148,8 @@ def patch_rosters(bootstrap,index,raw,by):
     if not isinstance(nr[2],(int,float)) or not 15<=nr[2]<=50:nr[2]=age if age is not None else (19 if reserve else 25);nr[5]=(nr[5] or 0)|2
     if not re.fullmatch('[A-Z]{3}',str(nr[3])):nr[3]=nat or 'UNK'
     nr[8]=nr[8] or 'v18414:'+n
-    nr[12]=dict(nr[12] or {});nr[12].update(real=True,v18414Source=c['source'])
+    nr[12]=dict(nr[12] or {});nr[12].update(real=True,v18414Source=c['source'],v18414ReusedIdentity=True,prebuiltSquad='senior')
+    if len(nr)>14:nr[14]=None
     nr[12].pop('supportFictional',None);nr[12].pop('initialFiller',None)
     if nr[8] in identities:
      deferred.append(dict(player=name,club=id,reason='identity already claimed'));continue
@@ -101,8 +161,10 @@ def patch_rosters(bootstrap,index,raw,by):
     nr=[name,role(group,i),ratedAge,nat or 'UNK',rating,5|(2 if age is None else 0),None,None,'v18414:'+n,None,None,None,{'real':True,'ovrEstimated':True,'nationalityEstimated':not bool(nat),'v18414Source':c['source']}]
    assert nr[8] not in identities
    identities.add(nr[8]);claimed.add(n);result.append(nr)
-  assert result and all(p[12]['real'] for p in result)
-  rows[id]={'_p':result,'status':'source','source':c['source'],'coverage':'season-roster+game-ovr-estimate','prebuiltInitial':True,'note':'Jogadores identificados em listas públicas 2026/27. Idades, posições específicas e OVR sem confirmação são estimativas do jogo. Nacionalidade não confirmada permanece UNK. Registros compartilhados não são duplicados.'}
+  assert len(result)>=18 and all(p[12]['real'] for p in result),(id,len(result))
+  real_count=len(result)
+  adjustments,support=fill_prebuilt(id,result,base,by[id]['country'],{norm(p[0]):p[1] for p in c['players']},taken_names)
+  rows[id]={'_p':result,'status':'source','source':c['source'],'coverage':'season-roster+game-ovr-estimate','prebuiltInitial':True,'v18414RealCount':real_count,'v18414RoleAdjustments':adjustments,'v18414Support':support,'note':'Jogadores identificados em listas públicas 2026/27. Idades, posições específicas e OVR sem confirmação são estimativas do jogo. Nacionalidade não confirmada permanece UNK. Registros compartilhados não são duplicados. Complementos de posição são fictícios, identificados e preparados no build.'}
   if c.get('secondarySource'):rows[id]['secondarySource']=c['secondarySource']
  for donor,indices in deletions.items():
   if not indices:continue
@@ -116,7 +178,7 @@ def patch_catalog(cat,rows):
  palettes={}
  for id,(k,reserve,base) in TARGETS.items():
   t=by[id];p=PALETTES[k];palettes[id]=p
-  n=len(rows[id]['_p'])
+  n=rows[id]['v18414RealCount']
   t.update(v18414Roster=True,playerDerivedOvr=True,playerDerivedOvrVersion='18.414-season',catalogStatus=f'Elenco de referência 2026/27: {n} jogadores reais identificados. Atributos não confirmados estimados ou desconhecidos; complemento simulado se necessário.',sourceClubRoster=rows[id]['source'],clubPalette=p,clubPalette1864=p,color=p[0],clubPaletteSource1864='Cores tradicionais do clube; tonalidades aproximadas para a interface.')
  for id,r in CRESTS.items():
   if id not in by or by[id].get('v18397Inactive'):raise RuntimeError('Crest target missing '+id)
@@ -172,7 +234,7 @@ def main():
  s=patch_crest_lookup(s,badge_records)
  s=patch_palette_lookup(s,palettes)
  p.write_text(s,encoding='utf8')
- r=dict(ok=True,version=VERSION,rosterCounts={id:len(x['_p']) for id,x in rows.items()},realPlayers=sum(len(x['_p']) for x in rows.values()),unknownNationality=sum(p[3]=='UNK' for x in rows.values() for p in x['_p']),estimatedAge=sum(bool(p[5]&2) for x in rows.values() for p in x['_p']),donorOverrides=donors,moves=moves,deferred=deferred,palettes=sorted(palettes),recoveredCrests=sorted(CRESTS),replacedSyntheticCrests=[id for id,r in CRESTS.items() if r['originalSynthetic']],affiliationBadges=[id for id,r in CRESTS.items() if r['affiliation']],rosterBinarySha256=sha(raw),catalogIdsSha256=sha('\n'.join(sorted(by)).encode()),sources={id:x['source'] for id,x in rows.items()})
+ r=dict(ok=True,version=VERSION,rosterCounts={id:x['v18414RealCount'] for id,x in rows.items()},realPlayers=sum(x['v18414RealCount'] for x in rows.values()),totalRosterCounts={id:len(x['_p']) for id,x in rows.items()},supportPlayers={id:x['v18414Support'] for id,x in rows.items()},roleAdjustments={id:x['v18414RoleAdjustments'] for id,x in rows.items()},unknownNationality=sum(p[3]=='UNK' for x in rows.values() for p in x['_p'] if p[12]['real']),estimatedAge=sum(bool(p[5]&2) for x in rows.values() for p in x['_p'] if p[12]['real']),donorOverrides=donors,moves=moves,deferred=deferred,palettes=sorted(palettes),recoveredCrests=sorted(CRESTS),replacedSyntheticCrests=[id for id,r in CRESTS.items() if r['originalSynthetic']],affiliationBadges=[id for id,r in CRESTS.items() if r['affiliation']],rosterBinarySha256=sha(raw),catalogIdsSha256=sha('\n'.join(sorted(by)).encode()),sources={id:x['source'] for id,x in rows.items()})
  (root/'club-rosters-crests-18414-install.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
  print(json.dumps({k:v for k,v in r.items() if k not in ['moves','deferred','sources']},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
