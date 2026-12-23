@@ -1,0 +1,176 @@
+<html><head><style id="v189-national-live-results-style">
+/* Resultado do clube nas férias: o placar, não apenas o texto, comunica o resultado. */
+.v573-vac-result{padding:5px 8px!important;border-radius:7px!important;border:1px solid transparent!important;line-height:1!important}
+.v573-vac-result.win{color:#eaffef!important;background:linear-gradient(180deg,#248a52,#16683b)!important;border-color:#5bd58b!important;box-shadow:0 0 0 1px #0f492b inset!important}
+.v573-vac-result.loss{color:#fff0f0!important;background:linear-gradient(180deg,#9d3640,#72242d)!important;border-color:#d56a73!important}
+.v573-vac-result.draw{color:#fff7d7!important;background:linear-gradient(180deg,#8a702d,#67501d)!important;border-color:#d8b95f!important}
+body:has(.v189-national-full) .main{max-width:none!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
+.v189-national-full{grid-template-columns:minmax(0,1fr)!important;width:100%!important;gap:0!important}
+.v189-national-full>.v728-standings-panel{width:100%!important;min-width:0!important}
+.v189-national-full>.v728-standings-panel{height:calc(100dvh - 142px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.v189-national-full .v728-head,.v189-national-full .v186-national-toolbar{flex:0 0 auto!important}
+.v189-national-full .v728-standings-body{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 8px 34px!important;scroll-padding-bottom:34px!important;overscroll-behavior:contain!important;scrollbar-gutter:stable!important}
+.v189-national-full.v189-tab-phase1 .v728-standings-body{padding-bottom:42px!important}
+.v189-national-full.v189-tab-phase1 .v189-groups-wide{padding-bottom:36px!important;align-content:start!important}
+.v189-national-full.v189-tab-phase2 .v728-standings-body{padding:0!important;overflow:hidden!important}
+.v189-national-full.v189-tab-results .v728-standings-body{padding:8px 8px 0!important;overflow:hidden!important}
+.v189-three-tabs button{min-width:84px!important}
+.v189-groups-wide{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* Bracket espelhado: todo o mata-mata cabe no quadro, sem scroll. */
+.v189-mirror-shell{width:100%;height:100%;min-height:0;overflow:hidden!important;background:radial-gradient(circle at 50% 42%,rgba(233,199,121,.07),transparent 22%)}
+.v189-mirror-canvas{position:relative;width:100%;height:100%;min-height:0;margin:0 auto;padding:0;overflow:hidden}
+.v189-mirror-links{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.v189-mirror-head{position:absolute;top:6px;height:32px;display:flex;align-items:center;justify-content:center;padding:4px 6px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(180deg,#17221e,#111a17);z-index:4;text-align:center;box-shadow:0 5px 14px #0004}
+.v189-mirror-head b{font-size:8px;text-transform:uppercase;letter-spacing:.45px;line-height:1.15}
+.v189-mirror-slot{position:absolute;z-index:3;height:var(--v190-card-h,64px)}
+.v189-mirror-slot .v189-mirror-card{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:100%!important;height:100%!important;border-radius:8px!important;overflow:hidden!important}
+.v189-mirror-card .v187-bracket-node-kicker{height:var(--v190-kicker-h,16px)!important;min-height:var(--v190-kicker-h,16px)!important;font-size:clamp(4.8px,calc(var(--v190-col-w,140px) / 23),6.2px)!important;padding:0 5px!important}
+.v189-mirror-card .v187-bracket-team{height:var(--v190-team-h,24px)!important;min-height:var(--v190-team-h,24px)!important;grid-template-columns:17px minmax(0,1fr) 24px!important;padding:0 5px!important;gap:4px!important;font-size:clamp(6.2px,calc(var(--v190-col-w,140px) / 19),8px)!important}
+.v189-mirror-card .v187-bracket-team .flag{font-size:12px!important}.v189-mirror-card .v187-bracket-team .score{font-size:9px!important}
+.v189-mirror-card .v187-bracket-pens{right:5px!important;bottom:0!important;font-size:5px!important}
+.v189-center-column{position:absolute;top:0;bottom:0;z-index:4}
+.v189-center-final-head{position:absolute;top:6px;left:18px;right:18px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));border-radius:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 12%,#17221e),#111a17);font-size:8px;text-transform:uppercase;letter-spacing:.55px;font-weight:900;color:var(--gold)}
+.v189-center-final{position:absolute;z-index:5;height:var(--v190-card-h,64px)}.v189-center-final .v189-mirror-card{position:relative!important;width:100%!important;height:100%!important}
+.v189-center-trophy{position:absolute;left:8px;right:8px;top:58%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 6px;border:1px solid color-mix(in srgb,var(--gold) 52%,var(--line));border-radius:14px;background:radial-gradient(circle at 50% 15%,rgba(255,226,135,.22),transparent 40%),linear-gradient(180deg,#ffffff0c,#0000001e);box-shadow:0 14px 28px #0005;text-align:center;color:var(--gold)}
+.v189-center-trophy svg{width:38px!important;height:38px!important}.v189-center-trophy>b{font-size:7px;text-transform:uppercase;letter-spacing:.45px}.v189-center-trophy>span{font-size:6px;line-height:1.35;color:var(--text)}
+/* Resultados: uma lista vertical única com scroll próprio. */
+.v189-round-results{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;overflow:hidden}
+.v189-round-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#ffffff04;position:sticky;top:0;z-index:6}
+.v189-round-nav>div{text-align:center}.v189-round-nav span{display:block;font-size:7px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}.v189-round-nav strong{display:block;font-size:14px;margin-top:2px}.v189-round-nav small{display:block;font-size:7px;color:var(--muted);margin-top:2px}
+.v189-round-nav .btn{width:42px;height:36px;min-height:36px;padding:0!important;font-size:22px!important;justify-content:center}
+.v189-round-grid{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;padding:0 4px 30px;scroll-padding-bottom:30px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.v189-round-result{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#ffffff06,#00000012);min-height:52px;flex:0 0 auto;width:100%;max-width:1180px;margin:0 auto}
+.v189-result-team{min-width:0;height:34px;padding:4px 7px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff06;display:flex;align-items:center;gap:6px;font-size:8.5px;font-weight:750;overflow:hidden}.v189-result-team.away{justify-content:flex-end;text-align:right}.v189-result-team .flag{font-size:17px;flex:0 0 auto}.v189-result-team span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v189-round-score{text-align:center;font-variant-numeric:tabular-nums}.v189-round-score b{font-size:13px}.v189-round-score small{display:block;margin-top:2px;color:var(--gold);font-size:6px}
+@media(max-width:1200px){.v189-groups-wide{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){.v189-groups-wide{grid-template-columns:1fr!important}.v189-three-tabs{width:100%!important}.v189-three-tabs button{min-width:0!important}.v189-round-result{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.v189-result-team{font-size:7.5px;padding:3px 5px}.v189-national-full>.v728-standings-panel{height:calc(100vh - 92px)!important}}
+</style>
+<style id="v187-national-tournament-brackets-style">
+.v187-bracket-shell{padding:10px 8px 14px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.v187-bracket-canvas{position:relative;min-width:1220px;min-height:620px;padding:10px 12px 20px}
+.v187-bracket-grid{position:relative;z-index:2;display:grid;align-items:start;gap:54px;min-height:580px}
+.v187-bracket-col{position:relative;display:flex;flex-direction:column;min-width:230px}
+.v187-bracket-col-head{position:sticky;top:0;z-index:5;margin-bottom:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#17221e 0%,#111a17 100%);box-shadow:0 6px 18px #0005}
+.v187-bracket-col-head h3{font-size:10px;text-transform:uppercase;letter-spacing:.55px;margin:0}.v187-bracket-col-head p{font-size:7px;color:var(--dim);margin:3px 0 0;text-transform:uppercase;letter-spacing:.4px}
+.v187-bracket-nodes{position:relative;min-height:510px}
+.v187-bracket-node{position:absolute;left:0;right:0;height:108px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:linear-gradient(180deg,#ffffff08,#0000001b);box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.v187-bracket-node.defined{border-color:#ffffff24}.v187-bracket-node.decided{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,transparent),#00000018)}
+.v187-bracket-node-kicker{height:24px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0000001e;border-bottom:1px solid #ffffff0e;color:var(--dim);font-size:6.5px;text-transform:uppercase;letter-spacing:.42px}
+.v187-bracket-team{height:41px;padding:0 8px;display:grid;grid-template-columns:22px minmax(0,1fr) 32px;align-items:center;gap:7px;border-top:1px solid #ffffff0b;font-size:8.5px}.v187-bracket-team:first-of-type{border-top:0}
+.v187-bracket-team .flag{font-size:17px;line-height:1}.v187-bracket-team .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.v187-bracket-team .score{text-align:right;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.v187-bracket-team.winner{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 15%,transparent),transparent)}.v187-bracket-team.loser{opacity:.72}
+.v187-bracket-pens{position:absolute;right:8px;bottom:3px;font-size:6px;color:var(--gold)}
+.v187-bracket-links{position:absolute;left:12px;top:10px;z-index:1;overflow:visible;pointer-events:none}.v187-bracket-link{fill:none;stroke:rgba(170,205,255,.36);stroke-width:2;vector-effect:non-scaling-stroke}.v187-bracket-link.decided{stroke:color-mix(in srgb,var(--accent) 70%,#a7cfff);stroke-width:2.5}.v187-bracket-link.final{stroke:color-mix(in srgb,var(--gold) 72%,#fff3a8);stroke-width:2.8}
+.v187-trophy-slot{display:flex;align-items:center;justify-content:center;min-width:128px;height:580px;position:relative}.v187-trophy-card{position:sticky;top:170px;width:126px;padding:18px 10px;border:1px solid color-mix(in srgb,var(--gold) 52%,var(--line));border-radius:20px;background:radial-gradient(circle at 50% 18%,rgba(255,226,135,.22),transparent 42%),linear-gradient(180deg,#ffffff0b,#00000018);box-shadow:0 18px 38px #0007;text-align:center}.v187-trophy-icon{width:72px;height:72px;margin:0 auto 9px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,210,91,.05));color:var(--gold)}.v187-trophy-card b{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.55px}.v187-trophy-card span{display:block;margin-top:5px;font-size:7.5px;line-height:1.4;color:var(--text)}
+.v187-bracket-champion{margin-top:8px;padding:7px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));background:color-mix(in srgb,var(--gold) 7%,transparent);font-size:7.5px;color:var(--gold)}
+.v187-phase-empty{position:absolute;left:0;right:0;top:180px;padding:18px 12px;border:1px dashed #ffffff20;border-radius:11px;text-align:center;color:var(--dim);font-size:8px;background:#ffffff03}
+.v187-phase-note{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#ffffff04;font-size:9px;line-height:1.55;color:var(--muted)}
+@media(max-width:900px){.v187-bracket-canvas{min-width:1080px}.v187-bracket-grid{gap:44px}.v187-bracket-col{min-width:215px}}
+</style>
+<style id="v191-national-compact-bracket-style">
+body:has(.v189-national-full) .main{padding-top:7px!important;padding-bottom:4px!important;max-width:none!important}
+body:has(.v189-national-full) .footer-note{display:none!important}
+.v189-national-full>.v728-standings-panel{height:calc(100dvh - 94px)!important;max-height:calc(100dvh - 94px)!important}
+.v189-national-full .v728-head{height:42px!important;min-height:42px!important;padding:4px 10px!important;gap:10px!important}
+.v189-national-full .v728-head h1{font-size:18px!important;line-height:1!important}
+.v189-national-full .v728-head .field{width:min(520px,55%)!important;gap:1px!important}
+.v189-national-full .v728-head .field label{font-size:6px!important;line-height:1!important}
+.v189-national-full .v728-head select{height:27px!important;min-height:27px!important;padding:2px 8px!important;font-size:9px!important}
+.v189-national-full .v186-national-toolbar{height:36px!important;min-height:36px!important;padding:3px 9px!important;gap:8px!important}
+.v189-national-full .v186-upcoming{font-size:6.5px!important;line-height:1!important}
+.v189-national-full .v186-national-phase-switch{height:30px!important;padding:2px!important;gap:3px!important}
+.v189-national-full .v186-national-phase-switch button{height:25px!important;min-height:25px!important;padding:0 14px!important;font-size:8px!important}
+.v189-national-full .v728-standings-body{padding-top:5px!important}
+.v189-national-full.v189-tab-phase2 .v728-standings-body{padding:0 5px 4px!important}
+.v189-mirror-head{top:3px!important;height:22px!important;min-height:22px!important;padding:2px 4px!important;border-radius:7px!important}
+.v189-mirror-head b{font-size:7px!important;line-height:1!important}
+.v189-center-final-head{top:3px!important;height:22px!important;min-height:22px!important;font-size:7px!important;border-radius:7px!important}
+.v189-mirror-card .v187-bracket-node-kicker{display:none!important}
+.v189-mirror-slot .v189-mirror-card,.v189-center-final .v189-mirror-card{border-radius:6px!important}
+.v189-mirror-card .v187-bracket-team{border-top:1px solid #ffffff0b!important}
+.v189-mirror-card .v187-bracket-team:first-child{border-top:0!important}
+.v189-center-trophy{top:60%!important;padding:7px 5px!important;border-radius:11px!important;gap:2px!important}
+.v189-center-trophy svg{width:31px!important;height:31px!important}
+.v189-center-trophy>b{font-size:6.5px!important}.v189-center-trophy>span{font-size:5.7px!important}
+@media(max-width:760px){.v189-national-full>.v728-standings-panel{height:calc(100dvh - 72px)!important}.v189-national-full .v728-head{height:auto!important;min-height:48px!important}.v189-national-full .v728-head .field{width:60%!important}}
+
+.v223-national-champion{position:absolute;left:10px;right:10px;top:70%;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.v223-national-champion>span{font-size:7px;font-weight:900;letter-spacing:.7px;color:var(--gold)}.v223-national-champion .v728-national-strip{height:28px;justify-content:center;font-size:8px;max-width:150px}.v223-national-champion.pending b{font-size:8px;color:var(--dim)}
+.v189-center-trophy{top:55%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:2px!important}.v189-center-trophy small{font-size:6.5px;color:var(--dim)}
+@media(min-width:761px){body:has(.v189-national-full) .main{height:calc(100dvh - 66px)!important;max-height:calc(100dvh - 66px)!important;min-height:calc(100dvh - 66px)!important;padding:4px 6px 0!important;overflow:hidden!important;box-sizing:border-box!important}body:has(.v189-national-full) #v555-page{height:100%!important;min-height:0!important;overflow:hidden!important}.v189-national-full{height:100%!important;min-height:0!important}.v189-national-full>.v728-standings-panel{height:100%!important;max-height:none!important;min-height:0!important}.v189-national-full .v728-standings-body{flex:1 1 auto!important;min-height:0!important;max-height:none!important}.v189-national-full.v189-tab-phase1 .v728-standings-body{overflow:auto!important}.v189-national-full.v189-tab-phase2 .v728-standings-body{overflow:hidden!important}.v189-groups-wide{min-height:100%!important}}
+</style>
+<style id="v192-national-bracket-name-fix">
+.v189-mirror-card .v187-bracket-team{grid-template-columns:24px minmax(0,1fr) 20px!important;gap:3px!important;padding:0 5px!important;overflow:hidden!important;background:var(--v189-nat-bg,#26352d)!important;color:var(--v189-nat-fg,#fff)!important;border:1px solid #ffffff28!important;border-radius:5px!important;margin:1px 2px!important;width:calc(100% - 4px)!important;text-shadow:0 1px 2px #0008!important}
+.v189-mirror-card .v187-bracket-team .flag{width:24px!important;min-width:24px!important;max-width:24px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:hidden!important;line-height:1!important}
+.v189-mirror-card .v187-bracket-team .flag .v640-flag{width:21px!important;min-width:21px!important;max-width:21px!important;flex:0 0 21px!important;margin:0!important}
+.v189-mirror-card .v187-bracket-team .name{display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;padding-left:1px!important}
+.v189-mirror-card .v187-bracket-team .score{width:20px!important;min-width:20px!important;text-align:right!important}
+</style></head><body><script>
+function v189NationalName(code){return code?(v640Team(state,code)?.name||code):'A definir';}
+function v189NationalFlag(code){return code?`<span class="flag">${v640Flag(code)}</span>`:'<span class="flag">🏳️</span>';}
+function v189NationalFixtureRefs(compId,phase,index=null){const out=[];for(const [day,d] of (state?.schedule||[]).entries())for(const f of (d?.nationalFixtures||[])){if(String(f?.competition||'')!==String(compId||'')||String(f?.phase||'')!==String(phase||''))continue;if(index!=null&&Number(f?.tieIndex||0)!==Number(index))continue;out.push({f,day});}return out;}
+function v189NationalNode(c,phase,tie,index){const refs=v189NationalFixtureRefs(c.id,phase,index),last=[...refs].reverse().find(x=>x.f?.result),f=last?.f||null,r=f?.result||null;return {phase,index,home:tie?.home||f?.home||null,away:tie?.away||f?.away||null,winner:tie?.winner||r?.winner||null,score:r?[Number(r.home)||0,Number(r.away)||0]:null,pens:r?.pens||null,source:Array.isArray(tie?.source)?[...tie.source]:[]};}
+function v189NationalStageTitle(code){return ({G1:'Grupos · 1ª rodada',G2:'Grupos · 2ª rodada',G3:'Grupos · 3ª rodada',R32:'1ª fase eliminatória',R16:'Oitavas de final',QF:'Quartas de final',SF:'Semifinais',F:'Final','3P':'3º lugar'})[code]||code;}
+function v189NationalKoPhases(c){const all=['R32','R16','QF','SF','F'],map={R32:32,R16:16,QF:8,SF:4,F:2};let start=all.findIndex(p=>Number(c?.firstKO)===map[p]);if(start<0)start=all.findIndex(p=>Array.isArray(c?.ko?.[p])&&c.ko[p].length);if(start<0)start=0;return all.slice(start);}
+function v189NationalTeamRow(code,score,winner){const cls=['v187-bracket-team'];if(code&&winner)cls.push(winner===code?'winner':'loser');const p=code&&typeof v650NationalPalette==='function'?v650NationalPalette(code):{primary:'#26352d',on:'#ffffff'};return `<div class="${cls.join(' ')}" style="--v189-nat-bg:${p.primary||'#26352d'};--v189-nat-fg:${p.on||'#ffffff'}">${v189NationalFlag(code)}<span class="name">${esc(v189NationalName(code))}</span><span class="score">${score==null?'—':score}</span></div>`;}
+function v189NationalNodeHTML(node,index){const decided=!!node.winner,defined=!!(node.home||node.away);return `<article class="v187-bracket-node v189-mirror-card ${defined?'defined':''} ${decided?'decided':''}" data-v189-node="${node.phase}-${index}">${v189NationalTeamRow(node.home,node.score?.[0],node.winner)}${v189NationalTeamRow(node.away,node.score?.[1],node.winner)}${node.pens?`<div class="v187-bracket-pens">Pen. ${node.pens[0]} × ${node.pens[1]}</div>`:''}</article>`;}
+function v189FindNextTarget(nextStage,node){
+ if(!nextStage?.nodes?.length)return null;
+ const idx=Number(node?.index);
+ // WC 2026 e outros chaveamentos com origem explícita: a ordem da lista NÃO define o cruzamento.
+ const bySource=nextStage.nodes.find(t=>Array.isArray(t?.source)&&t.source.some(x=>Number.isInteger(Number(x))&&Number(x)===idx));
+ if(bySource)return bySource;
+ const byWinner=node?.winner?nextStage.nodes.find(t=>t.home===node.winner||t.away===node.winner):null;
+ if(byWinner)return byWinner;
+ const targetIndex=Math.floor((idx||0)/2);
+ return nextStage.nodes.find(t=>Number(t.index)===targetIndex)||nextStage.nodes[targetIndex]||null;
+}
+function v189NationalBracket(c){
+ const phases=v189NationalKoPhases(c),finalPhase=phases[phases.length-1],prePhases=phases.slice(0,-1),stages=prePhases.map(p=>({phase:p,nodes:(c.ko?.[p]||[]).map((t,i)=>v189NationalNode(c,p,t,i))}));
+ const finalTie=(c.ko?.[finalPhase]||[])[0]||null,finalNode=finalTie?v189NationalNode(c,finalPhase,finalTie,0):{phase:'F',index:0,home:null,away:null,winner:null,score:null,pens:null};
+ if(!stages.length&&!finalTie)return '<div class="empty v186-upcoming-box"><h3>2ª fase ainda não iniciada</h3><p>O chaveamento aparecerá assim que os classificados da fase de grupos forem definidos.</p></div>';
+ const branchMaps=stages.map(()=>new Map()),displayOrders=stages.map(s=>s.nodes);
+ if(stages.length){
+  // Derivar a posição VISUAL de fora para dentro a partir da final, caminhando
+  // de volta pelos pares source[] oficiais; não alterar nenhum jogo/sorteio real.
+  let parents=[finalNode];
+  for(let si=stages.length-1;si>=0;si--){
+   const nodes=stages[si].nodes,byIndex=new Map(nodes.map(n=>[n.index,n])),ordered=[],used=new Set();
+   for(const parent of parents){
+    const source=Array.isArray(parent?.source)?parent.source:[];
+    let children=source.map(i=>byIndex.get(Number(i))).filter(Boolean);
+    if(!children.length)children=nodes.filter(n=>parent?.home===n.winner||parent?.away===n.winner);
+    if(!children.length)children=nodes.filter(n=>Math.floor(n.index/2)===Number(parent?.index));
+    for(const child of children)if(!used.has(child.index)){ordered.push(child);used.add(child.index);}
+   }
+   for(const child of nodes)if(!used.has(child.index)){ordered.push(child);used.add(child.index);}
+   displayOrders[si]=ordered;parents=ordered;
+   const half=Math.ceil(ordered.length/2);
+   ordered.forEach((n,i)=>branchMaps[si].set(n.index,i<half?'L':'R'));
+  }
+ }
+ // 18.10: geometry is calculated from the real viewport. The bracket no longer creates
+ // a canvas larger than the visible competition panel, so there is no internal scroll.
+ const oldBody=document.querySelector('.v728-standings-body'),panelW=Math.max(820,Math.floor(oldBody?.clientWidth||document.querySelector('.main')?.clientWidth||window.innerWidth||1280)-4);
+ const panelH=Math.max(430,Math.floor(document.querySelector('.v728-standings-body')?.clientHeight||((window.innerHeight||800)-235))-4);
+ const sideCount=Math.max(1,stages.length),outer=5,gap=Math.max(5,Math.min(10,Math.floor(panelW/180))),centerW=Math.max(126,Math.min(182,Math.floor(panelW*.115)));
+ const colW=Math.max(76,Math.floor((panelW-centerW-outer*2-gap*sideCount*2)/(sideCount*2)));
+ const width=panelW,centerX=Math.floor((width-centerW)/2),headH=24;
+ const maxSide=Math.max(1,...stages.flatMap((s,si)=>['L','R'].map(side=>s.nodes.filter(n=>branchMaps[si].get(n.index)===side).length)));
+ const usable=Math.max(300,panelH-headH-4),cardGap=Math.max(2,Math.min(6,Math.floor(usable/(maxSide*8+8))));
+ const cardH=Math.max(32,Math.min(54,Math.floor((usable-(maxSide+1)*cardGap)/maxSide))),kickerH=0,teamH=Math.max(15,Math.floor(cardH/2));
+ const canvasH=panelH,positions=new Map();
+ function sideX(si,side){return side==='L'?outer+si*(colW+gap):width-outer-colW-si*(colW+gap);}
+ function placeStage(si,side){const list=displayOrders[si]?.filter(n=>branchMaps[si].get(n.index)===side)||[],n=Math.max(1,list.length),stageUsable=canvasH-headH-8;return list.map((node,i)=>{const y=headH+(i+.5)*(stageUsable/n)-cardH/2,x=sideX(si,side),p={node,x,y,side,si};positions.set(`${node.phase}:${node.index}`,p);return p;});}
+ const placed=[];for(let si=0;si<stages.length;si++)for(const side of ['L','R'])placed.push(...placeStage(si,side));
+ const finalW=Math.max(104,centerW-14),finalY=Math.max(headH+10,Math.round(headH+(canvasH-headH)*.24-cardH/2)),finalPos={node:finalNode,x:centerX+Math.floor((centerW-finalW)/2),y:finalY,side:'C',si:stages.length};
+ const edges=[];
+ for(const p of placed){if(!p.node.winner)continue;let target=null;if(p.si<stages.length-1){const next=v189FindNextTarget(stages[p.si+1],p.node);if(next)target=positions.get(`${next.phase}:${next.index}`);}else if(finalNode&&(finalNode.home===p.node.winner||finalNode.away===p.node.winner))target=finalPos;if(!target)continue;const left=p.side==='L',x1=left?p.x+colW:p.x,y1=p.y+cardH/2,x2=target.side==='C'?(left?target.x:target.x+finalW):left?target.x:target.x+colW,y2=target.y+cardH/2,bend=left?x1+Math.max(6,(x2-x1)*.5):x1-Math.max(6,(x1-x2)*.5);edges.push(`<path class="v187-bracket-link decided" d="M ${x1} ${y1} H ${bend} V ${y2} H ${x2}"/>`);}
+ const headers=[];for(let si=0;si<stages.length;si++){const title=esc(v189NationalStageTitle(stages[si].phase));headers.push(`<div class="v189-mirror-head" style="left:${sideX(si,'L')}px;width:${colW}px"><b>${title}</b></div>`);headers.push(`<div class="v189-mirror-head" style="left:${sideX(si,'R')}px;width:${colW}px"><b>${title}</b></div>`);}
+ const nodes=placed.map(p=>`<div class="v189-mirror-slot ${p.side==='R'?'right':''}" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px;width:${colW}px">${v189NationalNodeHTML(p.node,p.node.index)}</div>`).join('');
+ const champ=c.champion?v189NationalName(c.champion):'A definir';
+ const champBox=c.champion?`<div class="v223-national-champion"><span>CAMPEÃO</span>${v728NationalStaticStrip(c.champion)}</div>`:'<div class="v223-national-champion pending"><span>CAMPEÃO</span><b>A definir</b></div>';
+ const trophy=`<div class="v189-center-column" style="left:${centerX}px;width:${centerW}px"><div class="v189-center-final-head">Final</div><div class="v189-center-final" style="left:${Math.floor((centerW-finalW)/2)}px;top:${finalY}px;width:${finalW}px">${v189NationalNodeHTML(finalNode,0)}</div><div class="v189-center-trophy">${typeof icon==='function'?icon('trophy',44):'🏆'}<small>${Number(c.year)||Number(state?.year)||''}</small></div>${champBox}</div>`;
+ return `<div class="v189-mirror-shell"><div class="v189-mirror-canvas" style="width:${width}px;height:${canvasH}px;--v190-card-h:${cardH}px;--v190-kicker-h:${kickerH}px;--v190-team-h:${teamH}px;--v190-col-w:${colW}px"><svg class="v189-mirror-links" width="${width}" height="${canvasH}" aria-hidden="true">${edges.join('')}</svg>${headers.join('')}${nodes}${trophy}</div></div>`;
+}
+function v189NationalRoundPhases(c){return [];}
+</script></body></html>
