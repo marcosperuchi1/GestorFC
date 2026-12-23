@@ -3,14 +3,16 @@ from pathlib import Path
 import hashlib,json,subprocess,tempfile,sys,shutil,mimetypes
 from urllib.parse import urlsplit,unquote
 
+UI_FLAGS=("portugalPlayoffTab","portugueseReserveZones","turkeyPlayoffTab","turkeyQualificationZones")
+
 CALENDAR=r"""
 const E=require('./engine.cjs'),A=require('node:assert/strict');
 const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive),fresh=()=>({p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
 const make=year=>({year,seed:410,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:active.find(t=>t.country==='eng'&&t.division===2).id,userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[],previousPlacements:null,competitionStats:{},cupWinners:{},cupRunners:{},news:[]});
 for(const year of [2026,2027]){
  const s=make(year);E.setupSeason(s);const links=s.v18410Europe.links;
- A.deepEqual(Object.keys(links).sort(),['eng:1','eng:2','eng:3','esp:1','fra:1','ger:1','ger:2','ita:1']);
- for(const [ct,div,n] of [['eng',1,20],['eng',2,24],['eng',3,24],['eng',4,24],['esp',1,20],['esp',2,22],['ger',1,18],['ger',2,18],['ger',3,20],['fra',1,18],['fra',2,18],['ita',1,20],['ita',2,20]]){
+ A.deepEqual(Object.keys(links).sort(),['eng:1','eng:2','eng:3','esp:1','fra:1','ger:1','ger:2','ita:1','por:1','tur:1']);
+ for(const [ct,div,n] of [['eng',1,20],['eng',2,24],['eng',3,24],['eng',4,24],['esp',1,20],['esp',2,22],['ger',1,18],['ger',2,18],['ger',3,20],['fra',1,18],['fra',2,18],['ita',1,20],['ita',2,20],['por',1,18],['por',2,18],['tur',1,18],['tur',2,20]]){
   const ids=s.teams.filter(t=>t.country===ct&&t.division===div).map(t=>t.id),fs=s.schedule.flatMap(d=>d.fixtures||[]).filter(f=>f.country===ct&&f.division===div);A.equal(ids.length,n,ct+div);A.equal(fs.length,n*(n-1),ct+div);A.equal(new Set(fs.map(f=>f.home+'>'+f.away)).size,fs.length);
   ids.forEach((id,i)=>{E.team(s,id).stats={...fresh(),p:2*(n-1),pts:60-i,w:10,gf:60-i,ga:i};});
  }
@@ -34,7 +36,7 @@ for(const year of [2026,2027]){
    A.equal(f.division,null);
   }
  }
- A.deepEqual(counts,{'eng:1':7,'eng:2':5,'eng:3':5,'esp:1':6,'ger:1':2,'ger:2':2,'fra:1':4,'ita:1':8});
+ A.deepEqual(counts,{'eng:1':7,'eng:2':5,'eng:3':5,'esp:1':6,'ger:1':2,'ger:2':2,'fra:1':4,'ita:1':8,'por:1':2,'tur:1':5});
  for(const M of Object.values(links)){
   A(M.winner);const link=E._euLink(s,M.ct,{upper:M.upper,lower:M.lower,up:[],down:[]});
   A.equal(link.up.length,link.down.length);A.equal(new Set(link.up).size,link.up.length);A.equal(new Set(link.down).size,link.down.length);
@@ -75,6 +77,10 @@ window.__eu410={
   let host=document.getElementById('eu410-test');if(!host){host=document.createElement('div');host.id='eu410-test';host.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;z-index:2147483647;background:#15232c';document.body.classList.add('v54-competitions-view');document.body.append(host);}
   render=()=>{host.innerHTML='<div class="v54-competitions-screen" style="flex:1;min-height:0"><div class="v54-competition-shell" style="flex:1;min-height:0">'+v54LeagueTable()+'</div></div>';v197EmbedCompetitionTabsDOM(host);v247DecorateCompetitionStandings(host);};render();
  }
+};
+window.__eu412Rank=(ct)=>{
+ const ts=E.table(state,ct,2);ts.forEach((t,i)=>{t.stats.pts=60-i;if(ct==='por'&&/ B$/i.test(t.name))t.stats.pts=100+i;});
+ render();
 };
 """
 def main():
@@ -118,6 +124,16 @@ def main():
    setup('usa');assert not host.locator('table.v18410-balanced-table').count()
    setup('eng',2);host.locator('[data-v196-comp-view="playoffs"]').click();assert 'Championship' in host.inner_text() and 'League One' in host.inner_text() and host.locator('.v18410-playoff-tie').count()==8
    host.locator('[data-v196-comp-view="main"]').click();assert host.locator('tbody tr').count()==24
+   setup('por',2);page.evaluate("window.__eu412Rank('por')")
+   rows=host.locator('tbody tr').evaluate_all("rs=>rs.map(r=>({name:r.cells[1].innerText,zone:r.className}))")
+   reserves=[r for r in rows if r['name'].strip().endswith(' B')];assert len(reserves)>=2 and all('v510-zone-promotion' not in r['zone'] and 'v18410-zone-playoff' not in r['zone'] for r in reserves),rows
+   assert sum('v510-zone-promotion' in r['zone'] for r in rows)==2 and sum('v18410-zone-playoff' in r['zone'] for r in rows)==1,rows
+   host.locator('[data-v196-comp-view="playoffs"]').click();assert 'Liga Portugal' in host.inner_text() and host.locator('.v18410-playoff-tie').count()==1
+   setup('tur',2);page.evaluate("window.__eu412Rank('tur')")
+   rows=host.locator('tbody tr').evaluate_all("rs=>rs.map(r=>r.className)")
+   assert all('v510-zone-promotion' in r for r in rows[:2]) and all('v18410-zone-playoff' in r for r in rows[2:7]) and 'v18410-zone-playoff' not in rows[7] and all('v510-zone-relegation' in r for r in rows[-4:]),rows
+   host.locator('[data-v196-comp-view="playoffs"]').click();assert '3º colocado' in host.inner_text() and host.locator('.v18410-playoff-tie').count()==4
+   report.update({k:True for k in UI_FLAGS})
    report.update(singleTableProportion=True,twoGroupProportion=True,headerAlignment=True,mobileInternalScroll=True,brazilMlsUnchanged=True,europePlayoffTab=True)
   except Exception:
    print('BROWSER_ERRORS',errors[-12:],flush=True);raise
