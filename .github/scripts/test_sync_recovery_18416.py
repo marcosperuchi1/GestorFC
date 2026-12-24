@@ -2,7 +2,8 @@
 identity-safe read-only recovery and no destructive resend. No full save clone."""
 from pathlib import Path
 import json,sys,subprocess,hashlib
-from optimize_sync_recovery_18416 import RUNTIME,WORKER,RELEASE,MARK,VERSION,REQUIRED
+from optimize_sync_recovery_18416 import RUNTIME,WORKER,RELEASE,MARK,VERSION,REQUIRED,patch_worker_error
+from fix_repeated_dismissal_18371 import RPC
 from optimize_career_sync_load_18382 import SYNC_HELPER
 
 def cut(s,start,end):
@@ -15,6 +16,43 @@ def decoder(s):
 
 def preflight_decoder():
     return SYNC_HELPER.replace('const v18382SyncMetrics=', 'const v18416SyncDecoder=new TextDecoder();\nconst v18382SyncMetrics=',1).replace('const packed=JSON.parse(new TextDecoder().decode(bytes));','const packed=JSON.parse(v18416SyncDecoder.decode(bytes));',1).replace('for(const row of packed){\n   const player=v18191uUnpackPlayer(row);','for(let i=0;i<packed.length;i++){\n   const row=packed[i];packed[i]=null;\n   const player=v18191uUnpackPlayer(row);',1)
+
+# Archived production error-handler shape after 18.371 ownership and
+# 18.373 job-search guards. Exercise the actual patch, not only its helpers.
+WORKER_ERROR_FIXTURE=r"""w.onerror=event=>{clearTimeout(workerBootWatchdog);try{URL.revokeObjectURL(url);}catch(e){}if(v53Worker!==w){v18371RetireWorkerRequests(w);return;}v53WorkerFailed=true;const error=Error(event.message||'O processo de simulação foi interrompido.');v18371RetireWorkerRequests(w,error);reject(error);const finish=v53Sim.finished,active=v53Sim.active||v53Sim.starting;v53Sim.active=false;v53Sim.starting=false;v53Sim.finished=null;v53PatchQueue.length=0;vacationLoop=false;w.terminate();v53Worker=null;v53WorkerReady=null;if(active&&v18373JobMemory.partial){finish?.reject(error);return;}if(active){v53Creating=true;v53RecoverAfterFailure().finally(()=>{v53Creating=false;finish?.reject(error);render();});}};"""
+
+def verify_worker_error_hook(handler):
+    js=MOCK+'\n'+RPC+'\n'+RUNTIME+r"""
+let workerBootWatchdog=0,url='blob:test',bootRejects=0,legacyRecoveries=0;
+const URL={revokeObjectURL(){}},v18373JobMemory={partial:false};
+const v53RecoverAfterFailure=()=>{legacyRecoveries++;return Promise.resolve()};
+const reject=()=>bootRejects++;
+function install(w){
+"""+handler+r"""
+}
+let retiredRejects=0,currentRejects=0;
+const current=v18371TrackWorker({terminate(){terminated++}}),retired=v18371TrackWorker({terminate(){terminated++}});
+v53Worker=current;install(current);install(retired);
+v53RPC.set('retired',{worker:retired,reject(){retiredRejects++}});
+v250CreateStreams.set('retired',{});
+v53RPC.set('current',{worker:current,reject(){currentRejects++}});
+v250CreateStreams.set('current',{});
+v18416Transfer.active=true;
+retired.onerror({message:'late error'});
+assert.equal(retiredRejects,1);assert.equal(currentRejects,0);assert(!v250CreateStreams.has('retired'));
+assert(v250CreateStreams.has('current'));assert.equal(v53Worker,current);assert(v18416Transfer.active);
+current.onerror({message:'simulated OOM'});
+assert.equal(currentRejects,1);assert.equal(v53RPC.size,0);assert.equal(v250CreateStreams.size,0);
+assert.equal(terminated,1);assert.equal(bootRejects,1);assert.equal(legacyRecoveries,0);assert(v18416Transfer.required);
+const ordinary=v18371TrackWorker({terminate(){terminated++}});
+v53Worker=ordinary;v53Sim.active=true;v53Sim.starting=false;install(ordinary);
+ordinary.onerror({message:'ordinary error'});
+assert.equal(bootRejects,2);assert.equal(legacyRecoveries,1);assert.equal(terminated,2);
+console.log('Worker ownership / failure handler: OK');
+"""
+    p=subprocess.run(['node','-'],input=js,capture_output=True,text=True,encoding='utf8',timeout=30)
+    if p.returncode:raise RuntimeError(p.stderr)
+    print(p.stdout.strip(),flush=True)
 
 MOCK=r"""
 const assert=require('node:assert/strict');
@@ -151,13 +189,14 @@ main().catch(e=>{console.error(e);process.exitCode=1});
 """
 
 def run(runtime,worker,release,helper):
-    script=MOCK+'\n'+runtime+'\n'+worker+'\n'+release+'\n'+helper+'\n'+CHECKS
+    script=MOCK+'\n'+RPC+'\n'+runtime+'\n'+worker+'\n'+release+'\n'+helper+'\n'+CHECKS
     p=subprocess.run(['node','--max-old-space-size=1024','-'],input=script,capture_output=True,text=True,encoding='utf8',timeout=120)
     if p.returncode:raise RuntimeError(p.stderr[-6000:]+'\n'+p.stdout[-2000:])
     out=json.loads(p.stdout.strip().splitlines()[-1]);print(json.dumps(out,ensure_ascii=False),flush=True);return out
 
 def main():
     if '--preflight' in sys.argv:
+        verify_worker_error_hook(patch_worker_error(WORKER_ERROR_FIXTURE))
         run(RUNTIME,WORKER,RELEASE,preflight_decoder());return
     root=Path(sys.argv[1]);s=(root/'src/index.html').read_text(encoding='utf8')
     assert s.count(MARK)==1
@@ -173,6 +212,8 @@ def main():
     assert d.index('v18416CheckEnd(m);')<d.index('state=v125VacIncoming')
     assert 'v18416FinishStream();' in d and 'v18416AbortTransfer(Error(m.error' in d
     assert 'if(v18416Transfer.required)return v18416RecoverTransfer();' in s
+    h=s.index('w.onerror=event=>{');hend=s.index('};',h)+2
+    verify_worker_error_hook(s[h:hend])
     result=run(runtime,worker,s[a:b],decoder(s))
     result.update(version=VERSION,sourceSha256=hashlib.sha256(s.encode()).hexdigest())
     (root/'sync-recovery-18416-tests.json').write_text(json.dumps(result,indent=2),encoding='utf8')

@@ -108,8 +108,8 @@ function v18416AbortTransfer(cause,pendingFinish=null){
  // persist it, and do not create a second simulation worker to recover.
  const worker=v53Worker,finish=v53Sim.finished||pendingFinish;
  v53Worker=null;v53WorkerReady=null;v53WorkerFailed=true;v93VacCheckpointValid=false;
+ if(worker)v18371RetireWorkerRequests(worker,error);
  try{worker?.terminate();}catch(e){}
- for(const p of v53RPC.values())p.reject(error);v53RPC.clear();v250CreateStreams.clear();
  v53PatchQueue.length=0;v53PatchScheduled=false;v131PendingVacationAck=0;v143PostRankPending=false;
  v53Sim.active=false;v53Sim.starting=false;v53Sim.finished=null;v53Sim.syncing=true;v53Sim.patching=true;
  vacationLoop=false;v52Processing=false;v53Creating=false;v18369VacationReturn=null;
@@ -193,6 +193,16 @@ function v18310ReleaseOldVacationState(){
 }
 """
 
+def patch_worker_error(s):
+    # 18.371 already guards retired Workers AND clears the boot watchdog
+    # and object URL. Do not insert a second early return ahead of cleanup.
+    guard="if(v53Worker!==w){v18371RetireWorkerRequests(w);return;}v53WorkerFailed=true;"
+    if s.count(guard)!=1:raise RuntimeError('18.416 missing 18.371 Worker ownership guard')
+    a="const error=Error(event.message||'O processo de simulação foi interrompido.');"
+    return once(s,a+"v18371RetireWorkerRequests(w,error);reject(error);",
+        a+"if(v18416Transfer.active){v18416AbortTransfer(error);reject(error);return;}v18371RetireWorkerRequests(w,error);reject(error);",
+        'worker failure recovery after 18.371 owner guard')
+
 def patch(s):
     for required in ('FUTBR_CAREER_SYNC_LOW_ALLOC_18382','FUTBR_VACATION_DURABLE_CHECKPOINT_18373','FUTBR_SYNC_PERCENT_ONLY_18392','FUTBR_VACATION_RESUME_HANDOFF_18369'):
         if required not in s:raise RuntimeError('Missing '+required)
@@ -212,9 +222,7 @@ def patch(s):
     # Failure in ACK data application already goes through 18.369. A failed
     # transfer should not invoke old worker recovery with state=null.
     s=once(s,'function v18369FailPatchDelivery(error,pendingFinish){','function v18369FailPatchDelivery(error,pendingFinish){\n if(v18416Transfer.active){v18416AbortTransfer(error,pendingFinish);return;}','data error recovery')
-    s=once(s,'w.onerror=event=>{','w.onerror=event=>{if(v53Worker!==w)return;','ignore late errors from terminated worker')
-    s=once(s,"const error=Error(event.message||'O processo de simulação foi interrompido.');for(const p of v53RPC.values())",
-           "const error=Error(event.message||'O processo de simulação foi interrompido.');if(v53Worker===w&&v18416Transfer.active){v18416AbortTransfer(error);reject(error);return;}for(const p of v53RPC.values())",'worker failure recovery')
+    s=patch_worker_error(s)
     a=s.rindex('v53DrainPatches=function(){');b=s.index('async function v722CatchUpAfterFocus(){',a)
     d=s[a:b]
     d=once(d,"if(m.kind==='vac-sync-start'){","if(m.kind==='vac-sync-start'){\n    v18416BeginStream(m);",'record start')
