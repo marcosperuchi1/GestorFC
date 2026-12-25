@@ -1,0 +1,522 @@
+name: FutBR Windows 18.418 - verified player roster updates
+on:
+  push:
+    branches: [release/desktop-18418-real-player-rosters]
+    paths:
+      - '.github/workflows/build-desktop-updater-18418.yml'
+      - '.github/scripts/*18401.py'
+      - '.github/scripts/*18402.py'
+      - '.github/scripts/*18403.py'
+      - '.github/scripts/*18404.py'
+      - '.github/scripts/*18405.py'
+      - '.github/scripts/*18406.py'
+      - '.github/scripts/*18407.py'
+      - '.github/scripts/*18408.py'
+      - '.github/scripts/*18409.py'
+      - '.github/scripts/*18410.py'
+      - '.github/scripts/*18411.py'
+      - '.github/scripts/*18412.py'
+      - '.github/scripts/*18413.py'
+      - '.github/scripts/*18414.py'
+      - '.github/scripts/*18415.py'
+      - '.github/scripts/*18416.py'
+      - '.github/scripts/*18417.py'
+      - '.github/scripts/*18418.py'
+      - '.github/scripts/fixture_roster_18418.js'
+      - '.github/scripts/club_badges_18415.json'
+      - '.github/scripts/fixture_badges_world_cup_18415.html'
+      - '.github/scripts/club_rosters_18414.json'
+      - '.github/scripts/club_crests_18414.json'
+      - '.github/scripts/clubs_18409.json'
+      - '.github/scripts/test_new_clubs_18397.cjs'
+      - '.github/scripts/test_club_identity_18399.py'
+      - '.github/assets/icons/18406/**'
+      - '.github/scripts/venezuela_audit_18402.json'
+      - '.github/scripts/argentina_format_18401.json'
+      - '.github/scripts/*18395.py'
+      - '.github/scripts/*18396.py'
+      - '.github/scripts/*18397.py'
+      - '.github/scripts/*18398.py'
+      - '.github/scripts/*18399.py'
+      - '.github/scripts/*18400.py'
+      - '.github/scripts/club_update_verified_18400.json'
+      - '.github/scripts/club_identity_audit_18399.json'
+      - '.github/scripts/club_palettes_18398.json'
+      - '.github/scripts/club_crests_18398_*.json'
+      - '.github/workflows/preflight-18386.yml'
+      - '.github/scripts/*18386.py'
+      - '.github/scripts/*18387.py'
+      - '.github/scripts/*18388.py'
+      - '.github/scripts/*18389.py'
+      - '.github/scripts/*18390.py'
+      - '.github/scripts/*18391.py'
+      - '.github/scripts/*18392.py'
+      - '.github/scripts/*18393.py'
+      - '.github/scripts/*18394.py'
+      - '.github/scripts/test_coach_honors_inline_scorers_18380.py'
+      - '.github/scripts/test_player_honors_18384.py'
+      - '.github/scripts/flags_18383_*.b64'
+      - '.github/scripts/build_desktop_support_18386.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: futbr-production-signed-updater
+  cancel-in-progress: false
+jobs:
+  visual-preflight:
+    if: github.ref == 'refs/heads/release/desktop-18418-real-player-rosters'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install Chromium visual-test prerequisites
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify existing visual fixes, full packed-player return and injected 46 percent failure
+        run: |
+          python .github/scripts/test_badges_world_cup_18415.py --preflight
+          python .github/scripts/test_sync_recovery_18416.py --preflight
+          python .github/scripts/test_disk_first_return_18417.py --preflight
+          python .github/scripts/test_permanent_sale_offers_18417.py --preflight
+          python .github/scripts/test_player_roster_updates_18418.py --preflight
+          python .github/scripts/test_publisher_version_18418.py
+  build:
+    needs: visual-preflight
+    if: github.ref == 'refs/heads/release/desktop-18418-real-player-rosters'
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+      FUTBR_MEMORY_HEAP_MB: '1024'
+      FUTBR_MEMORY_RSS_BUDGET_MIB: '3072'
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out immutable, previously published 18.404 base
+        uses: actions/checkout@v4
+        with:
+          ref: 0c205b6056e4e9bcfda37e4a3292e8540ce778b0
+          path: validated-18404-base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Confirm patch and signing environment
+        shell: pwsh
+        run: |
+          python -c "import glob,py_compile; [py_compile.compile(p,doraise=True) for p in glob.glob('.github/scripts/*1837[5-9].py')+glob.glob('.github/scripts/*18380.py')+glob.glob('.github/scripts/*18381.py')+glob.glob('.github/scripts/*18382.py')+glob.glob('.github/scripts/*18383.py')+glob.glob('.github/scripts/*18384.py')+glob.glob('.github/scripts/*18385.py')+glob.glob('.github/scripts/*18386.py')+glob.glob('.github/scripts/*18387.py')+glob.glob('.github/scripts/*18388.py')+glob.glob('.github/scripts/*18389.py')+glob.glob('.github/scripts/*18390.py')+glob.glob('.github/scripts/*18391.py')+glob.glob('.github/scripts/*18392.py')+glob.glob('.github/scripts/*18393.py')+glob.glob('.github/scripts/*18394.py')+glob.glob('.github/scripts/*18395.py')+glob.glob('.github/scripts/*18396.py')+glob.glob('.github/scripts/*18397.py')+glob.glob('.github/scripts/*18398.py')+glob.glob('.github/scripts/*18399.py')+glob.glob('.github/scripts/*18400.py')+glob.glob('.github/scripts/*18401.py')+glob.glob('.github/scripts/*18402.py')+glob.glob('.github/scripts/*18403.py')+glob.glob('.github/scripts/*18404.py')+glob.glob('.github/scripts/*18405.py')+glob.glob('.github/scripts/*18406.py')+glob.glob('.github/scripts/*18407.py')+glob.glob('.github/scripts/*18408.py')+glob.glob('.github/scripts/*18409.py')+glob.glob('.github/scripts/*18410.py')+glob.glob('.github/scripts/*18411.py')+glob.glob('.github/scripts/*18412.py')+glob.glob('.github/scripts/*18413.py')+glob.glob('.github/scripts/*18414.py')+glob.glob('.github/scripts/*18415.py')+glob.glob('.github/scripts/*18416.py')+glob.glob('.github/scripts/*18417.py')+glob.glob('.github/scripts/*18418.py')]"
+          if ($LASTEXITCODE -ne 0) { throw 'Python syntax invalid' }
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw 'Original Tauri signer unavailable' }
+      - name: Verify publisher version, immutable release assets and manifest order
+        shell: pwsh
+        run: |
+          python .github/scripts/test_publisher_version_18418.py
+          if ($LASTEXITCODE -ne 0) { throw 'Updater publication preflight failed' }
+          python .github/scripts/test_crest_resolver_preflight_18414.py
+          if ($LASTEXITCODE -ne 0) { throw 'Crest resolver regression failed before materialization' }
+      - name: Confirm 18.417 is publicly available before starting the next build
+        shell: pwsh
+        run: |
+          python -c "import sys; sys.path.insert(0,'.github/scripts'); import publish_verified_18418 as p; v=p.version_of(p.retry(lambda:p.small_public(p.FEED),seconds=120)); p.require(v==p.MIN_PREDECESSOR or v==p.TARGET,'18.417 has not yet been published; refusing to leapfrog the preceding build'); print('Predecessor public updater verified:',v)"
+          if ($LASTEXITCODE -ne 0) { throw 'The preceding updater is not public; 18.418 must wait' }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Derive current public key from private signer
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'futbr-18386-pubkey.b64'
+          cargo run --release --quiet --manifest-path '.github/tools/derive_tauri_pubkey/Cargo.toml' -- $path
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $path)) { throw 'Signer public key derivation failed' }
+          $pub = (Get-Content $path -Raw).Trim()
+          "FUTBR_UPDATER_PUBLIC_KEY=$pub" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "FUTBR_DERIVED_PUBKEY_FILE=$path" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install browser regression prerequisites
+        shell: pwsh
+        run: |
+          python -m pip install playwright psutil pillow pefile
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright install failed' }
+          python -m playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw 'Chromium install failed' }
+      - name: Materialize the approved 18.404 project using its unchanged build
+        shell: pwsh
+        working-directory: validated-18404-base
+        run: |
+          $revision = (git rev-parse HEAD).Trim()
+          if ($revision -ne '0c205b6056e4e9bcfda37e4a3292e8540ce778b0') { throw 'Baseline checkout mismatch' }
+          $blob = (git hash-object .github/scripts/build_desktop_support_18386.ps1).Trim()
+          if ($blob -ne '4009b08bcdf4eca1e7fa5f869ef435ba8b8644d0') { throw 'Historical pipeline was modified' }
+          .github/scripts/build_desktop_support_18386.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Verified baseline build failed' }
+      - name: Apply verified 18.405 through 18.417 changes and the 18.418 candidate to the materialized project
+        shell: pwsh
+        run: |
+          if (-not $env:FUTBR_PROJECT) { throw 'Missing materialized baseline' }
+          $cfgFile = Join-Path $env:FUTBR_PROJECT 'src-tauri/tauri.conf.json'
+          $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
+          if ($cfg.version -ne '18.404.0') { throw 'Expected previously validated 18.404 project' }
+          python .github/scripts/fix_rio_plata_leagues_18405.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.405 league corrections failed' }
+          python .github/scripts/set_desktop_version_18405.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.405 version and updater trust verification failed' }
+          python .github/scripts/fix_andean_leagues_18406.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.406 league corrections failed' }
+          python .github/scripts/fix_windows_icon_18406.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.406 Windows logo corrections failed' }
+          python .github/scripts/set_desktop_version_18406.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.406 version and updater trust verification failed' }
+          python .github/scripts/fix_bolivia_chile_18407.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.407 league corrections failed' }
+          python .github/scripts/set_desktop_version_18407.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.407 version and updater trust verification failed' }
+          python .github/scripts/fix_mexico_costa_rica_18408.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.408 league corrections failed' }
+          python .github/scripts/set_desktop_version_18408.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.408 version and updater trust verification failed' }
+          python .github/scripts/fix_missing_clubs_18409.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.409 catalog corrections failed' }
+          python .github/scripts/set_desktop_version_18409.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.409 version and updater trust verification failed' }
+          python .github/scripts/fix_europe_standings_18410.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.410 European playoffs or table layout corrections failed' }
+          python .github/scripts/set_desktop_version_18410.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.410 version and updater trust verification failed' }
+          python .github/scripts/fix_group_progress_18411.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.411 group progression corrections failed' }
+          python .github/scripts/set_desktop_version_18411.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.411 version and updater trust verification failed' }
+          python .github/scripts/fix_portugal_turkey_18412.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.412 Portugal and Turkey corrections failed' }
+          python .github/scripts/set_desktop_version_18412.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.412 version and updater trust verification failed' }
+          python .github/scripts/fix_northwest_europe_18413.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.413 league format corrections failed' }
+          python .github/scripts/set_desktop_version_18413.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.413 version and updater trust verification failed' }
+          python .github/scripts/fix_club_rosters_crests_18414.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.414 roster, crest and palette corrections failed' }
+          python .github/scripts/set_desktop_version_18414.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.414 version and updater trust verification failed' }
+          python .github/scripts/fix_badges_world_cup_18415.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.415 badge and World Cup bracket corrections failed' }
+          python .github/scripts/set_desktop_version_18415.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.415 version and updater trust verification failed' }
+          python .github/scripts/optimize_sync_recovery_18416.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.416 synchronization and memory safety patches failed' }
+          python .github/scripts/set_desktop_version_18416.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.416 version and updater trust verification failed' }
+          python .github/scripts/disk_first_return_18417.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.417 disk-first synchronization patch failed' }
+          python .github/scripts/permanent_sale_offers_18417.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.417 permanent sale offer patch failed' }
+          python .github/scripts/set_desktop_version_18417.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.417 version and updater trust verification failed' }
+          python .github/scripts/fix_player_roster_updates_18418.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.418 live player roster patch failed' }
+          python .github/scripts/set_desktop_version_18418.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.418 version and updater trust verification failed' }
+      - name: Re-run all inherited final-source gates and new league regressions
+        shell: pwsh
+        run: |
+          $tests = @(
+            'test_competition_pyramid_18397.py',
+            'test_player_loans_18395.py',
+            'test_player_loans_ui_18395.py',
+            'test_loan_offer_round_18396.py',
+            'test_club_visuals_loan_vacation_18398.py',
+            'test_club_identity_18399.py',
+            'test_club_update_18400.py',
+            'test_argentina_tournaments_18401.py',
+            'test_south_america_formats_18402.py',
+            'test_colombia_tournaments_18404.py',
+            'test_rio_plata_leagues_18405.py',
+            'test_andean_leagues_18406.py',
+            'test_bolivia_chile_18407.py',
+            'test_mexico_costa_rica_18408.py',
+            'test_missing_clubs_18409.py',
+            'test_europe_standings_18410.py',
+            'test_group_progress_18411.py',
+            'test_portugal_turkey_18412.py',
+            'test_northwest_europe_18413.py',
+            'test_club_rosters_crests_18414.py',
+            'test_badges_world_cup_18415.py',
+            'test_sync_recovery_18416.py',
+            'test_disk_first_return_18417.py',
+            'test_permanent_sale_offers_18417.py',
+            'test_player_roster_updates_18418.py'
+          )
+          foreach ($test in $tests) {
+            python (Join-Path '.github/scripts' $test) "$env:FUTBR_PROJECT"
+            if ($LASTEXITCODE -ne 0) { throw "Final candidate regression failed: $test" }
+          }
+      - name: Chromium UI regression for grouped monetary fields and automatic startup install
+        shell: pwsh
+        run: |
+          python .github/scripts/test_money_autoupdate_runtime_18378.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw 'Inherited 18.378 money formatting or auto-install regression failed' }
+      - name: Verify historical scorer team links, crests and country flags on the final source
+        shell: pwsh
+        run: |
+          python .github/scripts/test_scorer_identity_18379.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw 'Inherited 18.379 scorer identity regression failed' }
+      - name: Verify grouped coach trophy cards and scorer club row in Chromium
+        shell: pwsh
+        run: |
+          python .github/scripts/test_coach_honors_inline_scorers_18380.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.380 coach honors or club row regression failed' }
+      - name: Verify one national competition option with all historical editions
+        shell: pwsh
+        run: |
+          python .github/scripts/test_national_history_competition_filter_18381.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.381 national history competition filter regression failed' }
+      - name: Verify 225343-player sync and lossless 452-shard save switching
+        shell: pwsh
+        run: |
+          python .github/scripts/test_career_sync_load_18382.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.382 lossless sync/save-load regression failed' }
+      - name: Validate attached flags, 12-season AI national managers and elite stars
+        shell: pwsh
+        run: |
+          python .github/scripts/test_flags_coaches_stars_aging_18383.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.383 flags, coaches or player aging regression failed' }
+      - name: Verify 2043 rollover and realistic AI squad distribution
+        shell: pwsh
+        run: |
+          python .github/scripts/test_season_scope_18384.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.384 season rollover failed' }
+          python .github/scripts/test_roster_balance_18384.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.384 AI role balance failed' }
+          python .github/scripts/test_player_honors_18384.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.384 player title grouping failed' }
+      - name: Validate fast login and server-enforced premium device sessions
+        shell: pwsh
+        run: |
+          python .github/scripts/test_fast_auth_18385.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.385 critical path or license security regression failed' }
+      - name: Verify Chrome first paint, lossless gzip, pending logout and saved-game gate
+        shell: pwsh
+        run: |
+          python .github/scripts/test_nonblocking_startup_18386.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.388 compressed roster or first-paint security tests failed' }
+      - name: Verify inherited 18.387 national trophy gallery and historical star icons
+        shell: pwsh
+        run: |
+          python .github/scripts/test_nation_trophies_stars_18387.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.388 national trophies or retired stars regression failed' }
+      - name: Verify 18.388 restored national squad, three tabs, existing coach promotions and translations
+        shell: pwsh
+        run: |
+          python .github/scripts/test_national_profile_coaches_locale_18388.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.388 national squad, coach profile or locale regression failed' }
+      - name: Verify 18.389 career merit for AI coaches, dismissals and historically justified promotions
+        shell: pwsh
+        run: |
+          python .github/scripts/test_ai_coach_career_merit_18389.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw 'AI coach merit or realistic transfer regression failed' }
+      - name: Verify 18.390 manager succession across promotions and recovery of coachless clubs
+        shell: pwsh
+        run: |
+          python .github/scripts/test_national_coach_vacancies_18390.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.390 national team coaching succession or historical vacancy recovery failed' }
+      - name: Verify 18.390 real goal totals, coach nationality and scrolling 26-player selection profile
+        shell: pwsh
+        run: |
+          python .github/scripts/test_national_goals_layout_18390.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.390 national fixture score or full-height roster regression failed' }
+      - name: Validate 18.391 coach citizenship, numeric academy surname fallback and save repair
+        shell: pwsh
+        run: |
+          python .github/scripts/test_identity_names_18391.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.391 coach nationalities, saved-game names or academy generator regression failed' }
+      - name: Verify 18.392 sync overlay shows percent only without player counts
+        shell: pwsh
+        run: |
+          python .github/scripts/test_sync_percent_only_18392.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.392 sync percent-only display regression failed' }
+      - name: Verify real 18.393 coach career timeline and old save compatibility
+        shell: pwsh
+        run: |
+          python .github/scripts/test_coach_career_order_18393.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.393 coach career chronology, same-day transfers or saved job reasons regression failed' }
+      - name: Verify real career start mode and identity card after final version bump
+        shell: pwsh
+        run: |
+          python .github/scripts/test_career_start_preview_18394.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.394 real welcome preview regression failed' }
+      - name: Real original career engine in 2029 - vacation, dismissal, offers, return, save exit and reload
+        shell: pwsh
+        run: |
+          python .github/scripts/test_disk_first_long_career_18417.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.417 long career real browser regression failed' }
+      - name: Prepare all inherited validation scripts
+        shell: pwsh
+        run: |
+          python .github/scripts/prepare_signed_release_18387.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive inherited 18.387 signature gates' }
+          python .github/scripts/prepare_signed_release_18388.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive secure 18.388 release gates' }
+          python .github/scripts/prepare_signed_release_18389.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.389 signing and AI manager security gates' }
+          python .github/scripts/prepare_signed_release_18390.py
+          if ($LASTEXITCODE -ne 0) { throw '18.390 signed release validation preparation failed' }
+          python .github/scripts/prepare_signed_release_18391.py
+          if ($LASTEXITCODE -ne 0) { throw '18.391 signing gates could not be prepared' }
+          python .github/scripts/prepare_signed_release_18392.py
+          if ($LASTEXITCODE -ne 0) { throw '18.392 signing gate preparation failed' }
+          python .github/scripts/prepare_signed_release_18393.py
+          if ($LASTEXITCODE -ne 0) { throw '18.393 signing gates could not be prepared' }
+          python .github/scripts/prepare_signed_release_18394.py
+          if ($LASTEXITCODE -ne 0) { throw '18.394 signing gates could not be prepared' }
+
+          python .github/scripts/prepare_candidate_validation_18395.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.395 candidate validation' }
+          python .github/scripts/prepare_candidate_validation_18396.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.396 final validation' }
+          python .github/scripts/prepare_candidate_validation_18397.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive inherited 18.397 validation' }
+          python .github/scripts/prepare_candidate_validation_18398.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.398 final validation' }
+          python .github/scripts/prepare_candidate_validation_18399.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.399 final validation' }
+          python .github/scripts/prepare_candidate_validation_18400.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.400 final validation' }
+          python .github/scripts/prepare_candidate_validation_18401.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.401 final validation' }
+          python .github/scripts/prepare_candidate_validation_18402.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.402 final validation' }
+          python .github/scripts/prepare_candidate_validation_18403.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.403 final validation' }
+          python .github/scripts/prepare_candidate_validation_18404.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.404 final validation' }
+          python .github/scripts/prepare_candidate_validation_18405.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.405 final validation' }
+          python .github/scripts/prepare_candidate_validation_18406.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.406 final validation' }
+          python .github/scripts/prepare_candidate_validation_18407.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.407 final validation' }
+          python .github/scripts/prepare_candidate_validation_18408.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.408 final validation' }
+          python .github/scripts/prepare_candidate_validation_18409.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.409 final validation' }
+          python .github/scripts/prepare_candidate_validation_18410.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.410 final validation' }
+          python .github/scripts/prepare_candidate_validation_18411.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.411 final validation' }
+          python .github/scripts/prepare_candidate_validation_18412.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.412 final validation' }
+          python .github/scripts/prepare_candidate_validation_18413.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.413 final validation' }
+          python .github/scripts/prepare_candidate_validation_18414.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.414 final validation' }
+          python .github/scripts/prepare_candidate_validation_18415.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.415 final validation' }
+          python .github/scripts/prepare_candidate_validation_18416.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.416 final validation' }
+          python .github/scripts/prepare_candidate_validation_18417.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.417 final validation' }
+          python .github/scripts/prepare_candidate_validation_18418.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not derive 18.418 final validation' }
+          python .github/scripts/validate_candidate_18418.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.418 or inherited regression failed' }
+      - name: Recompile the verified 18.418 candidate and sign the new installer
+        shell: pwsh
+        run: |
+          $bundle = Join-Path $env:FUTBR_PROJECT 'src-tauri/target/release/bundle/nsis'
+          $baseline = Join-Path $env:FUTBR_PROJECT 'src-tauri/target/release/bundle/nsis-18.404-baseline'
+          if (-not (Test-Path $bundle) -or (Test-Path $baseline)) { throw 'Unexpected baseline bundle directory' }
+          Move-Item -LiteralPath $bundle -Destination $baseline
+          Push-Location $env:FUTBR_PROJECT
+          try {
+            npm run tauri build -- --bundles nsis
+            if ($LASTEXITCODE -ne 0) { throw '18.418 signed candidate compilation failed' }
+          } finally {
+            Pop-Location
+          }
+      - name: Verify the enlarged icon is embedded in the compiled Windows executable
+        shell: pwsh
+        run: |
+          python .github/scripts/test_windows_icon_18406.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.406 compiled logo verification failed' }
+      - name: Prepare exact validated and signed production installer
+        shell: pwsh
+        run: |
+          python .github/scripts/publish_verified_18418.py prepare "$env:FUTBR_PROJECT" "$env:FUTBR_DERIVED_PUBKEY_FILE"
+          if ($LASTEXITCODE -ne 0) { throw 'Required 18.418 source, reports or signature invalid' }
+      - name: Preserve verified build artifact before public activation
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutBR-18.418-Verified-Windows-${{ github.run_id }}
+          if-no-files-found: error
+          path: |
+            ${{ env.FUTBR_PROJECT }}/artifacts/FutBR-Manager-18.418-Windows.exe
+            ${{ env.FUTBR_PROJECT }}/artifacts/FutBR-Manager-18.418-Windows.exe.sig
+            ${{ env.FUTBR_PROJECT }}/artifacts/SHA256SUMS-18418.txt
+            ${{ env.FUTBR_PROJECT }}/artifacts/candidate-provenance-18418.json
+            ${{ env.FUTBR_PROJECT }}/artifacts/player-loans-18395.png
+            ${{ env.FUTBR_PROJECT }}/artifacts/loan-offers-round-18396.png
+            ${{ env.FUTBR_PROJECT }}/*18395*.json
+            ${{ env.FUTBR_PROJECT }}/*18396*.json
+            ${{ env.FUTBR_PROJECT }}/*18397*.json
+            ${{ env.FUTBR_PROJECT }}/*18398*.json
+            ${{ env.FUTBR_PROJECT }}/*18399*.json
+            ${{ env.FUTBR_PROJECT }}/*18400*.json
+            ${{ env.FUTBR_PROJECT }}/*18401*.json
+            ${{ env.FUTBR_PROJECT }}/*18402*.json
+            ${{ env.FUTBR_PROJECT }}/*18403*.json
+            ${{ env.FUTBR_PROJECT }}/*18404*.json
+            ${{ env.FUTBR_PROJECT }}/*18405*.json
+            ${{ env.FUTBR_PROJECT }}/*18406*.json
+            ${{ env.FUTBR_PROJECT }}/*18407*.json
+            ${{ env.FUTBR_PROJECT }}/*18408*.json
+            ${{ env.FUTBR_PROJECT }}/*18409*.json
+            ${{ env.FUTBR_PROJECT }}/*18410*.json
+            ${{ env.FUTBR_PROJECT }}/*18411*.json
+            ${{ env.FUTBR_PROJECT }}/*18412*.json
+            ${{ env.FUTBR_PROJECT }}/*18413*.json
+            ${{ env.FUTBR_PROJECT }}/*18414*.json
+            ${{ env.FUTBR_PROJECT }}/*18415*.json
+            ${{ env.FUTBR_PROJECT }}/*18416*.json
+            ${{ env.FUTBR_PROJECT }}/*18417*.json
+            ${{ env.FUTBR_PROJECT }}/*18418*.json
+            ${{ env.FUTBR_PROJECT }}/long-career-memory-browser-18373-tests.json
+            ${{ env.FUTBR_PROJECT }}/artifacts/world-cup-18415.png
+            ${{ env.FUTBR_PROJECT }}/artifacts/loan-vacation-18398.png
+            ${{ env.FUTBR_PROJECT }}/career-start-preview-18394-tests.json
+          retention-days: 14
+      - name: Install production R2 publishing dependency
+        run: python -m pip install boto3
+      - name: Publish verified assets and activate automatic update only after validation
+        shell: pwsh
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python .github/scripts/publish_verified_18418.py publish "$env:FUTBR_PROJECT" "$env:FUTBR_DERIVED_PUBKEY_FILE"
+          if ($LASTEXITCODE -ne 0) { throw '18.418 production updater verification failed' }
+      - name: Upload public updater verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: FutBR-18.418-Automatic-Updater-Public-Verification-${{ github.run_id }}
+          if-no-files-found: error
+          path: |
+            ${{ env.FUTBR_PROJECT }}/artifacts/public-updater-18418-tests.json
+            ${{ env.FUTBR_PROJECT }}/artifacts/candidate-provenance-18418.json
+            ${{ env.FUTBR_PROJECT }}/artifacts/latest.json
+            ${{ env.FUTBR_PROJECT }}/artifacts/SHA256SUMS-18418.txt
+          retention-days: 30
