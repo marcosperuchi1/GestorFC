@@ -193,7 +193,7 @@ def patch(s):
   if m not in s:raise RuntimeError('missing '+m)
  a=s.index('const Engine = (() => {');b=s.index("if(typeof module!=='undefined'&&module.exports)module.exports=Engine;",a);e=s.rfind('return {',a,b)
  if 'v18395Record,' not in s[e:b]:raise RuntimeError('Engine export missing')
- s=s[:e]+CORE+'\n  return {v18417SalesRound,v18417SalePending,v18417SalePrune,v18417SaleValid,v18417PauseForSale,'+s[e+len('return {'):]
+ s=s[:e]+CORE+'\n  '+s[e:].replace('return {v18395Record,','return {v18395Record,v18417SalesRound,v18417SalePending,v18417SalePrune,v18417SaleValid,v18417PauseForSale,',1)
  old='v18398PauseForLoanOffer(s);'
  if s.count(old)!=2:raise RuntimeError('Expected two vacation paths')
  # Sale takes precedence over loan, as the existing UI expects.

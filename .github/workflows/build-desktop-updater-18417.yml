@@ -61,7 +61,7 @@ permissions:
   actions: read
 concurrency:
   group: futbr-production-signed-updater
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   visual-preflight:
     if: github.ref == 'refs/heads/release/desktop-18417-disk-sync-sale-offers'
