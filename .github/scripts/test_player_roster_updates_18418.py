@@ -72,7 +72,30 @@ async()=>{
  assert(changed.source.coach.name==='Coach original'&&changed.old.coach.name==='Other coach','Player staging altered coach');
  Object.assign(memory,changed);
  const repeat=await C.buildPlan(feed,adapter,{scope:t=>t.id===club.id});assert(repeat.operations.length===0,'Repeat not idempotent '+JSON.stringify(repeat.operations));
- return {ok:true,version:'18.418.0',mixedColumnLayouts:true,partialPositiveEvidence:true,alternateLanguageRoster:true,numberedCareerMembership:true,datedWikidataMembership:true,conflictsAndPastFutureBlocked:true,nationalityFallback:true,crossLanguageIdentity:true,legacyTransferNoDuplicate:true,sameBirthdayDistinctPlayers:true,existingAttributesPreserved:true,coachIndependent:true,verifiedDeparture:true,absenceNeverDeletes:true,idempotent:true,confirmed:11,operations:plan.operations.length,transferCount:plan.operations.filter(x=>x.type==='transfer').length};
+ // Replay the full-base browser regression using the SAME names and date
+ // of birth. A surname/initial collision must not outweigh two different
+ // verified Wikidata IDs; an unlinked legacy candidate must remain blocked.
+ const sig='Futbr Verificado Fixture',fresh='Futbr Novo Fixture',dob=born+'-05-07';
+ const existing={name:sig,age:25,dob,natCode:'BRA',pos:'MEI',real:true,editorOvr:82,skillOverride:{pace:91},externalIds:{wikidata:'Q999999991'},identityKey:'wikidata:Q999999991'};
+ const observe=(id,name,q)=>({id:'pt:'+id,name,dob,natCode:'BRA',pos:'MEI',externalIds:{wikidata:q,wikipedia:'pt:'+id},wikiTitle:name,wikiLang:'pt',membership:{status:'current',confirmed:true}});
+ const observedTransfer=observe(999999991,sig,'Q999999991'),observedNew=observe(999999992,fresh,'Q999999992');
+ const narrow=players=>({...feed,rosters:[{...roster,status:'partial',complete:false,players}],warnings:[]});
+ const sample={source:{players:[]},old:{players:[existing]}};
+ const sampleAdapter={clubs:[club,old],getRoster:id=>sample[id]};
+ const two=await C.buildPlan(narrow([observedTransfer,observedNew]),sampleAdapter,{scope:t=>t.id===club.id});
+ assert(two.operations.length===2&&two.operations.some(o=>o.type==='transfer'&&o.name===sig)&&two.operations.some(o=>o.type==='add'&&o.name===fresh),'False duplicate on distinct verified Wikidata identities: '+JSON.stringify(two.issues));
+ const twoStaged=C.stage(two,sampleAdapter);
+ assert(twoStaged.source.players.length===2&&twoStaged.old.players.length===0&&twoStaged.source.players.find(p=>p.name===sig).editorOvr===82&&twoStaged.source.players.find(p=>p.name===sig).skillOverride.pace===91,'Same birthday distinct identities lost data');
+ // Without independent identity evidence same token + birthday remains an
+ // unresolved possible duplicate. Do not relax broad duplicate protections.
+ const unlinked={...existing};delete unlinked.externalIds;delete unlinked.identityKey;
+ sample.old={players:[unlinked]};
+ const ambiguous=await C.buildPlan(narrow([observedNew]),sampleAdapter,{scope:t=>t.id===club.id});
+ assert(ambiguous.operations.length===0&&ambiguous.issues.some(i=>i.type==='possible-duplicate'),'Ambiguous legacy player was duplicated');
+ sample.old={players:[existing]};
+ const exactConflict=await C.buildPlan(narrow([{...observedNew,name:sig,wikiTitle:sig}]),sampleAdapter,{scope:t=>t.id===club.id});
+ assert(exactConflict.operations.length===0&&exactConflict.issues.some(i=>i.type==='id-conflict'),'Existing exact-name/ID conflict was overwritten');
+ return {ok:true,version:'18.418.0',mixedColumnLayouts:true,partialPositiveEvidence:true,alternateLanguageRoster:true,numberedCareerMembership:true,datedWikidataMembership:true,conflictsAndPastFutureBlocked:true,nationalityFallback:true,crossLanguageIdentity:true,legacyTransferNoDuplicate:true,sameBirthdayDistinctPlayers:true,similarNamesDistinctVerifiedIds:true,ambiguousLegacyStillBlocked:true,exactIdConflictBlocked:true,existingAttributesPreserved:true,coachIndependent:true,verifiedDeparture:true,absenceNeverDeletes:true,idempotent:true,confirmed:11,operations:plan.operations.length,transferCount:plan.operations.filter(x=>x.type==='transfer').length};
 }
 """
 # Real app UI, native local base and IDB. The only substituted dependency is

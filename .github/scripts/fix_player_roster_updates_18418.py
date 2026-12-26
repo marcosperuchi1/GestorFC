@@ -275,6 +275,15 @@ OBSERVE=r"""
 # Core helper for identity migration; intentionally requires historical references
 # for a legacy player whose date of birth is missing and who changes clubs.
 CORE=r"""
+// A fuzzy first-initial/surname match is not evidence of duplicate identity
+// when both records already have different, valid, unambiguous Wikidata IDs.
+// This is a negative filter ONLY for the fuzzy search; it never establishes
+// a transfer and never overrides a conflicting stable ID or exact name.
+function v18418DistinctVerifiedIds(a,b){
+ const qids=ext=>[...new Set(ext.filter(k=>/^wikidata:Q[1-9]\d*$/.test(k)))];
+ const qa=qids(a),qb=qids(b);
+ return qa.length===1&&qb.length===1&&qa[0]!==qb[0]&&!a.some(k=>b.includes(k));
+}
 function v18418RoleCompatible(a,b,estimated){
  if(a===b)return true;if(!estimated)return false;
  return ['ZAG','LAT'].includes(a)&&['ZAG','LAT'].includes(b)||['VOL','MEI'].includes(a)&&['VOL','MEI'].includes(b);
@@ -314,6 +323,8 @@ def patch(s,fixture=False):
  # A shared day of birth alone does not indicate identity. Retain conservative
  # name similarity checks; stable and exact-name matches remain authoritative.
  s=once(s,"...gather(index.dob,[p.dob]),...gather(index.token,tokens(p)).filter", "...gather(index.dob,[p.dob]).filter(q=>q.names.some(n=>names(p).includes(n))||q.tokens.some(k=>tokens(p).includes(k))),...gather(index.token,tokens(p)).filter",'avoid false matching birthday-only')
+ # Exclude identity-proven distinct players from the approximate result only.
+ s=once(s,"))]);if(close.length){issue('possible-duplicate',","))]).filter(q=>!v18418DistinctVerifiedIds(x.ext,q.ext));if(close.length){issue('possible-duplicate',",'allow demonstrably distinct similar names')
  old="...names(p).map(n=>'n:'+n+'|'+p.dob),'birth:'+p.dob+'|'+p.natCode"
  if s.count(old)!=2:raise RuntimeError('18.418 expected two new-identity claim keys')
  s=s.replace(old,"...names(p).map(n=>'n:'+n+'|'+p.dob)")
@@ -396,6 +407,6 @@ def main():
  for m in ('FUTBR_CLUB_UPDATE_18400','FUTBR_DISK_FIRST_RETURN_18417','FUTBR_PERMANENT_SALE_OFFERS_18417'):
   if m not in s:raise RuntimeError('Missing '+m)
  out=patch(s);p.write_text(out,encoding='utf8')
- report={'ok':True,'version':VERSION,'sourceSha256':hashlib.sha256(out.encode()).hexdigest(),'independentPlayerRoster':True,'alternateLanguageRoster':True,'positiveMembershipOnly':True,'preservedCareerAndEditorAttributes':True}
+ report={'ok':True,'version':VERSION,'sourceSha256':hashlib.sha256(out.encode()).hexdigest(),'independentPlayerRoster':True,'alternateLanguageRoster':True,'positiveMembershipOnly':True,'preservedCareerAndEditorAttributes':True,'distinctVerifiedIdentityGuard':True}
  (root/'player-roster-updates-18418-install.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
