@@ -349,7 +349,7 @@ def wait_flow(page, probe, limit=720):
     raise TimeoutError('Real long-career flow did not finish: ' + json.dumps(current, ensure_ascii=False))
 
 
-def main():
+def main(expected_vacation_boots=4):
     if len(sys.argv) != 2:
         raise SystemExit('usage: test_long_career_memory_browser_18373.py <project>')
     root = Path(sys.argv[1]).resolve()
@@ -444,8 +444,8 @@ def main():
                 'immediateJobSearchAfterDismissal': all(c['search']['immediateClickMs'] < 2000 for c in result['cycles']),
                 'zeroFullWorldJobWaitTransfers': t['fullWorldJobDays'] == 0 and len(t['jobDays']) >= 2,
                 'zeroFullWorldSaveTransfers': t['fullWorldSaves'] == 0,
-                'zeroFullWorldVacationTransfers': len(t['vacationBoots']) == 4 and all(not boot['hasState'] for boot in t['vacationBoots']),
-                'exactCheckpointVacationBoots': all(boot['loadSaved'] and boot['exactCheckpoint'] and not boot['staleOverlay'] for boot in t['vacationBoots']) and result['vacationBoot']['checkpoints'] == 4,
+                'zeroFullWorldVacationTransfers': len(t['vacationBoots']) == expected_vacation_boots and all(not boot['hasState'] for boot in t['vacationBoots']),
+                'exactCheckpointVacationBoots': all(boot['loadSaved'] and boot['exactCheckpoint'] and not boot['staleOverlay'] for boot in t['vacationBoots']) and result['vacationBoot']['checkpoints'] == expected_vacation_boots,
                 'completeUiPreservedAtVacationBoot': all(boot['uiPlayers'] == result['initial']['players'] for boot in t['vacationBoots']),
                 'unchangedPlayerChunksReusedOnSaveExit': all(c['saveAndExit']['playerChunksWrittenDuringExit'] == 0 for c in result['cycles']),
                 'canonicalPlayerCheckpoints': all(m['collections']['players']['hashFormat'] == 'sha256-player-packed-json-v1' and m['collections']['players']['hashes'] == m['collections']['players']['chunks'] > 0 for m in [result['initialManifest'], *[c['saveAndExit']['manifest'] for c in result['cycles']]]),
@@ -491,3 +491,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
