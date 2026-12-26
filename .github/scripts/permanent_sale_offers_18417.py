@@ -146,9 +146,14 @@ function v18417TrySaleInbox(){
  if(!state?.userEmployed||state.v640National?.userTeam||state.seasonDone||state.live||state.vacation?.active||!v622Settings().offerPopup){v18417SaleInbox=null;return false;}
  if(v53Creating||v53Sim?.active||v53Sim?.starting||v53Sim?.syncing||v53Sim?.patching||modalKind)return false;
  if(!v622PendingOffers().some(o=>!o.seen)){v18417SaleInbox=null;return false;}
- v18417SaleInbox=null;
+ // The original renderer can open another dialog. Preserve the pending
+ // handoff until the sale cards are actually shown (seen by the real inbox).
  if(view!=='squad'){view='squad';render();}
- v622MaybeOpenOffers();return true;
+ if(!v622PendingOffers().some(o=>!o.seen)){v18417SaleInbox=null;return true;}
+ if(modalKind)return false;
+ v622MaybeOpenOffers();
+ if(v622PendingOffers().some(o=>!o.seen))return false;
+ v18417SaleInbox=null;return true;
 }
 const v18417BaseSaleVacation=runVacation;
 runVacation=async function(...args){
@@ -161,9 +166,14 @@ runVacation=async function(...args){
 };
 const v18417BaseSaleSim=v53StartSimulation;
 v53StartSimulation=async function(mode,...args){
+ const origin=v18398OfferIdentity();
  const out=await v18417BaseSaleSim(mode,...args);
- if(mode==='nextmatch'&&state?.userEmployed&&!state.seasonDone&&v622Settings().offerPopup&&v622PendingOffers().some(o=>!o.seen)){
-  v18417SaleInbox=v18398OfferIdentity();setTimeout(v18417TrySaleInbox,0);
+ // Some vacation controls invoke the original simulation directly. Both
+ // dispatch paths must deliver proposals once the durable world is installed.
+ if((mode==='nextmatch'||mode==='vacation')&&origin&&origin===v18398OfferIdentity()&&
+    state?.userEmployed&&!state.seasonDone&&!state.vacation?.active&&
+    v622Settings().offerPopup&&v622PendingOffers().some(o=>!o.seen)){
+  v18417SaleInbox=origin;setTimeout(v18417TrySaleInbox,0);
  }
  return out;
 };
