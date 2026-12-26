@@ -32,6 +32,11 @@ function v18417Cost(v,limit=v18417Limit,depth=0){
  }
  return n;
 }
+// Canonical player partition: use exactly the same boundaries in the worker
+// and UI writer, even when a player's large fields make the byte cap win.
+function v18417PlayerBatchFull(rows,cost,n,year){
+ return rows.length>0&&(cost+n>2*1024*1024||rows.length>=(Number(year)>=2029?512:768));
+}
 function* v18417Rows(v,path){
  const n=v18417Cost(v,v18417Limit/2);
  if(!v18417Plain(v)||n<=v18417Limit/2||path.length>=8){yield [path,v,'v'];return;}
@@ -91,7 +96,7 @@ async function v18417WriteCheckpoint(s,point,notify=()=>{}){
    if(players){
     // Avoid one Promise/microtask per player except at real flush boundaries.
     const row=[id,v[id]],n=v18417Cost(row);
-    if(rows.length&&(cost+n>2*1024*1024||rows.length>=(point.year>=2029?512:768)))await flush();
+    if(v18417PlayerBatchFull(rows,cost,n,point.year))await flush();
     rows.push(row);cost+=n;
    }else for(const row of v18417Rows(v[id],[id])){
     const n=v18417Cost(row);
@@ -132,6 +137,9 @@ async function v18417DiskReturn(){
  self.postMessage({kind:'vac-sync-disk-ready',session,point,receipt});
 }
 """
+# Exactly the same cost function, cap and year limit in both lexical scopes.
+PLAYER_PARTITION=WORKER[WORKER.index('const v18417Limit='):WORKER.index('function* v18417Rows(')]
+PLAYER_PARTITION="const v18417Own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);\n"+PLAYER_PARTITION
 UI=r"""
 /* 18.417: ownership passes Worker -> durable checkpoint -> UI. */
 let v18417Disk=null;
@@ -222,6 +230,26 @@ def once(s,a,b,label):
  if s.count(a)!=1:raise RuntimeError('18.417 '+label+': expected 1, got '+str(s.count(a)))
  return s.replace(a,b,1)
 
+def align_ui_player_writer(runtime):
+ # Apply only to this version's UI sharded writer. History and all non-player
+ # codecs retain their existing semantics. No digest or checkpoint test is
+ # bypassed: the writer still hashes every current chunk before reuse.
+ runtime=once(runtime,' async function writeCollection(token,key,value,previous,check){',
+    PLAYER_PARTITION+'\n async function writeCollection(token,key,value,previous,check){','UI canonical batch helper')
+ runtime=once(runtime,'const keys=[],hashes=[];let rows=[],index=0;',
+    'const keys=[],hashes=[];let rows=[],index=0,playerCost18417=0;','UI bounded byte counter')
+ runtime=once(runtime,'const raw=rows;rows=[];const at=index++',
+    'const raw=rows;rows=[];playerCost18417=0;const at=index++','UI reset batch byte counter')
+ runtime=once(runtime,'const push=async row=>{rows.push(row);if(rows.length>=limit)await flush();};',
+    '''const push=async row=>{
+   if(key==='players'){
+    const n=v18417Cost(row);
+    if(v18417PlayerBatchFull(rows,playerCost18417,n,state?.year))await flush();
+    rows.push(row);playerCost18417+=n;
+   }else{rows.push(row);if(rows.length>=limit)await flush();}
+  };''','UI exact worker boundaries')
+ return runtime
+
 def patch(s):
  for mark in ('FUTBR_SYNC_RECOVERY_18416','FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','FUTBR_PLAYER_CHECKPOINT_REUSE_18373','FUTBR_JOBWAIT_SINGLE_OWNER_18373'):
   if mark not in s:raise RuntimeError('Missing '+mark)
@@ -233,6 +261,8 @@ def patch(s):
  p=once(p,'finalDay=world?.day??finalDay;finalYear=world?.year??finalYear;',
    'finalDay=world?.day??finalDay;finalYear=world?.year??finalYear;\n   if(v18417CommittedPoint?.session===session){finalDay=v18417CommittedPoint.day;finalYear=v18417CommittedPoint.year;message.state=null;}','actual final point after graph release')
  s=s[:a]+p+s[b:]
+ a=s.index('/* FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN');b=s.index('/* FUTBR_SAVE_MEMORY_RUNTIME_18373_END */',a)
+ s=s[:a]+align_ui_player_writer(s[a:b])+s[b:]
  s=once(s,'function v18119BeginSeasonTransfer(){',UI+'\nfunction v18119BeginSeasonTransfer(){','UI disk handoff')
  a=s.rindex('v53DrainPatches=function(){');b=s.index('async function v722CatchUpAfterFocus(){',a)
  d=s[a:b]
@@ -252,6 +282,6 @@ def patch(s):
 
 def main():
  root=Path(sys.argv[1]);p=root/'src/index.html';s=patch(p.read_text(encoding='utf8'));p.write_text(s,encoding='utf8')
- report={'ok':True,'version':VERSION,'metadataOnlyReturn':True,'workerTerminatedBeforeHydration':True,'currentCheckpointAtomic':True,'unchangedShardReader':True,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
+ report={'ok':True,'version':VERSION,'metadataOnlyReturn':True,'workerTerminatedBeforeHydration':True,'currentCheckpointAtomic':True,'unchangedShardReader':True,'sharedPlayerPartition':True,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
  (root/'disk-first-return-18417-install.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

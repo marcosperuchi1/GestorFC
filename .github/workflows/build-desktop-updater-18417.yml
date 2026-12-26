@@ -61,7 +61,7 @@ permissions:
   actions: read
 concurrency:
   group: futbr-production-signed-updater
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   visual-preflight:
     if: github.ref == 'refs/heads/release/desktop-18417-disk-sync-sale-offers'
@@ -83,6 +83,7 @@ jobs:
         run: |
           python .github/scripts/test_badges_world_cup_18415.py --preflight
           python .github/scripts/test_sync_recovery_18416.py --preflight
+          python .github/scripts/test_disk_player_reuse_18417.py --preflight
           python .github/scripts/test_disk_first_return_18417.py --preflight
           python .github/scripts/test_permanent_sale_offers_18417.py --preflight
           python .github/scripts/test_publisher_version_18417.py
@@ -249,6 +250,7 @@ jobs:
             'test_badges_world_cup_18415.py',
             'test_sync_recovery_18416.py',
             'test_disk_first_return_18417.py',
+            'test_disk_player_reuse_18417.py',
             'test_permanent_sale_offers_18417.py'
           )
           foreach ($test in $tests) {
