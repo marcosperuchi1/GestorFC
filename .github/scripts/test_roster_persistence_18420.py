@@ -3,12 +3,14 @@ from pathlib import Path
 import sys,hashlib,json,shutil
 from roster_persistence_18420 import patch_core,CORE_MARK,UI_MARK
 from fix_player_roster_updates_18418 import patch as patch18418
+from normalize_laterals_18420 import core_patch as patchLaterals
 from manual_transfers_18419 import patch_core as patch18419
 from playwright.sync_api import sync_playwright
 
 JS=r"""
 ()=>{
  const C=window.FutBRRosterSyncCore,assert=(v,m)=>{if(!v)throw Error(m||'Assertion failed')};
+ assert(['LD','LE','LB','RB','LAT','RWB','LWB'].every(x=>C.canonicalPosition(x)==='LAT'),'Canonical LAT missing');
  const legacyNative={overrides:{a:{players:[{name:'Stale bundled athlete'}]},b:{players:[{name:'Independent edit',editorOvr:77}]}},meta:{generation:0,history:[]}};
  const origin={players:[{name:'Preserved other player'}],removedCanonicalKeys:['name:correct transfer'],futbrSync:{authoritative:true,revision:5}},target={players:[{name:'Correct Transfer',editorOvr:83,skillOverride:{pace:93}}],futbrSync:{authoritative:true,revision:5}};
  const web={overrides:{a:origin,c:target},meta:{generation:1,history:[{type:'manual-transfer'}]},undo:{generation:1,before:{a:null,c:null},after:{a:C.fingerprint(origin),c:C.fingerprint(target)}}};
@@ -86,7 +88,10 @@ def actual(root,full,browser):
   if u.hostname=='localhost' and req.request.resource_type=='document':
    body=html
    if native:body=body.replace('window.FutBRDesktop=api;','window.FutBRDesktop=window.__fbrNative18420;',1)
-   if version!='18.420.0':body=body.replace("const EDITION='18.420.0';","const EDITION='"+version+"';",1).replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
+   if version!='18.420.0':
+    assert body.count("const EDITION='18.420.0';")==1
+    assert body.count("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';")==1
+    body=body.replace("const EDITION='18.420.0';","const EDITION='"+version+"';",1).replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
    req.fulfill(status=200,content_type='text/html; charset=utf-8',body=body);return
   if u.hostname=='localhost' and unquote(u.path).startswith('/assets/'):
    asset=(root/'src'/unquote(u.path).lstrip('/')).resolve()
@@ -128,6 +133,8 @@ def actual(root,full,browser):
   for key in ('target','diskTarget','workerTarget'):assert names(reload[key])=={sig},reload
   for key in ('origin','diskOrigin','workerOrigin'):assert not reload[key],reload
   assert reload['target'][0]['editorOvr']==82 and reload['target'][0]['skillOverride']['pace']==91
+  # Check the actual runtime after all historical scripts and load handlers.
+  page.wait_for_function("(version)=>document.readyState==='complete'&&window.GestorFC?.version===version&&window.GestorFC?.visualVersion===version",arg=version,timeout=20000)
   assert page.evaluate("()=>window.GestorFC.version")==version
   assert page.evaluate("()=>window.__fbr18420.verifyPackagedPriority('t0')")
   bundle=page.evaluate("()=>window.__fbr18420.bundle()");assert bundle['schemaVersion']==1 and bundle['meta']['generation']>=1 and bundle['undo'],bundle
@@ -144,7 +151,7 @@ def actual(root,full,browser):
 def main():
  pre=sys.argv[1]=='--preflight';root=None if pre else Path(sys.argv[1]).resolve()
  if pre:
-  source=patch_core(patch18419(patch18418(Path(__file__).with_name('fixture_roster_18418.js').read_text(encoding='utf8'),fixture=True)))
+  source=patchLaterals(patch_core(patch18419(patch18418(Path(__file__).with_name('fixture_roster_18418.js').read_text(encoding='utf8'),fixture=True))))
  else:
   source=(root/'src/index.html').read_text(encoding='utf8');assert source.count(CORE_MARK)==source.count(UI_MARK)==1
  with sync_playwright() as pw:

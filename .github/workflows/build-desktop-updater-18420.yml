@@ -240,6 +240,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw '18.419 version and updater trust verification failed' }
           python .github/scripts/roster_persistence_18420.py "$env:FUTBR_PROJECT"
           if ($LASTEXITCODE -ne 0) { throw '18.420 roster persistence patch failed' }
+          python .github/scripts/normalize_laterals_18420.py "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw '18.420 uniform lateral patch failed' }
           python .github/scripts/set_desktop_version_18420.py "$env:FUTBR_PROJECT"
           if ($LASTEXITCODE -ne 0) { throw '18.420 version and updater trust verification failed' }
       - name: Re-run all inherited final-source gates and new league regressions
@@ -273,6 +275,7 @@ jobs:
             'test_permanent_sale_offers_18417.py',
             'test_player_roster_updates_18418.py',
             'test_manual_transfers_18419.py',
+            'test_laterals_18420.py',
             'test_roster_persistence_18420.py'
           )
           foreach ($test in $tests) {
