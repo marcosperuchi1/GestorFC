@@ -6,6 +6,7 @@ from fix_player_roster_updates_18418 import patch as patch18418
 from normalize_laterals_18420 import core_patch as patchLaterals
 from manual_transfers_18419 import patch_core as patch18419
 from playwright.sync_api import sync_playwright
+from set_desktop_version_18420 import set_runtime_version
 
 JS=r"""
 ()=>{
@@ -134,7 +135,10 @@ def actual(root,full,browser):
   for key in ('origin','diskOrigin','workerOrigin'):assert not reload[key],reload
   assert reload['target'][0]['editorOvr']==82 and reload['target'][0]['skillOverride']['pace']==91
   # Check the actual runtime after all historical scripts and load handlers.
-  page.wait_for_function("(version)=>document.readyState==='complete'&&window.GestorFC?.version===version&&window.GestorFC?.visualVersion===version",arg=version,timeout=20000)
+  try:page.wait_for_function("(version)=>document.readyState==='complete'&&window.GestorFC?.version===version&&window.GestorFC?.visualVersion===version",arg=version,timeout=20000)
+  except Exception:
+   print('Runtime version diagnostics:',page.evaluate("()=>({runtime:window.GestorFC?.version,visual:window.GestorFC?.visualVersion,edition:document.documentElement.dataset.futbrBuildEdition,ready:document.readyState})"),flush=True)
+   raise
   assert page.evaluate("()=>window.GestorFC.version")==version
   assert page.evaluate("()=>window.__fbr18420.verifyPackagedPriority('t0')")
   bundle=page.evaluate("()=>window.__fbr18420.bundle()");assert bundle['schemaVersion']==1 and bundle['meta']['generation']>=1 and bundle['undo'],bundle
@@ -148,6 +152,28 @@ def actual(root,full,browser):
   role('free');open_ui();expect(page.locator('#fbrsync-root')).to_have_count(0)
   return {'premiumUpdateAndManual':True,'authorOnlyImportAndTemplate':True,'freeBlocked':True,'legacyIndexedDBMigratedToNative':True,'versionChangePreservedRoster':True,'packagedBaseCannotOverride':True,'nativeCheckpointFailurePreserved':True,'nativeUndoAndReload':True}
  finally:page.close()
+def check_runtime_version(browser):
+ # Reproduce the earlier version assertion failure with actual script ordering:
+ # historical synchronous and DOM/load handlers must not replace the new label.
+ fixture="""<!doctype html><html><head></head><body>
+ <script>window.GestorFC={};window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';</script>
+ <script>
+ const change=()=>{window.GestorFC.version='18.155';window.GestorFC.visualVersion='18.155';};
+ change();document.addEventListener('DOMContentLoaded',change,{once:true});window.addEventListener('load',change,{once:true});
+ </script>
+ <script type="application/json">{"data":"not an executable script"}</script></body></html>"""
+ patched=set_runtime_version(fixture)
+ assert patched.count('<script')==fixture.count('<script')
+ for version in ('18.420.0','18.421.0'):
+  doc=patched.replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
+  page=browser.new_page()
+  try:
+   page.set_content(doc,wait_until='load')
+   observed=page.evaluate("()=>({runtime:window.GestorFC.version,visual:window.GestorFC.visualVersion,marker:document.documentElement.dataset.futbrBuildEdition})")
+   assert observed=={'runtime':version,'visual':version,'marker':version},observed
+  finally:page.close()
+ print('Runtime version ordering regression approved for original and simulated updated version.',flush=True)
+
 def main():
  pre=sys.argv[1]=='--preflight';root=None if pre else Path(sys.argv[1]).resolve()
  if pre:
@@ -157,8 +183,10 @@ def main():
  with sync_playwright() as pw:
   executable=None if Path(pw.chromium.executable_path).exists() else shutil.which('chromium') or shutil.which('chromium-browser')
   browser=pw.chromium.launch(headless=True,args=['--disable-dev-shm-usage','--no-sandbox'],**({'executable_path':executable} if executable else {}))
+  check_runtime_version(browser)
   page=browser.new_page();page.add_script_tag(content=core_source(source));report=page.evaluate(JS);page.close()
   if root:report.update(actual(root,source,browser));report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest();(root/'roster-persistence-18420-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
   browser.close()
  print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
+

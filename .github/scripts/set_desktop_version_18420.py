@@ -12,6 +12,38 @@ def signer_id(encoded):
  if len(decoded)!=42:raise RuntimeError('Malformed Minisign public key')
  return decoded[2:10]
 
+def set_runtime_version(html):
+ # The original bridge is inside the main game script. Some older metadata
+ # scripts which run later still assign their historical version number.
+ # Capture the intended build there, then restore it at the end of the final
+ # existing executable script. No extra script tag is introduced.
+ old="window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';"
+ new="window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';"
+ if html.count(old)!=1:raise RuntimeError('Expected updater version bridge once')
+ html=html.replace(old,new+"document.documentElement.dataset.futbrBuildEdition=window.GestorFC.version;",1)
+ matches=list(re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>',html,re.IGNORECASE|re.DOTALL))
+ executable=[]
+ for m in matches:
+  attrs=m.group(1)
+  if re.search(r'\bsrc\s*=',attrs,re.I):continue
+  t=re.search(r'\btype\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))',attrs,re.I)
+  typ=next((v for v in t.groups() if v is not None),'').lower() if t else ''
+  if typ in ('','text/javascript','application/javascript','text/ecmascript','application/ecmascript'):executable.append(m)
+ if not executable:raise RuntimeError('No final executable script for runtime version')
+ last=executable[-1]
+ if last.end(2)<html.index(new):raise RuntimeError('Final runtime script unexpectedly precedes updater bridge')
+ restore=r"""
+;(()=>{
+ const edition=document.documentElement.dataset.futbrBuildEdition;
+ if(!edition)return;
+ const restoreEdition=()=>{if(window.GestorFC){window.GestorFC.version=edition;window.GestorFC.visualVersion=edition;}};
+ restoreEdition();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreEdition,{once:true});
+ window.addEventListener('load',restoreEdition,{once:true});
+})();
+"""
+ return html[:last.end(2)]+restore+html[last.end(2):]
+
 def main():
  if len(sys.argv)!=2:raise SystemExit('usage: set_desktop_version_18420.py <prepared-project>')
  root=Path(sys.argv[1]).resolve()
@@ -37,10 +69,7 @@ def main():
  if html.count("const EDITION='18.419.0';")!=1:
   raise RuntimeError('Expected edition label of 18.419')
  html=html.replace("const EDITION='18.419.0';","const EDITION='18.420.0';",1)
- old="window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';"
- new="window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';"
- if html.count(old)!=1:raise RuntimeError('Expected updater version bridge once')
- html=html.replace(old,new+";{const version=window.GestorFC.version;const restore=()=>{if(window.GestorFC){window.GestorFC.version=version;window.GestorFC.visualVersion=version;}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});window.addEventListener('load',restore,{once:true});}",1)
+ html=set_runtime_version(html)
  cfg['version']=VERSION
  src.write_text(html,encoding='utf-8')
  cfgfile.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -51,3 +80,4 @@ def main():
  print(json.dumps(report,ensure_ascii=False))
 
 if __name__=='__main__':main()
+

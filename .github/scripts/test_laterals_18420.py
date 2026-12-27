@@ -1,7 +1,7 @@
 """Regression of the actual engine/worker source, roster codec and transfer core."""
 from pathlib import Path
 import sys,subprocess,tempfile,json,hashlib
-from normalize_laterals_18420 import MARK
+from normalize_laterals_18420 import MARK,decoder_patch
 
 JS=r"""
 const A=require('node:assert/strict'),E=require('./engine.cjs'),C=require('./core.cjs');
@@ -42,8 +42,8 @@ const xi=E.chooseLineup(s,team).lineup;
 A(Array.isArray(xi));A.equal(new Set(xi).size,11);const lat=E.LAYOUTS['4-3-3'].map((v,i)=>v[0]==='LAT'?xi[i]:null).filter(Boolean);
 A.deepEqual(new Set(lat),new Set([p.id,q.id]));
 const {decode,display}=require('./decoder.cjs');
-const row=decode({_p:[['Player', 'LD',24,'BRA',81,0,'','','',null,null,null,{naturalPosition:'LE',secondaryPositions:['RB','MD'],custom:{a:5}}]]}).players[0];
-A.equal(row.pos,'LAT');A.equal(row.naturalPosition,'LAT');A.deepEqual(row.secondaryPositions,['MD']);A.equal(row.custom.a,5);
+const row=decode({_p:[['Player','LD',24,'BRA',81,0,'','','fixture',null,null,null,{naturalPosition:'LE',secondaryPositions:['RB','MD'],custom:{a:5}}, {game:'fixture',ovr:81},2,94]]}).players[0];
+A.equal(row.pos,'LAT');A.equal(row.naturalPosition,'LAT');A.deepEqual(row.secondaryPositions,['MD']);A.equal(row.custom.a,5);A.equal(row.prebuiltSquad,'youth');A.equal(row.potential,94);A.equal(row.identityKey,'fixture');A.equal(row.ratingRef.ovr,81);
 for(const v of roles)A.equal(display({pos:v,naturalPosition:'LE',real:false}),'LAT');
 const original={name:'Fixture Verified Fullback',dob:'2000-01-01',pos:'LE',naturalPosition:'LD',secondaryPositions:['LE','MD'],natCode:'BRA',editorOvr:89,real:true,identityKey:'wikidata:Q123456789',skillOverride:{pace:87}};
 const clubs=[{id:'a',name:'Club A',country:'bra'},{id:'b',name:'Club B',country:'bra'}];
@@ -56,7 +56,43 @@ A.equal(feed.rosters[0].players[0].pos,'LAT');A.equal(C.canonicalPosition('LE'),
 console.log(JSON.stringify({ok:true,version:'18.420.0',legacyAliases:true,bothSidesFullFit:true,sameRoleQuality:true,formationGeometry:true,manualDrag:true,automaticLineup:true,generatedPlayers:true,oldSaveMigration:true,compactRosterDecoder:true,profileDisplay:true,manualTransfer:true,importedTransfer:true,otherPositionsPreserved:true}));
 """
 
+
+# Fixtures use the actual historical decoder and consolidated V2 decoder
+# shapes. The V2 regression previously escaped the lightweight preflight.
+DECODER_V1="function v310DecodeCompactRoster(r){\n if(!r||typeof r!=='object')return r;const x={...r},A=x._p||[];delete x._p;\n x.players=A.map(v=>{const p={name:v[0],pos:v[1],age:v[2],natCode:v[3],editorOvr:v[4]},f=v[5]||0;if(f&1)p.positionEstimated=true;if(f&2)p.ageEstimated=true;if(f&4)p.ovrEstimated=true;if(v[6])p.dob=v[6];if(v[7])p.providerId=v[7];if(v[8])p.identityKey=v[8];if(v[13])p.ratingRef=v[13];else if(v[9]!=null){const q={game:'efootball27',source:V310_ROSTER_SOURCES[v[9]]||'',ovr:v[10]};if(v[11])q.average=true;p.ratingRef=q}if(v[12])Object.assign(p,v[12]);return p});return x;\n}"
+DECODER_V2="function v310DecodeCompactRoster(r){\n if(!r||typeof r!=='object')return r;const x={...r},A=x._p||[];delete x._p;\n x.players=A.map(v=>{const p={name:v[0],pos:v[1],age:v[2],natCode:v[3],editorOvr:v[4]},f=v[5]||0;if(f&1)p.positionEstimated=true;if(f&2)p.ageEstimated=true;if(f&4)p.ovrEstimated=true;if(v[6])p.dob=v[6];if(v[7])p.providerId=v[7];if(v[8])p.identityKey=v[8];if(v[13])p.ratingRef=v[13];else if(v[9]!=null){const q={game:'efootball27',source:V310_ROSTER_SOURCES[v[9]]||'',ovr:v[10]};if(v[11])q.average=true;p.ratingRef=q}if(v[12])Object.assign(p,v[12]);if(v[14])p.prebuiltSquad=({2:'youth',3:'reserve',4:'free'})[Number(v[14])]||'senior';if(v[15]!=null)p.potential=Number(v[15]);return p});return x;\n}"
+
+DECODER_CHECK=r"""
+const A=require('node:assert/strict');
+const row=['Fixture fullback','LD',24,'BRA',81,7,'2002-01-02','source-id','identity',null,null,null,{naturalPosition:'LE',secondaryPositions:['LB','MD'],custom:{a:5},star:true},{game:'fixture',ovr:89},2,94];
+for (const [file,v2] of [['./v1.cjs',false],['./v2.cjs',true]]) {
+ const decode=require(file),old=require(file.replace('.cjs','-before.cjs'));
+ const out=decode({_p:[row]}).players[0],baseline=old({_p:[row]}).players[0];
+ A.equal(out.pos,'LAT');A.equal(out.naturalPosition,'LAT');A.deepEqual(out.secondaryPositions,['MD']);
+ const unchanged={...out,pos:baseline.pos,naturalPosition:baseline.naturalPosition,secondaryPositions:baseline.secondaryPositions};
+ A.deepEqual(unchanged,baseline,'Fields other than positions changed');
+ if(v2){A.equal(out.prebuiltSquad,'youth');A.equal(out.potential,94);}
+ A.equal(out.ratingRef.ovr,89);A.equal(out.identityKey,'identity');A.equal(out.custom.a,5);A.equal(out.star,true);
+ const nonlat=[...row];nonlat[1]='ZAG';nonlat[12]={naturalPosition:'ZAG',secondaryPositions:['VOL']};
+ A.deepEqual(decode({_p:[nonlat]}),old({_p:[nonlat]}));
+}
+console.log(JSON.stringify({ok:true,legacyCompactDecoder:true,consolidatedV2Decoder:true,prebuiltSquadAndPotentialPreserved:true}));
+"""
+
+def preflight():
+ with tempfile.TemporaryDirectory() as tmp:
+  d=Path(tmp)
+  for name,decoder in [('v1',DECODER_V1),('v2',DECODER_V2)]:
+   for suffix,code in [('-before',decoder),('',decoder_patch(decoder))]:
+    (d/(name+suffix+'.cjs')).write_text('const V310_ROSTER_SOURCES=[];\n'+code+'\nmodule.exports=v310DecodeCompactRoster;',encoding='utf8')
+  (d/'checks.cjs').write_text(DECODER_CHECK,encoding='utf8')
+  r=subprocess.run(['node',str(d/'checks.cjs')],capture_output=True,text=True,encoding='utf8',timeout=45)
+  if r.returncode:raise RuntimeError(r.stderr[-5000:])
+  print(r.stdout.strip(),flush=True)
+
 def main():
+ preflight()
+ if sys.argv[1]=='--preflight':return
  root=Path(sys.argv[1]).resolve()
  source=(root/'src/index.html').read_text(encoding='utf8') if root.is_dir() else root.read_text(encoding='utf8')
  assert source.count(MARK)==1
@@ -80,3 +116,4 @@ def main():
   if root.is_dir():(root/'laterals-18420-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
   print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

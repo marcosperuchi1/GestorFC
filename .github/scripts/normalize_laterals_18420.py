@@ -66,10 +66,22 @@ def engine_patch(e):
  e=once(e,"p.naturalPosition='LD';\n        p.secondaryPositions=['LE','MD'];","p.naturalPosition='LAT';\n        p.secondaryPositions=['MD'];")
  # Decode legacy/verified user roster aliases before assigning the engine role.
  e=once(e,".includes(rp.pos)?rp.pos:'MEI',dbOvr=", ".includes(v18420CanonicalPosition(rp.pos))?v18420CanonicalPosition(rp.pos):'MEI',dbOvr=")
+ # Consolidated V2 free agents use a separate seed path. It is present in
+ # current materialized releases; legacy fixtures do not contain this path.
+ original=".includes(rp.pos)?rp.pos:'MEI',base=clamp(Number(rp.editorOvr)||60,35,95)"
+ canonical=".includes(v18420CanonicalPosition(rp.pos))?v18420CanonicalPosition(rp.pos):'MEI',base=clamp(Number(rp.editorOvr)||60,35,95)"
+ if 'const prebuiltFree=Array.isArray(rosterData?.__free__?.players)' in e:e=once(e,original,canonical)
  # Use the existing migration pass (not a new full-world pass every round).
  e=once(e,'function migrate(s){\n    const isNew=', 'function migrate(s){\n    for(const id of s.free||[])v18420NormalizeLateral(s.players[id]);for(const t of s.teams)for(const id of t.proReserve||[])v18420NormalizeLateral(s.players[id]);\n    const isNew=')
  e=once(e,'slotRole,slotCoords,positionFit,roleQuality,','slotRole,slotCoords,positionFit,roleQuality,canonicalPosition:v18420CanonicalPosition,normalizeLateral:v18420NormalizeLateral,')
  return e
+
+def decoder_patch(decoder):
+ # The last return of the per-player map is the same in both V1 and V2.
+ # Limit the change to this function and assert exactly one map/return.
+ decoder=once(decoder,'function v310DecodeCompactRoster(r){','function v310DecodeCompactRoster(r){\n'+CANON)
+ if decoder.count('x.players=A.map(')!=1:raise RuntimeError('Expected exactly one compact roster player map')
+ return once(decoder,'return p});return x;','return v18420NormalizeLateral(p,false)});return x;')
 
 def patch(s):
  if MARK in s:raise RuntimeError('LAT 18.420 already applied')
@@ -78,9 +90,12 @@ def patch(s):
  a=s.index('const Engine = (() => {');b=s.index("if(typeof module!=='undefined'&&module.exports)",a)
  # Engine source is also the source used to create the native simulation worker.
  s=s[:a]+engine_patch(s[a:b])+s[b:]
- # Decoder is extracted independently by the worker; keep helper nested.
- s=once(s,'function v310DecodeCompactRoster(r){','function v310DecodeCompactRoster(r){\n'+CANON)
- s=once(s,'if(v[12])Object.assign(p,v[12]);return p});return x;', 'if(v[12])Object.assign(p,v[12]);return v18420NormalizeLateral(p,false)});return x;')
+ # Only patch the roster decoder itself, independently copied into the worker.
+ # The consolidated V2 catalog decodes v[14] (squad) and v[15] (potential)
+ # after the v[12] metadata, unlike the old decoder. Never match the fields
+ # preceding the terminal callback return; keep all of them verbatim.
+ a=s.index('function v310DecodeCompactRoster(r){');b=s.index('/*V310_BUNDLED_START*/',a)
+ s=s[:a]+decoder_patch(s[a:b])+s[b:]
  s=once(s,'function v5Role(p){return p.real&&p.specificPositionEstimated?p.pos:p.naturalPosition||p.pos;}','function v5Role(p){return E.canonicalPosition(p.pos)===\'LAT\'?\'LAT\':E.canonicalPosition(p.real&&p.specificPositionEstimated?p.pos:p.naturalPosition||p.pos);}')
  s=s.replace('esc(p.naturalPosition&&!p.specificPositionEstimated?p.naturalPosition:p.pos)',"esc(E.canonicalPosition(p.pos)==='LAT'?'LAT':E.canonicalPosition(p.naturalPosition&&!p.specificPositionEstimated?p.naturalPosition:p.pos))")
  # Other source parsers already support English variants; also normalize
@@ -92,14 +107,14 @@ def patch(s):
  s=once(s,"[p.name,p.pos,p.age??'—',p.editorOvr??'—']","[p.name,Core.canonicalPosition(p.pos),p.age??'—',p.editorOvr??'—']")
  # Runtime roster repair and replacement routines can also receive a legacy
  # persisted overlay. No changes to the stored overlay before fingerprinting.
- a=s.index('let state=null,saved=null');head,ui=s[:a],s[a:]
+ a=s.index('let state=null,saved=null');b=s.find('</script>',a);b=len(s) if b<0 else b;head,ui,tail=s[:a],s[a:b],s[b:]
  import re
  ui=re.sub(r'\brp\.pos\b','E.canonicalPosition(rp.pos)',ui)
  ui=ui.replace("includes(rp?.pos)","includes(E.canonicalPosition(rp?.pos))")
  # Preserve raw broad-position values for internal logic, but don't display
  # old historic fullback codes on any roster/player cards.
  ui=ui.replace('${p.pos}','${E.canonicalPosition(p.pos)}').replace('${esc(p.pos)}','${esc(E.canonicalPosition(p.pos))}')
- s=head+ui
+ s=head+ui+tail
  return s
 def main():
  root=Path(sys.argv[1]);path=root/'src/index.html';s=patch(path.read_text(encoding='utf8'))
@@ -107,3 +122,4 @@ def main():
  report={'ok':True,'version':VERSION,'canonicalFullback':True,'geometryPreserved':True,'workerIncluded':True,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
  (root/'laterals-18420-install.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report))
 if __name__=='__main__':main()
+
