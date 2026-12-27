@@ -9,6 +9,7 @@ CORE_MARK='FUTBR_MANUAL_TRANSFERS_18419_CORE'
 UI_MARK='FUTBR_MANUAL_TRANSFERS_18419_UI'
 CORE=r"""
 /* FUTBR_MANUAL_TRANSFERS_18419_CORE */
+const v18419Id=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 function v18419SamePlayer(a,b,ar,br){
  if(a.futbrUid&&a.futbrUid===b.futbrUid)return true;
  const ae=ids(a,ar),be=ids(b,br);
@@ -31,7 +32,7 @@ function manualTransferPlan(adapter,from,to,slot,expected,now=new Date()){
  if(dr.players.some(q=>v18419SamePlayer(p,q,origin,dr)))fail('O jogador já está cadastrado no clube de destino.');
  if(origin.players.length<=11)fail('Mantenha pelo menos 11 jogadores no clube de origem.');
  if(p.pos==='GOL'&&origin.players.filter(q=>q.pos==='GOL').length===1)fail('O clube de origem precisa manter um goleiro.');
- const at=now.toISOString(),releaseId='manual-'+crypto.randomUUID(),revision=Math.max(+now,Number(origin.futbrSync?.revision||0)+1,Number(dr.futbrSync?.revision||0)+1);
+ const at=now.toISOString(),releaseId='manual-'+v18419Id(),revision=Math.max(+now,Number(origin.futbrSync?.revision||0)+1,Number(dr.futbrSync?.revision||0)+1);
  const after=clone(p);
  if(Object.hasOwn(after,'clubId'))after.clubId=to;
  after.realMembership={status:'current',confirmed:false,type:'manual',clubId:to,effectiveDate:at.slice(0,10)};
@@ -79,7 +80,7 @@ function importedTransferFeed(input,clubs,now=new Date()){
   if(x.type==='loan')p.membership.parentClubId=src.id;
   rosters.get(key).players.push(p);
  }
- const feed={schemaVersion:1,releaseId:'import-'+crypto.randomUUID(),revision:+now,asOf:today,publishedAt:at,expiresAt:new Date(+now+86400000).toISOString(),sources:[...sources.values()],clubs:[...described.values()],rosters:[...rosters.values()],coaches:[],warnings:[]};
+ const feed={schemaVersion:1,releaseId:'import-'+v18419Id(),revision:+now,asOf:today,publishedAt:at,expiresAt:new Date(+now+86400000).toISOString(),sources:[...sources.values()],clubs:[...described.values()],rosters:[...rosters.values()],coaches:[],warnings:[]};
  return validate(feed,now);
 }
 """
