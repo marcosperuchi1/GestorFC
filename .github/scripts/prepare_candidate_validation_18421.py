@@ -16,9 +16,9 @@ replace("expected=verify_preview_script_survivors(source,preview_install.get('sc
 old="window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';"
 replace(old,old.replace('18.420.0','18.421.0'))
 anchor=' scripts,skipped=extract_executable_scripts(source)'
-fields=('ok','identicalChunkBoundariesAndHashes','allHistoryAndPlayerFieldsPreserved','unchangedShardsReused','previousDataSurvivesFailure','packedOncePerChangedPlayer','packedDecodeEquivalent','paletteChangesNeverStale','paletteResultIsolated','exactOptimizationInventoryVerified')
+fields=('ok','identicalChunkBoundariesAndHashes','allHistoryAndPlayerFieldsPreserved','unchangedShardsReused','previousDataSurvivesFailure','packedOncePerChangedPlayer','packedDecodeEquivalent','paletteChangesNeverStale','paletteResultIsolated','palettePriorityPreserved','exactOptimizationInventoryVerified')
 required="  for name in ('runtime-optimization-18421-install.json','desktop-version-18421-install.json'):\n   report=json.loads((root/name).read_text(encoding='utf8'))\n   if report.get('ok') is not True or report.get('version')!='18.421.0':raise RuntimeError('18.421 install missing: '+name)\n"
-required+="  if json.loads((root/'runtime-optimization-18421-install.json').read_text(encoding='utf8')).get('exactOptimizationInventoryVerified') is not True:raise RuntimeError('18.421 authorized executable edits were not verified')\n"
+required+="  if not all(json.loads((root/'runtime-optimization-18421-install.json').read_text(encoding='utf8')).get(k) is True for k in ('exactOptimizationInventoryVerified','paletteAuthorityPreserved')):raise RuntimeError('18.421 authorized executable edits were not verified')\n"
 required+="  if source.count('FUTBR_RUNTIME_OPTIMIZATION_18421')!=1:raise RuntimeError('Missing optimization')\n"
 required+="  report=json.loads((root/'runtime-optimization-18421-tests.json').read_text(encoding='utf8'))\n  if report.get('version')!='18.421.0' or not all(report.get(x) is True for x in "+repr(fields)+"):raise RuntimeError('18.421 preservation regression failed')\n"
 replace(anchor,required+anchor)

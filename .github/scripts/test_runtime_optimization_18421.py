@@ -5,7 +5,7 @@ import hashlib, json, subprocess, tempfile, sys
 from test_disk_player_reuse_18417 import preflight_ui,player_codec,codec_from_source,slice_code
 from fix_save_memory_runtime_18373 import ARCHIVE_CODEC
 from optimize_runtime_18421 import (writer_patch,unpacker_patch,OLD_ENCODE,NEW_ENCODE,
- OLD_PALETTE,NEW_PALETTE,MARK,patch,verify_optimized_inventory)
+ OLD_PALETTE,NEW_PALETTE,ORIGINAL_NORMALIZE,MARK,patch,verify_optimized_inventory)
 from fix_career_start_preview_18394 import audit_preview_script_retirement,verify_preview_script_survivors,RETIRED_ID
 
 HEADER=r"""
@@ -41,14 +41,49 @@ def writer_factory(name,runtime,codec):
  }
  """
 
-def palette_factory(name,palette):
+# All precedence layers in the published 18.420, not a simplified resolver.
+EXPLICIT="function explicit(t){return asPalette(manual[t?.id])||asPalette(t?.manualPalette18152);}"
+AUTHORITY="function authoritative(t){return explicit(t)||asPalette(V18414_CLUB_PALETTES[t?.id])||asPalette(V18399_IDENTITY_PALETTES[t?.id]?.name===t?.name?V18399_IDENTITY_PALETTES[t.id].p:null)||asPalette(V18398_CLUB_PALETTES[t?.id])||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);}"
+MAP_NAMES=('V18414_CLUB_PALETTES','V18399_IDENTITY_PALETTES','V18398_CLUB_PALETTES')
+NACIONAL=['#102b70','#ffffff','#15234d']
+
+def palette_context(source=None):
+ maps={name:{} for name in MAP_NAMES}
+ maps['V18398_CLUB_PALETTES']=json.loads(Path(__file__).with_name('club_palettes_18398.json').read_text(encoding='utf8'))
+ assert len(maps['V18398_CLUB_PALETTES'])==60 and maps['V18398_CLUB_PALETTES']['v18397_bra_nacional_am']==NACIONAL
+ authority=EXPLICIT+'\n'+AUTHORITY
+ if source is not None:
+  original=patch(source,reverse=True)
+  def line(s,key):
+   assert s.count(key)==1,key
+   at=s.index(key);return s[at:s.index('\n',at)]
+  # Verify the *actual* resolver remains identical to the published code.
+  for key in ('function explicit(t){','function authoritative(t){'):
+   assert line(source,key)==line(original,key)
+  authority=line(source,'function explicit(t){')+'\n'+line(source,'function authoritative(t){')
+  assert all(name in authority for name in MAP_NAMES),authority
+  assert ORIGINAL_NORMALIZE in source and ORIGINAL_NORMALIZE in original
+  for name in MAP_NAMES:
+   key='const '+name+'='
+   assert source.count(key)==1,key
+   value,_=json.JSONDecoder().raw_decode(source[source.index(key)+len(key):])
+   maps[name]=value
+  assert maps['V18398_CLUB_PALETTES']['v18397_bra_nacional_am']==NACIONAL
+ # One overlap tests the complete priority, including the old identity guard.
+ maps['V18414_CLUB_PALETTES']['fixture-priority']=['#141414','#ffffff','#141415']
+ maps['V18399_IDENTITY_PALETTES']['fixture-priority']={'name':'Fixture priority','p':['#393939','#ffffff','#393940']}
+ maps['V18398_CLUB_PALETTES']['fixture-priority']=['#383838','#ffffff','#383839']
+ return authority,maps
+
+def palette_factory(name,palette,authority,maps):
+ declarations='\n'.join('const '+key+'='+json.dumps(value,ensure_ascii=False,separators=(',',':'))+';' for key,value in maps.items())
  return 'function '+name+'(){\n'+r"""
  let validations=0;
- const manual={},dynamic={},AUTO={a:{p:['#AABBCC','#112233','#112244']}};
- const asPalette=p=>Array.isArray(p)&&p.length===3&&p.every(c=>{validations++;return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);})?p.map(c=>c.toLowerCase()):null;
- const authoritative=t=>asPalette(manual[t?.id])||asPalette(t?.manualPalette18152)||asPalette(dynamic[t?.id]?.p)||asPalette(AUTO[t?.id]?.p);
- """+palette+r"""
- return {normalize,manual,dynamic,AUTO,counts:()=>validations};
+ const P={valid:c=>{validations++;return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);}};
+ const manual={},dynamic={},AUTO={a:{p:['#AABBCC','#112233','#112244']},'fixture-priority':{p:['#777777','#ffffff','#777778']}};
+ """+declarations+'\n'+palette+'\n'+authority+'\n'+ORIGINAL_NORMALIZE+r"""
+ return {normalize,manual,dynamic,AUTO,counts:()=>validations,
+ maps:{p14:V18414_CLUB_PALETTES,p99:V18399_IDENTITY_PALETTES,p98:V18398_CLUB_PALETTES}};
  }
  """
 
@@ -88,7 +123,7 @@ TEST=r"""
  await A.rejects(now.write('failure','players',data.players,original,()=>{}),/injected write error/);
  for(const [k,v] of snapshot)A.deepEqual(now.disk.get(k),v); // previous shards unchanged
  const a=oldPal(),b=newPal(),teamsA=[],teamsB=[];
- for(let i=0;i<2500;i++){teamsA.push({id:'a',color:'#000000',palette:['#ffffff','#ffffff','#ffffff']});teamsB.push(structuredClone(teamsA.at(-1)));}
+ for(let i=0;i<2500;i++){teamsA.push({id:'a',name:'Fixture A',color:'#000000',palette:['#ffffff','#ffffff','#ffffff']});teamsB.push(structuredClone(teamsA.at(-1)));}
  for(let turn=0;turn<20;turn++)for(let i=0;i<teamsA.length;i++){
   A.deepEqual(b.normalize(teamsB[i]),a.normalize(teamsA[i]));A.deepEqual(teamsB[i],teamsA[i]);
  }
@@ -100,14 +135,46 @@ TEST=r"""
  b.normalize(teamsB[0])[0]='#000000';A.equal(b.normalize(teamsB[0])[0],'#12aabb');
  for(const p of [a,b])p.manual.a[1]='bad';
  A.deepEqual(b.normalize(teamsB[0]),a.normalize(teamsA[0]));A.deepEqual(teamsB[0],teamsA[0]);
- console.log(JSON.stringify({ok:true,version:'18.421.0',identicalChunkBoundariesAndHashes:true,allHistoryAndPlayerFieldsPreserved:true,unchangedShardsReused:true,previousDataSurvivesFailure:true,packedOncePerChangedPlayer:true,packedDecodeEquivalent:true,paletteChangesNeverStale:true,paletteResultIsolated:true,fixturePlayers:rows.length,playerPackingCallsBefore:rows.length*2,playerPackingCallsAfter:rows.length,paletteValidationCallsBefore:rawBefore,paletteValidationCallsAfter:rawAfter,previousWriterMs:Math.round(oldMs),optimizedWriterMs:Math.round(newMs)}));
+ // Reproduce the actual failing inherited test: corrected club identity and
+ // legacy fallback color must both be normalized to the curated palette.
+ const nacional={id:'v18397_bra_nacional_am',name:'Nacional-AM',color:'#56738b',clubPalette:['#56738b','#56738b','#56738b']};
+ const n1=structuredClone(nacional),n2=structuredClone(nacional);
+ A.deepEqual(a.normalize(n1),['#102b70','#ffffff','#15234d']);
+ A.deepEqual(b.normalize(n2),['#102b70','#ffffff','#15234d']);A.deepEqual(n1,n2);A.equal(n2.color,'#102b70');
+ const ids=new Set([...Object.keys(a.maps.p14),...Object.keys(a.maps.p99),...Object.keys(a.maps.p98)]);
+ for(const id of ids){
+  const x={id,name:a.maps.p99[id]?.name||'Known club '+id,color:'#56738b',clubPalette:['#56738b','#56738b','#56738b']},y=structuredClone(x);
+  A.deepEqual(b.normalize(y),a.normalize(x),id+' priority mismatch');A.deepEqual(y,x);
+ }
+ const id='fixture-priority',ta={id,name:'Fixture priority',color:'#000000'},tb=structuredClone(ta);
+ const both=expected=>{A.deepEqual(a.normalize(ta),expected);A.deepEqual(b.normalize(tb),expected);A.deepEqual(ta,tb);};
+ for(const p of [a,b]){p.dynamic[id]={p:['#666666','#ffffff','#666667']};p.manual[id]=['#111111','#ffffff','#111112'];}
+ both(['#111111','#ffffff','#111112']);
+ for(const p of [a,b])delete p.manual[id];
+ ta.manualPalette18152=tb.manualPalette18152=['#222222','#ffffff','#222223'];
+ both(['#222222','#ffffff','#222223']);delete ta.manualPalette18152;delete tb.manualPalette18152;
+ both(['#141414','#ffffff','#141415']);
+ for(const p of [a,b])delete p.maps.p14[id];
+ both(['#393939','#ffffff','#393940']);ta.name=tb.name='Other identity';
+ both(['#383838','#ffffff','#383839']);
+ for(const p of [a,b])delete p.maps.p98[id];
+ both(['#666666','#ffffff','#666667']);
+ for(const p of [a,b])delete p.dynamic[id];
+ both(['#777777','#ffffff','#777778']);
+ // Mutating a cached palette in place must invalidate the cache.
+ for(const p of [a,b])p.AUTO[id].p[0]='#888888';
+ both(['#888888','#ffffff','#777778']);
+ // Every consumer receives fresh arrays, including authoritative lookups.
+ b.normalize(tb)[0]='#000000';both(['#888888','#ffffff','#777778']);
+
+ console.log(JSON.stringify({ok:true,version:'18.421.0',identicalChunkBoundariesAndHashes:true,allHistoryAndPlayerFieldsPreserved:true,unchangedShardsReused:true,previousDataSurvivesFailure:true,packedOncePerChangedPlayer:true,packedDecodeEquivalent:true,paletteChangesNeverStale:true,paletteResultIsolated:true,palettePriorityPreserved:true,verifiedCuratedClubs:ids.size,fixturePlayers:rows.length,playerPackingCallsBefore:rows.length*2,playerPackingCallsAfter:rows.length,paletteValidationCallsBefore:rawBefore,paletteValidationCallsAfter:rawAfter,previousWriterMs:Math.round(oldMs),optimizedWriterMs:Math.round(newMs)}));
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
 def check_executable_inventory():
  # Use the actual predecessor codec and writer in separate scopes, just as
  # the materialized game does. Preserve the exact original 129 -> 128
  # inventory; deliberately modify the approved detached storage script.
- main="<script>let state=null,saved=null;const EDITION='18.420.0';window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';\n/* FUTBR_DISK_FIRST_RETURN_18417 FUTBR_PLAYER_CHECKPOINT_REUSE_18373 FUTBR_ROSTER_PERSISTENCE_18420_UI FUTBR_LATERALS_18420 */\n"+OLD_PALETTE+"</script>"
+ main="<script>let state=null,saved=null;const EDITION='18.420.0';window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';\n/* FUTBR_DISK_FIRST_RETURN_18417 FUTBR_PLAYER_CHECKPOINT_REUSE_18373 FUTBR_ROSTER_PERSISTENCE_18420_UI FUTBR_LATERALS_18420 */\n"+OLD_PALETTE+"\n"+ORIGINAL_NORMALIZE+"</script>"
  ui='<script id="storage-ui">'+player_codec('v18191u')+'\n'+preflight_ui()+'</script>'
  worker='<script id="storage-worker">'+player_codec('v18191w')+'</script>'
  migration='<script id="storage-migration">'+player_codec('v18191m')+'</script>'
@@ -149,18 +216,20 @@ def main():
  old,new=unpacker_patch('v18191u')
  if pre:
   revised=writer_patch(runtime);new_codec=codec.replace(OLD_ENCODE,NEW_ENCODE).replace(old,new);palette=NEW_PALETTE
+  authority,maps=palette_context()
  else:
   source=(root/'src/index.html').read_text(encoding='utf8');assert source.count(MARK)==1
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
   assert verify_optimized_inventory(source,audit)==128
   revised=slice_code(source,'/* FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','/* FUTBR_SAVE_MEMORY_RUNTIME_18373_END */')
   new_codec=codec_from_source(source,'v18191u')
-  assert NEW_PALETTE in source;palette=NEW_PALETTE
+  assert NEW_PALETTE in source and OLD_PALETTE not in source;palette=NEW_PALETTE
+  authority,maps=palette_context(source)
   assert NEW_ENCODE in new_codec and new in new_codec
   for prefix in ('v18191w','v18191m'):
    assert unpacker_patch(prefix)[1] in source
  with tempfile.TemporaryDirectory() as d:
-  p=Path(d)/'validate.cjs';p.write_text(HEADER+'\n'+ARCHIVE_CODEC+'\n'+writer_factory('previousWriter',runtime,codec)+'\n'+writer_factory('candidateWriter',revised,new_codec)+'\n'+palette_factory('oldPal',OLD_PALETTE)+'\n'+palette_factory('newPal',palette)+'\n'+TEST,encoding='utf8')
+  p=Path(d)/'validate.cjs';p.write_text(HEADER+'\n'+ARCHIVE_CODEC+'\n'+writer_factory('previousWriter',runtime,codec)+'\n'+writer_factory('candidateWriter',revised,new_codec)+'\n'+palette_factory('oldPal',OLD_PALETTE,authority,maps)+'\n'+palette_factory('newPal',palette,authority,maps)+'\n'+TEST,encoding='utf8')
   result=subprocess.run(['node','--max-old-space-size=768',str(p)],capture_output=True,text=True,encoding='utf8',timeout=180)
   if result.returncode:raise RuntimeError(result.stderr[-7000:])
   report=json.loads(result.stdout.strip().splitlines()[-1])

@@ -30,36 +30,36 @@ OLD_HASH="const at=index++,hash=await fingerprint(key==='players'?raw.map(([id,p
 NEW_HASH="const at=index++,packed=key==='players'?raw.map(([id,p])=>v18191uPackPlayer(p,id)):null,hash=await fingerprint(packed||raw);hashes.push(hash);"
 OLD_ENCODE="async function v18191uEncodePlayerChunk(rows){const packed=rows.map(([id,p])=>v18191uPackPlayer(p,id)),text=JSON.stringify(packed);"
 NEW_ENCODE="async function v18191uEncodePlayerChunk(rows,prepared18421=null){const packed=prepared18421||rows.map(([id,p])=>v18191uPackPlayer(p,id)),text=JSON.stringify(packed);"
-OLD_PALETTE="""function normalize(t){
+# Keep normalize() and the ENTIRE authoritative(t) chain byte-for-byte.
+# Cache only its pure hex-array validator, which is initialized before all
+# consumers (including the stored manual palette validation on startup).
+OLD_PALETTE="const asPalette=p=>Array.isArray(p)&&p.length===3&&p.every(P.valid)?p.map(c=>c.toLowerCase()):null;"
+NEW_PALETTE="""// Cache values of ordinary dense palette arrays, never team identity or precedence.
+const v18421PaletteCache=new WeakMap();
+const v18421BasePalette=p=>Array.isArray(p)&&p.length===3&&p.every(P.valid)?p.map(c=>c.toLowerCase()):null;
+const asPalette=p=>{
+ if(!Array.isArray(p)||p.length!==3||Object.getPrototypeOf(p)!==Array.prototype||
+    !Object.hasOwn(p,0)||!Object.hasOwn(p,1)||!Object.hasOwn(p,2)||
+    p.every!==Array.prototype.every||p.map!==Array.prototype.map)return v18421BasePalette(p);
+ const a=p[0],b=p[1],c=p[2],validator=P.valid;
+ if(typeof a!=='string'||typeof b!=='string'||typeof c!=='string')return v18421BasePalette(p);
+ const old=v18421PaletteCache.get(p);
+ if(old&&a===old.a&&b===old.b&&c===old.c&&validator===old.validator)return old.result.slice();
+ const result=v18421BasePalette(p);
+ if(result)v18421PaletteCache.set(p,{a,b,c,validator,result:result.slice()});
+ else v18421PaletteCache.delete(p);
+ return result;
+};"""
+# This is the published predecessor's original normalize() function; it
+# must not change, including the exact call into the full priority resolver.
+ORIGINAL_NORMALIZE="""function normalize(t){
  const p=authoritative(t);if(!t||!p)return null;
  t.color=p[0];const same=a=>Array.isArray(a)&&a.length===3&&a.every((v,i)=>v===p[i]);
  if(!same(t.clubPalette))t.clubPalette=p.slice();
  for(const k of ['clubPalette1864','palette','colors','__v749Palette'])if(Array.isArray(t[k])&&!same(t[k]))t[k]=p.slice();
  return p;
 }"""
-NEW_PALETTE="""// This is a cache of validated palette values, never of teams or career state.
-const v18421PaletteCache=new WeakMap(),v18421PaletteFields=['clubPalette1864','palette','colors','__v749Palette'];
-function v18421NormalizedPalette(raw){
- if(!Array.isArray(raw)||raw.length!==3||!Object.hasOwn(raw,0)||!Object.hasOwn(raw,1)||!Object.hasOwn(raw,2))return asPalette(raw);
- const old=v18421PaletteCache.get(raw);
- if(old&&raw[0]===old.a&&raw[1]===old.b&&raw[2]===old.c)return old.p;
- const p=asPalette(raw);
- if(p)v18421PaletteCache.set(raw,{a:raw[0],b:raw[1],c:raw[2],p});else v18421PaletteCache.delete(raw);
- return p;
-}
-function v18421SamePalette(a,p){
- if(!Array.isArray(a)||a.length!==3)return false;
- if(Object.hasOwn(a,0)&&Object.hasOwn(a,1)&&Object.hasOwn(a,2))return a[0]===p[0]&&a[1]===p[1]&&a[2]===p[2];
- return a.every((v,i)=>v===p[i]);
-}
-function normalize(t){
- const p=v18421NormalizedPalette(manual[t?.id])||v18421NormalizedPalette(t?.manualPalette18152)||v18421NormalizedPalette(dynamic[t?.id]?.p)||v18421NormalizedPalette(AUTO[t?.id]?.p);
- if(!t||!p)return null;
- t.color=p[0];
- if(!v18421SamePalette(t.clubPalette,p))t.clubPalette=p.slice();
- for(const k of v18421PaletteFields)if(Array.isArray(t[k])&&!v18421SamePalette(t[k],p))t[k]=p.slice();
- return p.slice(); // no caller can mutate the cached palette
-}"""
+
 def once(s,a,b,label):
  n=s.count(a)
  if n!=1:raise RuntimeError(f'18.421 {label}: expected one anchor, got {n}')
@@ -100,6 +100,7 @@ def unpacker_patch(prefix):
 def patch(s,reverse=False):
  for mark in ('FUTBR_DISK_FIRST_RETURN_18417','FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','FUTBR_PLAYER_CHECKPOINT_REUSE_18373','FUTBR_ROSTER_PERSISTENCE_18420_UI','FUTBR_LATERALS_18420'):
   if mark not in s:raise RuntimeError('Missing predecessor '+mark)
+ if s.count(ORIGINAL_NORMALIZE)!=1:raise RuntimeError('Missing unchanged authoritative color normalization')
  edits=[(OLD_ENCODE,NEW_ENCODE,'UI encoder optional prepared block')]
  for prefix in ('v18191u','v18191w','v18191m'):
   old,new=unpacker_patch(prefix)
@@ -153,7 +154,7 @@ def main():
  if patch(s,reverse=True)!=original:raise RuntimeError('Optimization did not preserve the original source on reverse')
  verify_optimized_inventory(s,audit)
  p.write_text(s,encoding='utf8')
- result={'ok':True,'version':VERSION,'packedSaveFormatPreserved':True,'shardBoundariesPreserved':True,'onlyAwaitShardFlush':True,'packChangedPlayersOnce':True,'sparsePackedFieldsOnly':True,'paletteCacheValueChecked':True,'exactOptimizationInventoryVerified':True,'publishedPredecessorSourceSha256':PUBLISHED_PREDECESSOR_SHA256,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
+ result={'ok':True,'version':VERSION,'packedSaveFormatPreserved':True,'shardBoundariesPreserved':True,'onlyAwaitShardFlush':True,'packChangedPlayersOnce':True,'sparsePackedFieldsOnly':True,'paletteCacheValueChecked':True,'paletteAuthorityPreserved':True,'exactOptimizationInventoryVerified':True,'publishedPredecessorSourceSha256':PUBLISHED_PREDECESSOR_SHA256,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
  (root/'runtime-optimization-18421-install.json').write_text(json.dumps(result,indent=2),encoding='utf8')
  print(json.dumps(result),flush=True)
 if __name__=='__main__':main()
