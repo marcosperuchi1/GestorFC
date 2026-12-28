@@ -46,6 +46,12 @@ const V18420_ROSTER_BUNDLE='futbr_roster_database_v1';
 const v18420OldRead=dbRead,v18420OldWrite=dbWrite;
 const v18420Fields=new Map([[V240_ROSTER_OVERRIDE_KEY,'overrides'],[KEY,'meta'],[UNDO,'undo']]);
 let v18420NativeCache=null,v18420Migrating=null;
+function v18420SetRuntimeRoster(id,record){
+ // Older startup paths can materialize rosterCache as a plain object; update
+ // the worker's lazy roster proxy as well, including its deletion/cache state.
+ if(record!=null){rosterCache[id]=record;if(rosterCache!==BundledRosters)BundledRosters[id]=record;}
+ else{delete rosterCache[id];if(rosterCache!==BundledRosters)delete BundledRosters[id];}
+}
 function v18420AuthorAllowed(){return v548Session?.plan==='author';}
 function v18420AuthorGuard(){guard();if(!v18420AuthorAllowed())throw Error('Importação de movimentações disponível somente ao Autor.');}
 function v18420Native(){const n=window.FutBRDesktop;if(!n?.available)return null;if(typeof n.read!=='function'||typeof n.commitCheckpoint!=='function')throw Error('O armazenamento do desktop está indisponível. A base anterior foi preservada.');return n;}
@@ -154,8 +160,12 @@ def patch(s):
  new="const native=v18420Native()?await v18420Snapshot(true):null;S.meta=native?.meta||await dbRead(KEY)||{generation:0,history:[]};S.history=S.meta.history||[];const saved=native?.overrides||await dbRead(V240_ROSTER_OVERRIDE_KEY)||{};"
  u=once(u,old,new,'restore one coherent snapshot')
  old="for(const[id,r]of Object.entries(saved))if(r?.futbrSync?.authoritative&&Array.isArray(r.players))rosterCache[id]=r;return S.meta;"
- new="for(const[id,r]of Object.entries(saved))if(r?.futbrSync?.authoritative&&Array.isArray(r.players)){rosterCache[id]=r;v310RosterOverrides[id]=r;}return S.meta;"
+ new="for(const[id,r]of Object.entries(saved))if(r?.futbrSync?.authoritative&&Array.isArray(r.players))v18420SetRuntimeRoster(id,r);return S.meta;"
  u=once(u,old,new,'authoritative overlay for both UI and career worker')
+ # Update both the visible roster and lazy worker snapshot in the same
+ # post-commit path, including native undo of a previously saved transfer.
+ u=once(u,"committed=true;for(const[id,r]of Object.entries(changed))rosterCache[id]=r;", "committed=true;for(const[id,r]of Object.entries(changed))v18420SetRuntimeRoster(id,r);",'automatic update runtime coherence')
+ u=once(u,"for(const[id,r]of Object.entries(snapshot.before)){const prior=snapshot.memoryBefore?.[id];if(r!==null)rosterCache[id]=r;else if(prior)rosterCache[id]=prior;else delete rosterCache[id];}", "for(const[id,r]of Object.entries(snapshot.before)){const prior=snapshot.memoryBefore?.[id];v18420SetRuntimeRoster(id,r!==null?r:prior);}",'undo runtime coherence')
  # Ensure the last-action label includes a manual transfer.
  u=once(u,"const last=S.history.find(h=>h.type==='apply');","const last=S.history.find(h=>h.type==='apply'||h.type==='manual-transfer');",'manual last action')
  s=s[:a]+u+s[b:]
@@ -170,3 +180,4 @@ def main():
  report={'ok':True,'version':VERSION,'authorOnlyImport':True,'desktopAtomicRosterBundle':True,'upgradePreservesLocalOverrides':True,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
  (root/'roster-persistence-18420-install.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report))
 if __name__=='__main__':main()
+

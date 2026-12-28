@@ -51,7 +51,7 @@ window.__fbr18420={
  role(plan){v548Session={plan,username:'fixture',serverValidated:true};paint();},
  open(){window.FutBRRosterSync.open();},
  importNow(){return v18419Import();},templateNow(){return v18419Template();},
- phase(){return {phase:S.phase,busy:S.busy,error:S.error};},
+ phase(){return {phase:S.phase,busy:S.busy,error:S.error,diagnostic:S.diagnostic};},
  async bundle(){return window.FutBRDesktop.read(V18420_ROSTER_BUNDLE);},
  async verifyPackagedPriority(id){
   const saved=await dbRead(V240_ROSTER_OVERRIDE_KEY);
@@ -108,10 +108,18 @@ def actual(root,full,browser):
  def names(rows):return {p['name'] for p in rows}
  def role(x):page.evaluate('(x)=>window.__fbr18420.role(x)',x)
  def open_ui():page.evaluate('()=>window.__fbr18420.open()')
- def phase(p):page.wait_for_function('(p)=>{const x=window.__fbr18420.phase();return !x.busy&&x.phase===p}',arg=p,timeout=90000)
+ def phase(p):
+  page.wait_for_function('(p)=>{const x=window.__fbr18420.phase();return !x.busy&&(x.phase===p||x.phase==="error")}',arg=p,timeout=90000)
+  observed=page.evaluate('()=>window.__fbr18420.phase()');assert observed['phase']==p,observed
+ def check_version():
+  try:page.wait_for_function("(version)=>document.readyState==='complete'&&window.GestorFC?.version===version&&window.GestorFC?.visualVersion===version",arg=version,timeout=20000)
+  except Exception:
+   print('Runtime version diagnostics:',page.evaluate("()=>({runtime:window.GestorFC?.version,visual:window.GestorFC?.visualVersion,edition:document.documentElement.dataset.futbrBuildEdition,ready:document.readyState})"),flush=True)
+   raise
  def action(a):return page.locator('[data-fbrsync="'+a+'"]')
  try:
   before=ready(True);assert names(before['origin'])=={sig} and not before['target'],before
+  check_version()
   role('premium');open_ui()
   expect(action('consult')).to_be_visible();expect(action('manual')).to_be_visible();expect(action('import')).to_be_hidden();expect(action('template')).to_be_hidden()
   forbidden=page.evaluate("async()=>{try{await window.__fbr18420.importNow();return false}catch(e){return String(e.message).includes('somente ao Autor')}}")
@@ -134,41 +142,50 @@ def actual(root,full,browser):
   for key in ('target','diskTarget','workerTarget'):assert names(reload[key])=={sig},reload
   for key in ('origin','diskOrigin','workerOrigin'):assert not reload[key],reload
   assert reload['target'][0]['editorOvr']==82 and reload['target'][0]['skillOverride']['pace']==91
-  # Check the actual runtime after all historical scripts and load handlers.
-  try:page.wait_for_function("(version)=>document.readyState==='complete'&&window.GestorFC?.version===version&&window.GestorFC?.visualVersion===version",arg=version,timeout=20000)
-  except Exception:
-   print('Runtime version diagnostics:',page.evaluate("()=>({runtime:window.GestorFC?.version,visual:window.GestorFC?.visualVersion,edition:document.documentElement.dataset.futbrBuildEdition,ready:document.readyState})"),flush=True)
-   raise
-  assert page.evaluate("()=>window.GestorFC.version")==version
+  # Check the installed and simulated editions against the real historical scripts.
+  check_version()
   assert page.evaluate("()=>window.__fbr18420.verifyPackagedPriority('t0')")
   bundle=page.evaluate("()=>window.__fbr18420.bundle()");assert bundle['schemaVersion']==1 and bundle['meta']['generation']>=1 and bundle['undo'],bundle
   assert page.evaluate("()=>window.__fbr18420.failedNativeWrite()"),'Native checkpoint error changed current data'
   role('premium');open_ui();expect(action('undo')).to_be_enabled();action('undo').click();phase('restored')
-  restored=saved();assert not restored['target'] and names(restored['origin'])=={sig},restored
+  restored=saved()
+  for key in ('target','diskTarget','workerTarget'):assert not restored[key],restored
+  for key in ('origin','diskOrigin','workerOrigin'):assert names(restored[key])=={sig},restored
   assert page.evaluate("()=>window.FutBRDesktop.read('futbr_roster_database_v1:previous').then(x=>!!x&&x.meta.generation>=1)")
   # The native envelope takes precedence on another restart. The stale legacy
   # web transaction must not reapply the just-undone transfer.
-  again=ready(False);assert not again['target'] and names(again['origin'])=={sig},again
+  again=ready(False);check_version()
+  for key in ('target','diskTarget','workerTarget'):assert not again[key],again
+  for key in ('origin','diskOrigin','workerOrigin'):assert names(again[key])=={sig},again
   role('free');open_ui();expect(page.locator('#fbrsync-root')).to_have_count(0)
   return {'premiumUpdateAndManual':True,'authorOnlyImportAndTemplate':True,'freeBlocked':True,'legacyIndexedDBMigratedToNative':True,'versionChangePreservedRoster':True,'packagedBaseCannotOverride':True,'nativeCheckpointFailurePreserved':True,'nativeUndoAndReload':True}
  finally:page.close()
 def check_runtime_version(browser):
- # Reproduce the earlier version assertion failure with actual script ordering:
- # historical synchronous and DOM/load handlers must not replace the new label.
+ # Exercise the exact historical 18.159 writer from the real source; a final
+ # script throws before it can repair anything, and another writer runs late.
  fixture="""<!doctype html><html><head></head><body>
  <script>window.GestorFC={};window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';</script>
- <script>
- const change=()=>{window.GestorFC.version='18.155';window.GestorFC.visualVersion='18.155';};
- change();document.addEventListener('DOMContentLoaded',change,{once:true});window.addEventListener('load',change,{once:true});
+ <script id="futbr-v18159-fixes">
+ try{if(window.GestorFC&&typeof window.GestorFC==='object'){window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';}}catch(_e){}
+ window.legacy18159Ran=true;
  </script>
+ <script>
+ const G=window.GestorFC;
+ function legacy(){G.version='18.155';G.visualVersion='18.155';}
+ legacy();document.addEventListener('DOMContentLoaded',legacy,{once:true});window.addEventListener('load',legacy,{once:true});
+ setTimeout(()=>{G.version='18.103';G.visualVersion='18.103';window.legacyLateRan=true;},40);
+ </script>
+ <script>window.legacyFailureReached=true;throw Error('Historical script failed before its last line');</script>
  <script type="application/json">{"data":"not an executable script"}</script></body></html>"""
  patched=set_runtime_version(fixture)
  assert patched.count('<script')==fixture.count('<script')
+ assert "window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';" not in patched
  for version in ('18.420.0','18.421.0'):
   doc=patched.replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
   page=browser.new_page()
   try:
    page.set_content(doc,wait_until='load')
+   page.wait_for_function('()=>window.legacy18159Ran&&window.legacyLateRan&&window.legacyFailureReached')
    observed=page.evaluate("()=>({runtime:window.GestorFC.version,visual:window.GestorFC.visualVersion,marker:document.documentElement.dataset.futbrBuildEdition})")
    assert observed=={'runtime':version,'visual':version,'marker':version},observed
   finally:page.close()

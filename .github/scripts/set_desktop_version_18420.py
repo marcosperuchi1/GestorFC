@@ -13,36 +13,30 @@ def signer_id(encoded):
  return decoded[2:10]
 
 def set_runtime_version(html):
- # The original bridge is inside the main game script. Some older metadata
- # scripts which run later still assign their historical version number.
- # Capture the intended build there, then restore it at the end of the final
- # existing executable script. No extra script tag is introduced.
+ # The authoritative bridge executes in the main game script, before the
+ # historical scripts and their asynchronous callbacks. Do not depend on a
+ # later script completing successfully to repair the public version metadata.
  old="window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';"
  new="window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';"
  if html.count(old)!=1:raise RuntimeError('Expected updater version bridge once')
- html=html.replace(old,new+"document.documentElement.dataset.futbrBuildEdition=window.GestorFC.version;",1)
- matches=list(re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>',html,re.IGNORECASE|re.DOTALL))
- executable=[]
- for m in matches:
-  attrs=m.group(1)
-  if re.search(r'\bsrc\s*=',attrs,re.I):continue
-  t=re.search(r'\btype\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))',attrs,re.I)
-  typ=next((v for v in t.groups() if v is not None),'').lower() if t else ''
-  if typ in ('','text/javascript','application/javascript','text/ecmascript','application/ecmascript'):executable.append(m)
- if not executable:raise RuntimeError('No final executable script for runtime version')
- last=executable[-1]
- if last.end(2)<html.index(new):raise RuntimeError('Final runtime script unexpectedly precedes updater bridge')
- restore=r"""
-;(()=>{
- const edition=document.documentElement.dataset.futbrBuildEdition;
- if(!edition)return;
- const restoreEdition=()=>{if(window.GestorFC){window.GestorFC.version=edition;window.GestorFC.visualVersion=edition;}};
- restoreEdition();
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreEdition,{once:true});
- window.addEventListener('load',restoreEdition,{once:true});
-})();
-"""
- return html[:last.end(2)]+restore+html[last.end(2):]
+ authority=new+"""document.documentElement.dataset.futbrBuildEdition=window.GestorFC.version;
+ ;(()=>{
+  const publicApi=window.GestorFC,edition=publicApi.version;
+  // These two properties describe the installed binary, not the version of
+  // whichever historical feature script happened to execute last. Legacy
+  // setters (including aliased/delayed assignments) remain non-throwing.
+  for(const key of ['version','visualVersion']){
+   Object.defineProperty(publicApi,key,{enumerable:true,configurable:true,get:()=>edition,set:()=>{}});
+  }
+ })();
+ """
+ head,tail=html.split(old,1)
+ # Repair the exact historical writer that caused the Windows regression;
+ # the accessors additionally handle the other historical and dynamic writers.
+ legacy="window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';"
+ if tail.count(legacy)!=1:raise RuntimeError('Expected one late 18.159 version writer')
+ tail=tail.replace(legacy,"window.GestorFC.version=document.documentElement.dataset.futbrBuildEdition||'18.159';window.GestorFC.visualVersion=window.GestorFC.version;",1)
+ return head+authority+tail
 
 def main():
  if len(sys.argv)!=2:raise SystemExit('usage: set_desktop_version_18420.py <prepared-project>')
@@ -75,7 +69,7 @@ def main():
  cfgfile.write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
  report={'ok':True,'version':VERSION,'previousVersion18419Verified':True,
     'signedUpdaterTrustPreserved':True,'updaterEndpointUnchanged':True,
-    'nativeAppIdentityUnchanged':True,'localRosterIdentityUnchanged':True,'savesAndHistoryUntouched':True}
+    'lateVersionWritersIsolated':True,'nativeAppIdentityUnchanged':True,'localRosterIdentityUnchanged':True,'savesAndHistoryUntouched':True}
  (root/'desktop-version-18420-install.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
  print(json.dumps(report,ensure_ascii=False))
 
