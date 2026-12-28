@@ -5,7 +5,8 @@ import hashlib, json, subprocess, tempfile, sys
 from test_disk_player_reuse_18417 import preflight_ui,player_codec,codec_from_source,slice_code
 from fix_save_memory_runtime_18373 import ARCHIVE_CODEC
 from optimize_runtime_18421 import (writer_patch,unpacker_patch,OLD_ENCODE,NEW_ENCODE,
- OLD_PALETTE,NEW_PALETTE,MARK)
+ OLD_PALETTE,NEW_PALETTE,MARK,patch,verify_optimized_inventory)
+from fix_career_start_preview_18394 import audit_preview_script_retirement,verify_preview_script_survivors,RETIRED_ID
 
 HEADER=r"""
 const A=require('node:assert/strict');
@@ -102,14 +103,56 @@ TEST=r"""
  console.log(JSON.stringify({ok:true,version:'18.421.0',identicalChunkBoundariesAndHashes:true,allHistoryAndPlayerFieldsPreserved:true,unchangedShardsReused:true,previousDataSurvivesFailure:true,packedOncePerChangedPlayer:true,packedDecodeEquivalent:true,paletteChangesNeverStale:true,paletteResultIsolated:true,fixturePlayers:rows.length,playerPackingCallsBefore:rows.length*2,playerPackingCallsAfter:rows.length,paletteValidationCallsBefore:rawBefore,paletteValidationCallsAfter:rawAfter,previousWriterMs:Math.round(oldMs),optimizedWriterMs:Math.round(newMs)}));
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
+def check_executable_inventory():
+ # Use the actual predecessor codec and writer in separate scopes, just as
+ # the materialized game does. Preserve the exact original 129 -> 128
+ # inventory; deliberately modify the approved detached storage script.
+ main="<script>let state=null,saved=null;const EDITION='18.420.0';window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';\n/* FUTBR_DISK_FIRST_RETURN_18417 FUTBR_PLAYER_CHECKPOINT_REUSE_18373 FUTBR_ROSTER_PERSISTENCE_18420_UI FUTBR_LATERALS_18420 */\n"+OLD_PALETTE+"</script>"
+ ui='<script id="storage-ui">'+player_codec('v18191u')+'\n'+preflight_ui()+'</script>'
+ worker='<script id="storage-worker">'+player_codec('v18191w')+'</script>'
+ migration='<script id="storage-migration">'+player_codec('v18191m')+'</script>'
+ filler=''.join('<script id="legacy-%s">/* unchanged %s */</script>'%(i,i) for i in range(124))
+ baseline=main+ui+worker+migration+filler
+ prior=baseline+'<script id="'+RETIRED_ID+'">/* retired preview */</script>'
+ audit=audit_preview_script_retirement(prior,baseline)
+ candidate=patch(baseline)
+ assert candidate!=baseline and patch(candidate,reverse=True)==baseline
+ def must_reject(fn):
+  try:fn()
+  except RuntimeError:return
+  raise AssertionError('Unauthorized executable change passed verification')
+ must_reject(lambda:verify_preview_script_survivors(candidate,audit))
+ digest=hashlib.sha256(baseline.encode('utf8')).hexdigest()
+ assert verify_optimized_inventory(candidate,audit,digest)==128
+ updated=candidate.replace("const EDITION='18.420.0';","const EDITION='18.421.0';",1).replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='18.421.0';window.GestorFC.visualVersion='18.421.0';",1)
+ assert verify_optimized_inventory(updated,audit,digest)==128
+ # Prevent relaxed hash/ID checks, modified optimization variants, removal,
+ # injection and reordering, including changes within a permitted script.
+ bad=[candidate.replace('let state=null,saved=null;','let state=null,saved=null;/* unauthorized main */'),
+      candidate.replace('/* unchanged 0 */','/* changed 0 */'),
+      candidate.replace('id="storage-ui"','id="renamed-storage-ui"'),
+      candidate.replace('const i=31-Math.clz32(mask&-mask);','const i=0;',1),
+      candidate.replace('<script id="storage-ui">','<script id="storage-ui">/* unauthorized */',1),
+      candidate.replace('<script id="legacy-0">/* unchanged 0 */</script>',''),
+      candidate+'<script>window.unapproved=true;</script>',
+      candidate.replace('<script id="legacy-0">/* unchanged 0 */</script><script id="legacy-1">/* unchanged 1 */</script>',
+                        '<script id="legacy-1">/* unchanged 1 */</script><script id="legacy-0">/* unchanged 0 */</script>')]
+ for modified in bad:
+  assert modified!=candidate
+  must_reject(lambda:verify_optimized_inventory(modified,audit,digest))
+ print('Exact authorized optimization inventory round trip and eight tamper rejections passed.',flush=True)
+
 def main():
  pre=sys.argv[1]=='--preflight';root=None if pre else Path(sys.argv[1])
+ check_executable_inventory()
  runtime=preflight_ui();codec=player_codec('v18191u')
  old,new=unpacker_patch('v18191u')
  if pre:
   revised=writer_patch(runtime);new_codec=codec.replace(OLD_ENCODE,NEW_ENCODE).replace(old,new);palette=NEW_PALETTE
  else:
   source=(root/'src/index.html').read_text(encoding='utf8');assert source.count(MARK)==1
+  audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  assert verify_optimized_inventory(source,audit)==128
   revised=slice_code(source,'/* FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','/* FUTBR_SAVE_MEMORY_RUNTIME_18373_END */')
   new_codec=codec_from_source(source,'v18191u')
   assert NEW_PALETTE in source;palette=NEW_PALETTE
@@ -122,6 +165,7 @@ def main():
   if result.returncode:raise RuntimeError(result.stderr[-7000:])
   report=json.loads(result.stdout.strip().splitlines()[-1])
  if root:
+  report['exactOptimizationInventoryVerified']=True
   report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
   (root/'runtime-optimization-18421-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report),flush=True)
