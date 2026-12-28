@@ -245,6 +245,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw '18.420 uniform lateral patch failed' }
           python .github/scripts/set_desktop_version_18420.py "$env:FUTBR_PROJECT"
           if ($LASTEXITCODE -ne 0) { throw '18.420 version and updater trust verification failed' }
+      - name: Verify exact final executable inventory before expensive regressions
+        shell: pwsh
+        run: |
+          python -c "import json,sys; from pathlib import Path; sys.path.insert(0,'.github/scripts'); from fix_career_start_preview_18394 import verify_preview_script_survivors; p=Path(sys.argv[1]); s=(p/'src/index.html').read_text(encoding='utf8'); a=json.loads((p/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']; print('Exact executable inventory verified:',verify_preview_script_survivors(s,a))" "$env:FUTBR_PROJECT"
+          if ($LASTEXITCODE -ne 0) { throw 'Early final executable integrity audit failed' }
       - name: Verify the new 18.420 candidate before inherited regressions
         shell: pwsh
         run: |

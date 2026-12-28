@@ -7,6 +7,7 @@ from normalize_laterals_18420 import core_patch as patchLaterals
 from manual_transfers_18419 import patch_core as patch18419
 from playwright.sync_api import sync_playwright
 from set_desktop_version_18420 import set_runtime_version
+from fix_career_start_preview_18394 import executable_inventory
 
 JS=r"""
 ()=>{
@@ -164,7 +165,7 @@ def check_runtime_version(browser):
  # Exercise the exact historical 18.159 writer from the real source; a final
  # script throws before it can repair anything, and another writer runs late.
  fixture="""<!doctype html><html><head></head><body>
- <script>window.GestorFC={};window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';</script>
+ <script>let state=null,saved=null;window.GestorFC={};window.GestorFC.version='18.419.0';window.GestorFC.visualVersion='18.419.0';</script>
  <script id="futbr-v18159-fixes">
  try{if(window.GestorFC&&typeof window.GestorFC==='object'){window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';}}catch(_e){}
  window.legacy18159Ran=true;
@@ -179,7 +180,8 @@ def check_runtime_version(browser):
  <script type="application/json">{"data":"not an executable script"}</script></body></html>"""
  patched=set_runtime_version(fixture)
  assert patched.count('<script')==fixture.count('<script')
- assert "window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';" not in patched
+ assert "window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';" in patched
+ assert executable_inventory(patched)==executable_inventory(fixture), "Detached script inventory changed"
  for version in ('18.420.0','18.421.0'):
   doc=patched.replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
   page=browser.new_page()
