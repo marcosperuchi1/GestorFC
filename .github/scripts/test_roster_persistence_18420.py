@@ -82,7 +82,7 @@ def actual(root,full,browser):
  native=False
  edition=json.loads((root/'src-tauri/tauri.conf.json').read_text(encoding='utf8'))['version']
  version=edition
- assert edition in ('18.420.0','18.421.0')
+ assert edition in ('18.420.0','18.421.0','18.422.0')
  page=browser.new_page(viewport={'width':1280,'height':850});page.set_default_timeout(120000)
  page.add_init_script(NATIVE_MOCK)
  page.add_init_script("globalThis.__FUTBR_ROSTER_PRELOAD__=fetch('/assets/data/rosters.v310.bin').then(r=>r.text());")
@@ -185,7 +185,7 @@ def check_runtime_version(browser):
  assert patched.count('<script')==fixture.count('<script')
  assert "window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';" in patched
  assert executable_inventory(patched)==executable_inventory(fixture), "Detached script inventory changed"
- for version in ('18.420.0','18.421.0'):
+ for version in ('18.420.0','18.421.0','18.422.0'):
   doc=patched.replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
   page=browser.new_page()
   try:
