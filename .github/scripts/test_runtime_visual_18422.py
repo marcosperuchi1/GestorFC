@@ -33,7 +33,9 @@ def main():
   .v5-shirt{font-weight:bold}.v5-energy{background:green;color:white}.v5-pitch .v5-shirt{font-size:24px}
   </style><div class="v600-tactics-page"><div class="v5-pitch" data-v5-board="club"><button class="v5-footballer" data-v5-player="starter" data-v5-context="club" style="top:15%;left:20%"><span class="v5-shirt">89</span><span>Starter</span></button></div>
   <div><button id="source" class="v5-reserve v538-kit-card" draggable="true" data-v5-player="p1" data-v5-context="club" style="--v538-kit-bg:#af2822"><span class="v5-shirt">77</span><span class="v5-tile-name">Saad Al-Mutairi</span><span class="v5-tile-meta"><span class="v150-role">ZAG</span></span><span class="v5-energy" data-energy="100%">100%</span><span class="v5-condition">100%</span></button></div></div><div id="gallery"></div>""")
-  page.evaluate(drag+"\nwindow.v18422SetDragImage=v18422SetDragImage")
+  # Explicitly return a boolean: Playwright invokes a bare function-valued
+  # result with its evaluation argument (null when omitted).
+  assert page.evaluate("()=>{\n"+drag+"\nwindow.v18422SetDragImage=v18422SetDragImage;return true;\n}") is True
   result=page.evaluate("""()=>{
     const source=document.getElementById('source'),sample=document.querySelector('.v5-footballer'),box=sample.getBoundingClientRect();let output=null;
     const original=source.outerHTML;
@@ -49,7 +51,7 @@ def main():
   page.wait_for_function("!document.querySelector('.v18422-drag-image')")
   # Verify every embedded WEBP actually decodes with no network connection,
   # and the existing Recopa/Mundial and other cups still use original renderer.
-  page.evaluate("var esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;');var v59TrophyPhoto=g=>'ORIGINAL:'+g.key;\n"+trophies+"\nwindow.gallery18422=v59TrophyPhoto")
+  assert page.evaluate("()=>{\nvar esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;');var v59TrophyPhoto=g=>'ORIGINAL:'+g.key;\n"+trophies+"\nwindow.gallery18422=v59TrophyPhoto;return true;\n}") is True
   context=page.context;context.set_offline(True)
   asset_result=page.evaluate("""async()=>{
    const keys=['lib','cup:bra','sud','league:bra:1'];
