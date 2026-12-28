@@ -3,7 +3,7 @@ Benchmarks are comparative fixture measurements, not a promised device latency.
 """
 from pathlib import Path
 import sys,json,hashlib,re,subprocess,tempfile,os,base64
-from improve_runtime_18423 import (VERSION,MARK,worker_patch,gallery_helper,asset_map,verify_18423_inventory,restore_predecessor_18423,NATIONAL_HTML,previous_trophy_helper)
+from improve_runtime_18423 import (VERSION,MARK,worker_patch,gallery_helper,asset_map,verify_18423_inventory,restore_predecessor_18423,NATIONAL_ANCHOR,NATIONAL_HTML,previous_trophy_helper)
 from disk_first_return_18417 import WORKER
 from fix_save_memory_runtime_18373 import ARCHIVE_CODEC
 from optimize_career_sync_load_18382 import LOAD
@@ -66,7 +66,14 @@ async function v18181RawWriteMany(entries){
  assert newm['receipt']['writeRequests']==newm['calls'] and newm['receipt']['maxQueuedCost']<=1536*1024
  assert newm['receipt']['written']==oldm['receipt']['written'] and newm['receipt']['maxBatch']==oldm['receipt']['maxBatch']
  return {'previous':oldm,'optimized':newm,'reductionPct':round(100*(oldm['calls']-newm['calls'])/oldm['calls'],1)}
-def gallery_test():
+def gallery_test(source=None):
+ if source is None:
+  from apply_national_trophies_retired_stars_18387 import NATIONAL
+  source=once(NATIONAL,NATIONAL_ANCHOR,NATIONAL_HTML)
+ start=source.index('function v18387NationHonors(code){')
+ end=source.index('const v18387PreviousNationProfile=',start)
+ national_renderer=source[start:end]
+ assert national_renderer.count(NATIONAL_HTML)==1
  data=asset_map();keys=list(data)
  # Validate the package in real Chromium without network, including closed
  # disclosure controls, all new photos, licenses, independent national years.
@@ -77,7 +84,7 @@ def gallery_test():
   browser=pw.chromium.launch(**opts);page=browser.new_page(viewport={'width':1100,'height':750})
   page.set_content(html)
   page.context.set_offline(True)
-  js=r'''()=>{const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');const icon=()=>'';let v59TrophyPhoto=g=>'<div class="legacy"><a class="v510-trophy-credit" href="https://commons.wikimedia.org/wiki/File:foo">Commons</a><span>RÉPLICA</span></div>';const V510_TROPHY_SOURCES={RECOPA:{file:'Recopa.png',credit:'Author',license:'CC BY 4.0'},CWC:{file:'World.png',credit:'Author',license:'CC BY 4.0'}};function v59TrophyCode(g){return String(g.key).toUpperCase()};'''+'\n'+previous_trophy_helper()+'\n'+gallery_helper()+'\nwindow.gallery18423=v59TrophyPhoto;window.national18423=v18423NationalGallery;return true;\n}'
+  js=r'''()=>{const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');const icon=()=>'';let v59TrophyPhoto=g=>'<div class="legacy"><a class="v510-trophy-credit" href="https://commons.wikimedia.org/wiki/File:foo">Commons</a><span>RÉPLICA</span></div>';const V510_TROPHY_SOURCES={RECOPA:{file:'Recopa.png',credit:'Author',license:'CC BY 4.0'},CWC:{file:'World.png',credit:'Author',license:'CC BY 4.0'}};function v59TrophyCode(g){return String(g.key).toUpperCase()};'''+'\n'+previous_trophy_helper()+'\n'+gallery_helper()+'\n'+r'''const state={v640National:{teams:{BR:{name:'Brasil',titles:[]}},history:[]}};const v640Flag=()=>'';'''+national_renderer+'\nwindow.gallery18423=v59TrophyPhoto;window.national18423=v18387NationGallery;window.state18423=state;return true;\n}'
   assert page.evaluate(js) is True
   report=page.evaluate("""async keys=>{
    keys=keys.concat(['lib','cup:bra','sud','league:bra:1']);
@@ -92,10 +99,16 @@ def gallery_test():
    const opened=credits[0].open&&credits[0].innerText.includes('Wikimedia Commons');
    credits[0].querySelector('summary').click();
    const legacy=gallery18423({key:'recopa',name:'Recopa'}),world=gallery18423({key:'cwc',name:'Mundial'});
-   const n=document.querySelector('#national');n.innerHTML=national18423({titles:[{id:'wc-2026',year:2026,name:'Copa do Mundo FIFA'},{id:'wc-2030',year:2030,name:'Copa do Mundo FIFA'},{id:'wc-2030',year:2030,name:'Copa do Mundo FIFA'},{id:'euro-2028',year:2028,name:'UEFA Euro'},{id:'copa-2028',year:2028,name:'Copa América'}]});
-   n.querySelector('summary').click();
-   const grouped=n.querySelectorAll('.v51-trophy-card').length===3&&n.querySelector('.v51-trophy-card').innerText.includes('2026 · 2030')&&n.querySelector('.v51-trophy-count').innerText==='2x';
-   return {decoded:imgs.length===keys.length&&imgs.every(im=>im.naturalHeight===320&&im.src.startsWith('data:image/webp;base64,')),hidden,links,noWords,opened,legacy:legacy.includes('v18423-image-credit')&&world.includes('v18423-image-credit')&&!legacy.includes('v510-trophy-credit'),grouped};
+   const n=document.querySelector('#national');
+   const ids=['wc-2026','euro-2028','copa-2028','afcon-2027','asian-2027','gold-2027','ofc-2028'];
+   const titles=ids.map((id,i)=>({id,name:id,year:Number(id.split('-').at(-1))}));
+   state18423.v640National.teams.BR.titles=titles.concat([titles[0],{id:'wc-2030',year:2030,name:'Copa do Mundo FIFA'}]);
+   state18423.v640National.history=[{...titles[1],champion:'BR'},{id:'afcon-2029',year:2029,name:'Copa Africana',champion:'BR'}];
+   n.innerHTML=national18423('BR');
+   const photos=[...n.querySelectorAll('img')];await Promise.all(photos.map(im=>im.decode()));
+   const snapshotPreserved=n.querySelectorAll('.v18387-national-trophy').length===9&&photos.length===9&&[...n.querySelectorAll('.v51-trophy-count')].every(c=>c.textContent==='1×')&&n.querySelector('.v59-club-gallery-head .pill').textContent==='9 taça(s)';
+   const aliases=['arg','mex'].every(c=>['apertura','clausura'].every(t=>gallery18423({key:'league:'+c+':1:'+t,name:t}).match(/src="([^"]+)"/)?.[1]===gallery18423({key:'league:'+c+':1',name:t}).match(/src="([^"]+)"/)?.[1]));
+   return {decoded:imgs.length===keys.length&&imgs.every(im=>im.naturalHeight===320&&im.src.startsWith('data:image/webp;base64,')),hidden,links,noWords,opened,legacy:legacy.includes('v18423-image-credit')&&world.includes('v18423-image-credit')&&!legacy.includes('v510-trophy-credit'),snapshotPreserved,aliases};
   }""",keys)
   assert all(report.values()),report
   browser.close()
@@ -113,8 +126,8 @@ def main():
    a=s.index('/* FUTBR_DISK_FIRST_RETURN_18417:');return s[a:s.index('async function streamVacationWorld125(',a)]
   old,new=section(previous),section(source)
   a=source.index(' async function hydrateManifest(manifest,progress=null){');loader=source[a:source.index(' async function loadDirect(progress=null,allowOwner=false){',a)]
- results=worker_test(old,new,loader);gallery=gallery_test()
- report={'ok':True,'version':VERSION,'fewerNativeRequests':True,'boundedNonPlayerWrites':True,'playersStillIsolated':True,'noParallelTransactions':True,'sameShardBoundaries':True,'failedGroupedWritePreserved':True,'completeHistoryRoundTrip':True,'offlineTrophies':True,'hiddenCreditsAccessible':True,'recopaMundialPreserved':True,'nationalTitlesGrouped':True,'newTrophyCount':len(asset_map()),'storageBenchmark':results,'gallery':gallery}
+ results=worker_test(old,new,loader);gallery=gallery_test(source if root else None)
+ report={'ok':True,'version':VERSION,'fewerNativeRequests':True,'boundedNonPlayerWrites':True,'playersStillIsolated':True,'noParallelTransactions':True,'sameShardBoundaries':True,'failedGroupedWritePreserved':True,'completeHistoryRoundTrip':True,'offlineTrophies':True,'hiddenCreditsAccessible':True,'recopaMundialPreserved':True,'nationalTabAndTitleHistoryPreserved':True,'splitSeasonArtAliases':True,'newTrophyCount':len(asset_map()),'storageBenchmark':results,'gallery':gallery}
  if root:
   report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
   (root/'runtime-gallery-18423-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')

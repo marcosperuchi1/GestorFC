@@ -50,8 +50,9 @@ OLD_END='  await flush();collections[key]=spec;notify(Math.min(48,Math.floor(48*
 NEW_END='  await flush();await drainWrites();collections[key]=spec;notify(Math.min(48,Math.floor(48*(ki+1)/keys.length)),{written,reused});'
 OLD_RECEIPT="storage:'checkpoint local 18.417',written,reused,readRows,maxBatch};"
 NEW_RECEIPT="storage:'checkpoint local 18.417',written,reused,readRows,maxBatch,writeRequests,maxWriteBatch,maxQueuedCost};"
-NATIONAL_ANCHOR='<section class="panel v737-national-profile-roster">'
-NATIONAL_HTML='${v18423NationalGallery(t)}'+NATIONAL_ANCHOR
+NATIONAL_ANCHOR='''  '<article class="v51-trophy-card v18387-national-trophy">'+'''
+NATIONAL_HTML=NATIONAL_ANCHOR+'''
+  (typeof v18423NationTrophyPhoto==='function'?v18423NationTrophyPhoto(h):'')+'''
 def asset_map():
  data={}
  for f in sorted(Path(__file__).parent.glob('trophy_assets_18423_*.json')):
@@ -78,7 +79,10 @@ function v18423TrophyKey(g){
   const normalized=v18423NationalKeys[match[1]]||match[1];
   return 'national:'+normalized;
  }
- // The continental engine uses the exact keys below; no guessing from labels.
+ // Apertura and Clausura share their respective top-flight trophy artwork.
+ const split=key.match(/^(league:(?:arg|mex):1):(?:apertura|clausura)$/);
+ if(split)return split[1];
+ // The continental engine uses exact keys; no guessing from labels.
  return key;
 }
 function v18423Credit(entry){
@@ -103,20 +107,12 @@ v59TrophyPhoto=function(g){
  if(match)clone.licenseURL='https://creativecommons.org/licenses/by'+(match[1]?'-sa':'')+'/'+match[2]+'/';
  return original.replace(/<a class="v510-trophy-credit"[^>]*>Commons<\/a>/,()=>v18423Credit(clone));
 };
-function v18423NationalGallery(team){
- if(!team)return '';
- const groups=new Map(),seen=new Set();
- for(const record of team.titles||[]){
-  if(!record)continue;
-  const year=Number(record.year);if(!Number.isFinite(year)||year<1900)continue;
-  const id=String(record.id||record.key||'').replace(/^national:/,'');if(!id)continue;
-  const key=v18423TrophyKey({key:'national:'+id}),signature=key+'|'+year;
-  if(seen.has(signature))continue;seen.add(signature);
-  if(!groups.has(key))groups.set(key,{key,name:record.name||record.label||id,type:'continental',years:[]});
-  groups.get(key).years.push(year);
- }
- const cards=Array.from(groups.values(),g=>`<article class="v51-trophy-card">${v59TrophyPhoto(g)}<div class="flex between"><span class="v51-cup">${icon('trophy',21)}</span><strong class="v51-trophy-count">${g.years.length}<span class="tiny muted">x</span></strong></div><h3>${esc(g.name)}</h3><div class="tiny muted">${g.years.sort((a,b)=>a-b).join(' · ')}</div></article>`);
- return `<details class="panel v18423-national-trophies" style="flex:0 0 auto;max-height:45%;overflow:auto"><summary style="cursor:pointer;padding:8px 12px;font-weight:700">Taças da seleção <span class="muted" style="font-size:11px">(${seen.size})</span></summary><div style="padding:8px 12px">${cards.length?'<div class="v51-trophy-grid">'+cards.join('')+'</div>':'<p class="subtext">Nenhum título registrado nesta carreira.</p>'}</div></details>`;
+function v18423NationTrophyPhoto(h){
+ // Preserve the existing national profile tab and the history-based one-card-
+ // per-edition model. Unknown competitions retain their previous generic card.
+ const descriptor={key:'national:'+String(h.id||''),name:h.name,type:'continental'};
+ if(!Object.hasOwn(v18423TrophyAssets,v18423TrophyKey(descriptor)))return '';
+ return v59TrophyPhoto(descriptor);
 }
 """
 def worker_patch(s,reverse=False):
