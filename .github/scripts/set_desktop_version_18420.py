@@ -2,6 +2,7 @@
 from __future__ import annotations
 import base64,json,os,re,sys
 from pathlib import Path
+from fix_career_start_preview_18394 import executable_inventory
 
 VERSION='18.420.0'
 def signer_id(encoded):
@@ -31,12 +32,14 @@ def set_runtime_version(html):
  })();
  """
  head,tail=html.split(old,1)
- # Repair the exact historical writer that caused the Windows regression;
- # the accessors additionally handle the other historical and dynamic writers.
+ # Keep every detached legacy script byte-for-byte identical: the main
+ # bridge already intercepts historical writes, including this one.
  legacy="window.GestorFC.version='18.159';window.GestorFC.visualVersion='18.159';"
  if tail.count(legacy)!=1:raise RuntimeError('Expected one late 18.159 version writer')
- tail=tail.replace(legacy,"window.GestorFC.version=document.documentElement.dataset.futbrBuildEdition||'18.159';window.GestorFC.visualVersion=window.GestorFC.version;",1)
- return head+authority+tail
+ result=head+authority+tail
+ if executable_inventory(result)!=executable_inventory(html):
+  raise RuntimeError('Version bridge modified a preserved executable script')
+ return result
 
 def main():
  if len(sys.argv)!=2:raise SystemExit('usage: set_desktop_version_18420.py <prepared-project>')

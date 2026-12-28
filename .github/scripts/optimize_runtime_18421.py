@@ -3,6 +3,7 @@ atomic commits and mutable palette semantics. Refuse unknown source variants."""
 from pathlib import Path
 import sys, json, hashlib
 from fix_player_checkpoint_reuse_18373 import fast_unpacker
+from fix_career_start_preview_18394 import executable_inventory
 VERSION='18.421.0'
 MARK='FUTBR_RUNTIME_OPTIMIZATION_18421'
 OLD_PUSH="""const push=async row=>{
@@ -97,7 +98,9 @@ def patch(s):
  return s
 def main():
  root=Path(sys.argv[1]);p=root/'src/index.html'
- s=patch(p.read_text(encoding='utf8'));p.write_text(s,encoding='utf8')
+ original=p.read_text(encoding='utf8');s=patch(original)
+ if executable_inventory(s)!=executable_inventory(original):raise RuntimeError('Performance patch changed preserved executable scripts')
+ p.write_text(s,encoding='utf8')
  result={'ok':True,'version':VERSION,'packedSaveFormatPreserved':True,'shardBoundariesPreserved':True,'onlyAwaitShardFlush':True,'packChangedPlayersOnce':True,'sparsePackedFieldsOnly':True,'paletteCacheValueChecked':True,'sourceSha256':hashlib.sha256(s.encode()).hexdigest()}
  (root/'runtime-optimization-18421-install.json').write_text(json.dumps(result,indent=2),encoding='utf8')
  print(json.dumps(result),flush=True)
