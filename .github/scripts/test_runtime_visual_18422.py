@@ -11,6 +11,9 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from improve_runtime_18423 import verify_18423_inventory,restore_predecessor_18423
+  assert verify_18423_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18423(source)
   assert verify_18422_inventory(source,audit)==128
   assert source.count(NEW_DRAG)==source.count(DRAG_HELPER)==source.count(trophies)==source.count(NEW_YIELD)==source.count(WORKER_YIELD)==source.count(NEW_WORKER_YIELD)==source.count(NEW_PAINT)==1
   # The predecessor is reconstructed byte-for-byte: the live drop and
@@ -81,7 +84,7 @@ def main():
   browser.close()
  report={'ok':True,'version':VERSION,'sameSquareDragCard':True,'originalDragSourceUnchanged':True,'previewCleanup':True,'offlineTrophyImagesDecoded':True,'trophyCreditsAndExistingImagesPreserved':True,'boundedCooperativeYield':True,'fallbackYieldTested':True,'taskTiming':speed,'workerAndHeartbeat':cooperative,'dragGeometry':result}
  if root:
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'runtime-visual-18422-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report,ensure_ascii=False))
 if __name__=='__main__':main()

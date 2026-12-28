@@ -15,9 +15,15 @@ async function readMany(keys){assert(keys.length<=4);return Promise.all(keys.map
 async function database(){return storageIsLocal?{}:null}
 async function hostRequest(op,{snapshot,meta}){assert.equal(op,'commit');assert(snapshot.root.v1903CareerId==='career1');assert(v8.serialize(snapshot).length<1024*1024);commits++;put(STORE+':previous',await read(STORE));put(STORE,snapshot);put(STORE+':meta',meta)}
 async function v18181RawWriteMany(entries){
- if(entries.length===3){assert(storageIsLocal);for(const e of entries)put(e.key,e.value);commits++;return;}
- assert.equal(entries.length,1);if(failAfter>=0&&writes>=failAfter)throw Error('injected I/O failure');
- const e=entries[0],n=v8.serialize(e.value).length;maxPayload=Math.max(maxPayload,n);assert(n<1024*1024,'overlarge payload '+n);put(e.key,e.value);writes++;
+ if(entries[0]?.key===STORE+':previous'){assert(storageIsLocal&&entries.length===3);for(const e of entries)put(e.key,e.value);commits++;return;}
+ assert(entries.length>=1&&entries.length<=4);
+ if(entries.length>1){
+  assert(entries.every(e=>!e.key.includes(':players:')));
+  assert(Buffer.byteLength(JSON.stringify(entries))<=1536*1024,'overlarge grouped payload');
+ }
+ if(failAfter>=0&&writes>=failAfter)throw Error('injected I/O failure');
+ for(const e of entries){const n=v8.serialize(e.value).length;maxPayload=Math.max(maxPayload,n);assert(n<1024*1024,'overlarge payload '+n);put(e.key,e.value);writes++;}
+
 }
 function v171ShardKey(token,key,i){return token+':'+key+':'+i}
 async function v171DropManifest(){}
