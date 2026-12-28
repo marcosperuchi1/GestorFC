@@ -79,7 +79,9 @@ def actual(root,full,browser):
  # Both navigations share the real browser IndexedDB; the second simulates
  # the current desktop bridge with an independently persisted native store.
  native=False
- version='18.420.0'
+ edition=json.loads((root/'src-tauri/tauri.conf.json').read_text(encoding='utf8'))['version']
+ version=edition
+ assert edition in ('18.420.0','18.421.0')
  page=browser.new_page(viewport={'width':1280,'height':850});page.set_default_timeout(120000)
  page.add_init_script(NATIVE_MOCK)
  page.add_init_script("globalThis.__FUTBR_ROSTER_PRELOAD__=fetch('/assets/data/rosters.v310.bin').then(r=>r.text());")
@@ -89,10 +91,11 @@ def actual(root,full,browser):
   if u.hostname=='localhost' and req.request.resource_type=='document':
    body=html
    if native:body=body.replace('window.FutBRDesktop=api;','window.FutBRDesktop=window.__fbrNative18420;',1)
-   if version!='18.420.0':
-    assert body.count("const EDITION='18.420.0';")==1
-    assert body.count("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';")==1
-    body=body.replace("const EDITION='18.420.0';","const EDITION='"+version+"';",1).replace("window.GestorFC.version='18.420.0';window.GestorFC.visualVersion='18.420.0';","window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
+   if version!=edition:
+    marker="const EDITION='"+edition+"';"
+    bridge="window.GestorFC.version='"+edition+"';window.GestorFC.visualVersion='"+edition+"';"
+    assert body.count(marker)==body.count(bridge)==1
+    body=body.replace(marker,"const EDITION='"+version+"';",1).replace(bridge,"window.GestorFC.version='"+version+"';window.GestorFC.visualVersion='"+version+"';",1)
    req.fulfill(status=200,content_type='text/html; charset=utf-8',body=body);return
   if u.hostname=='localhost' and unquote(u.path).startswith('/assets/'):
    asset=(root/'src'/unquote(u.path).lstrip('/')).resolve()
@@ -138,7 +141,7 @@ def actual(root,full,browser):
   moved=saved();assert names(moved['target'])=={sig} and not moved['origin'],moved
   # Replace only executable version labels and boot under the native path.
   # The previous IndexedDB transaction must migrate, not be reset to defaults.
-  native=True;version='18.421.0';reload=ready(False)
+  native=True;version='18.'+str(int(edition.split('.')[1])+1)+'.0';reload=ready(False)
   for key in ('target','diskTarget','workerTarget'):assert names(reload[key])=={sig},reload
   for key in ('origin','diskOrigin','workerOrigin'):assert not reload[key],reload
   assert reload['target'][0]['editorOvr']==82 and reload['target'][0]['skillOverride']['pace']==91
