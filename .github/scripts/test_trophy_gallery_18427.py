@@ -14,7 +14,8 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18427_inventory(source,audit)==128
+  from add_supercups_18428 import verify_18428_inventory
+  assert verify_18428_inventory(source,audit)==128
   assert source.count(gallery_helper())==1
  data=asset_map();old={**assets18422(),**assets18423(),**assets18424(),**assets18426()}
  assert len(ACTIVE)==18 and len(RESERVED)==12 and not set(old)&set(data)
