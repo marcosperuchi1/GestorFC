@@ -6,6 +6,7 @@ from optimize_runtime_18421 import apply_edits
 FIELDS=('ok','correctArgentinaThreeTitles','phaseLabelsDistinct','noFalseAnnualTitles','legacyAnnualPreserved','realFinalsPreserved','singleEditionDedup','allSourcesConsistent','coachAuditAndBonusCorrected','existingArchivesUntouched','playerHonorsCorrected','authoritativeWinnerPreserved','unfinishedFinalNotAwarded')
 SECTIONS=[
  ('  /* FUTBR_SPLIT_TITLE_HISTORY_18425 */','  function v18110AwardFinished'),
+ ('  /* FUTBR_SEASON_RANK_BATCH_18374\n','  function v633RankWindow(s){'),
  ('function v633ClubTitleLedger','const V652_CONTINENTAL_WEIGHT='),
  ('  const v18110OriginalClubTitleLedger=','  // Usa os wrappers ja existentes'),
  ('function v51TrophyInfo','function v51Chips'),
@@ -94,14 +95,31 @@ A(v18110RecordChampion(state,'mex-winner','league:mex:1:apertura','Apertura',150
 A(!v18110RecordChampion(state,'mex-winner','league:mex:1:apertura','Apertura',150));
 state.v18401Arg={year:2037,periods:{apertura:{},clausura:{}}};
 WorldCatalog.countries.push(country('arg'));A.equal(yr(v633ClubTitleLedger(state,arg),2037).length,0);
+// Execute the inherited batched and uncached title-ledger paths alike.
+const ordinary=state.teams.map(t=>v633ClubTitleLedger(state,t.id));
+const batchWindow=v633RankWindow(state),batchTitles=new Map(state.teams.map(t=>[t.id,v18374CareerTitleRows(state,t.id)]));
+v18374RankBatch={state,window:batchWindow,titles:batchTitles,currentTitles:v18374CurrentTitles(state,batchWindow)};
+try{A.deepEqual(state.teams.map(t=>v633ClubTitleLedger(state,t.id)),ordinary);}
+finally{v18374RankBatch=null;}
 A(v18110RecordChampion(state,arg,'league:arg:1','Campeonato de Liga',200));
 A.equal(yr(v633ClubTitleLedger(state,arg),2037).length,1);
-console.log(JSON.stringify({ok:true,cases:11,historyRows:state.v18322Champions.length,correctedFalseAwards:4}));
+console.log(JSON.stringify({ok:true,cases:11,historyRows:state.v18322Champions.length,correctedFalseAwards:4,inheritedRankBatchVerified:true}));
 """
 def main():
  root=None if sys.argv[1]=='--preflight' else Path(sys.argv[1])
  if sys.argv[1]=='--make-fixture':
   s=Path(sys.argv[2]).read_text(encoding='utf8')
+  # The local historical base predates the inherited operation-local ranking
+  # helper (18.374). Materialize the precise inherited block and two ledger
+  # call sites rather than silently testing a simpler, obsolete ledger.
+  if '/* FUTBR_SEASON_RANK_BATCH_18374\n' not in s:
+   from optimize_season_rollover_18374 import BLOCK
+   changes=[
+    ('  function v633RankWindow(s){',BLOCK+'  function v633RankWindow(s){','inherited helper'),
+    ("    for(const c of Object.values(s.coaches||{}))for(const r of c.titles||[])if(r.club===id||(!r.club&&r.clubName&&normName(r.clubName)===normName(team(s,id)?.name||'')))add(r,'career');","    for(const r of v18374CareerTitleRows(s,id))add(r,'career');",'inherited coach lookup'),
+    ('    if(Number(s.year)>=start&&Number(s.year)<=end){\n      for(const c of WorldCatalog.countries){','    if(v18374RankBatch?.state===s){\n      for(const item of v18374RankBatch.currentTitles.get(id)||[])add(item.rec,item.source);\n    }else if(Number(s.year)>=start&&Number(s.year)<=end){\n      for(const c of WorldCatalog.countries){','inherited batch current titles')
+   ]
+   s=apply_edits(s,changes)
   subset=[e for e in EDITS if e[0] in s]
   result=apply_edits(s,subset);assert apply_edits(result,subset,True)==s
   Path(__file__).with_name('title_history_fixture_18425.json').write_text(json.dumps({'sections':extract(result)}),encoding='utf8');return
@@ -113,6 +131,8 @@ def main():
  else:
   code=json.loads(Path(__file__).with_name('title_history_fixture_18425.json').read_text(encoding='utf8'))['sections']
   assert ENGINE.strip() in code
+ assert 'function v18374CareerTitleRows(s,id)' in code and 'v18374RankBatch?.state===s' in code
+ assert "for(const r of v18374CareerTitleRows(s,id))add(r,'career');" in code
  # The engine functions are evaluated in the same lexical scope as game code.
  with tempfile.TemporaryDirectory() as d:
   f=Path(d)/'test.cjs';f.write_text(code+'\n'+HARNESS,encoding='utf8')
