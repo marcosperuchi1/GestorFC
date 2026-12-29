@@ -126,7 +126,8 @@ def main():
  if root:
   s=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18425_inventory(s,audit)==128
+  from equalize_league_ranking_18426 import verify_18426_inventory
+  assert verify_18426_inventory(s,audit)==128
   code=extract(s)
  else:
   code=json.loads(Path(__file__).with_name('title_history_fixture_18425.json').read_text(encoding='utf8'))['sections']
