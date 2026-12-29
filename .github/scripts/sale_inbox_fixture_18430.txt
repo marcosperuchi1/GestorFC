@@ -1,0 +1,28 @@
+function v622OfferModal(playerId=null){
+ v622CleanOffers(state);let rows=v622PendingOffers(state,playerId);if(!rows.length){toast('Não há propostas pendentes no momento.','warn');return;}
+ rows.forEach(o=>o.seen=true);persist();
+ const grouped=new Map();for(const o of rows){const a=grouped.get(o.playerId)||[];a.push(o);grouped.set(o.playerId,a);}
+ const body=[...grouped].map(([pid,offers])=>{const p=E.player(state,pid);if(!p)return '';return `<section class="v622-offer-player"><div class="flex between"><div><span class="eyebrow">${esc(v5Role(p))} · ${p.age} anos</span><h3>${esc(p.name)}</h3></div><span class="pill warning">${offers.length} PROPOSTA${offers.length>1?'S':''}</span></div><div class="v622-offer-list">${offers.map(o=>{const b=E.team(state,o.buyerId);if(!b)return '';return `<div class="v622-offer-card"><div class="v622-offer-club">${badge(b,'small')}<div><strong>${esc(b.name)}</strong><small>${esc(countryName(b.country))} · oferta válida até a jornada ${Number(o.expiresDay)+1}</small></div></div><div class="v622-offer-fee"><strong>${cash(o.fee)}</strong><small>${Math.round(o.fee/Math.max(1,E.value(p))*100)}% do valor atual</small></div><div class="v622-offer-actions">${button('v622-reject-offer','Recusar','small ghost',`data-offer="${esc(o.id)}"`)}${button('v622-accept-offer','Aceitar','small primary',`data-offer="${esc(o.id)}"`)}</div></div>`;}).join('')}</div></section>`;}).join('<div class="divider"></div>');
+ modal(modalHead('Propostas recebidas','Jogadores colocados à venda')+`<div class="modal-body">${body}<p class="tiny muted mt16">Recusar uma proposta mantém o jogador à venda. O mesmo clube aguarda algumas jornadas antes de tentar novamente.</p></div><div class="modal-footer">${button('close','Decidir depois','secondary')}</div>`,'transfer-offers','wide');
+}
+function v622AcceptOffer(id){
+ const o=v622PendingOffers(state).find(x=>x.id===id);if(!o)throw Error('Esta proposta não está mais disponível.');const p=E.player(state,o.playerId),from=E.human(state),to=E.team(state,o.buyerId);if(!p||p.clubId!==from.id||!p.listed||!to)throw Error('As condições desta proposta mudaram.');if(to.balance<o.fee*1.06||to.roster.length>=60)throw Error('O comprador não consegue mais concluir esta proposta.');
+ const emergency=typeof v535EmergencyPromotionCandidate==='function'?v535EmergencyPromotionCandidate(state,from,p.id):{needed:false,p:null};if(emergency.needed&&!emergency.p)throw Error('A venda deixaria o clube abaixo do elenco mínimo e não há reposição disponível.');
+ const q={id:p.id,from:from.id,to:to.id,fee:o.fee,year:state.year,day:state.day,wage:p.wage,valuation:E.value(p),listed:!!p.listed,auction:false,interestScore:o.score,bidders:1,emergencyYouthId:emergency.p?.id||null};
+ E.sell(state,q);state.v622TransferOffers=(state.v622TransferOffers||[]).filter(x=>x.playerId!==p.id);persist();closeModal();render();toast(p.name+' vendido ao '+to.name+' por '+cash(o.fee)+'.','success');
+}
+function v622RejectOffer(id){
+ const o=v622PendingOffers(state).find(x=>x.id===id);if(!o)throw Error('Esta proposta não está mais disponível.');const p=E.player(state,o.playerId);if(p){p.v622RejectedOffers??={};p.v622RejectedOffers[o.buyerId]=state.day;}
+ state.v622TransferOffers=(state.v622TransferOffers||[]).filter(x=>x.id!==id);persist();const left=v622PendingOffers(state);if(left.length)v622OfferModal();else{closeModal();render();toast('Proposta recusada. O jogador continua à venda.');}
+}
+function v622MaybeOpenOffers(){}
+const v18417BaseSaleAccept=v622AcceptOffer;
+v622AcceptOffer=function(id){
+ const old=(state?.v622TransferOffers||[]).some(o=>o.id===id);
+ if(old&&!v622PendingOffers(state).some(o=>o.id===id)){
+  v622CleanOffers(state);persist();closeModal();render();
+  if(v622PendingOffers().length)v622OfferModal();
+  toast('A proposta foi retirada porque o comprador não pode mais concluir a transferência.','warn');return;
+ }
+ return v18417BaseSaleAccept(id);
+};
