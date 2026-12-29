@@ -9,7 +9,7 @@ ENGINE=r"""
 const assert=require('node:assert/strict'),E=require('./engine.cjs'),data=require('./data.json');
 const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive);
 const s={year:2026,seed:400,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]}})),playerIndex:{},players:{},free:[],coaches:{},user:'t0',userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:[],cupWinners:{},cupRunners:{},news:[]};
-E.setupSeason(s);assert(s.schedule.length<=160);
+E.setupSeason(s);assert(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);
 for(const [co,d] of Object.entries(data.firstTiers)){
  const tier=active.filter(t=>t.country===co&&t.division===1),lower=active.filter(t=>t.country===co&&t.division===2);
  assert.deepEqual(tier.map(x=>x.id).sort(),d.firstTierIds.slice().sort());
@@ -208,3 +208,4 @@ def main():
  report.update(ok=True,version='18.400.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'club-update-18400-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

@@ -64,7 +64,7 @@ for(const year of [2026,2027]){
  // the existing Libertadores selector correctly requires two extra holders.
  const s=year===2026?fixture(2026):continuation;
  A(s&&s.year===year);E.setupSeason(s);checkContinental(s);const M=s.v18404Col;
- A(M&&M.ids.length===20);A(s.schedule.length<=160,'calendar limit: '+s.schedule.length);
+ A(M&&M.ids.length===20);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10,'calendar limit: '+s.schedule.length);
  const required=year===2026?52:56,leagueDays=s.schedule.filter(d=>d.type==='league'&&!d.v100CompletionRepair);
  A.equal(E._colDates(M),required);
  A(leagueDays.length>=required,'reserved league dates: '+leagueDays.length+'/'+required);
@@ -185,3 +185,4 @@ def main():
  report.update(ok=True,version='18.404.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'colombia-tournaments-18404-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

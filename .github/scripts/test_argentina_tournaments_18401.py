@@ -10,7 +10,7 @@ const s=fixture(2026);E.setupSeason(s);
 console.log('setup',s.schedule.length,s.v18401Arg.regularRounds,s.v18401Arg.groups.map(g=>g.length));
 const m=s.v18401Arg;const data=require('./argentina_format_18401.json');A.deepEqual(m.groups.map(g=>g.slice().sort()),data.groups2026.map(g=>g.slice().sort()));
 const regular=s.schedule.flatMap(d=>d.fixtures||[]).filter(f=>f.country==='arg'&&f.division===1);
-A.equal(regular.length,480);for(const [a,b] of [...data.rivalries2026,...data.extra2026])A.equal(regular.filter(f=>(f.home===a&&f.away===b)||(f.home===b&&f.away===a)).length,2);A(regular.every(f=>f.v18401AR));A.equal(s.schedule.length<=160,true);
+A.equal(regular.length,480);for(const [a,b] of [...data.rivalries2026,...data.extra2026])A.equal(regular.filter(f=>(f.home===a&&f.away===b)||(f.home===b&&f.away===a)).length,2);A(regular.every(f=>f.v18401AR));A.equal(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10,true);
 for(const p of ['apertura','clausura']){
  const fs=regular.filter(f=>f.v18401AR.period===p),home={},away={};
  for(const f of fs){home[f.home]=(home[f.home]||0)+1;away[f.away]=(away[f.away]||0)+1;}
@@ -164,3 +164,4 @@ def main():
     report.update(ok=True,version='18.401.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
     (root/'argentina-tournaments-18401-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

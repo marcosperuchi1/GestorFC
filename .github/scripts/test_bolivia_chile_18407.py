@@ -9,7 +9,7 @@ const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive),fresh=()=>({p:0,w
 const fixture=(year,previous)=>({year,seed:407,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:active.find(t=>t.country==='bol'&&t.division===1).id,userCoachId:'test',schedule:[],worldHistory:[],internationalHistory:year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[],v18407Previous:previous,cupWinners:{},cupRunners:{},news:[]});
 let previous;
 for(const year of [2026,2027]){
- const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.length<=160);A.equal(E._repair(s,true).missing,0);
+ const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);A.equal(E._repair(s,true).missing,0);
  A(!E._pending(s).some(f=>['bol','chi'].includes(f.country)&&f.division===1));
  const {bol:B,chi:C}=s.v18407South;A(B&&C);A.equal(B.ids.length,16);A.equal(C.ids.length,16);A.equal(s.cupProgress.bol.length,0);
  const reg=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18407SC?.phase==='regular');
@@ -153,3 +153,4 @@ def main():
  report.update(ok=True,version='18.407.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'bolivia-chile-18407-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

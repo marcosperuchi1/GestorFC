@@ -38,7 +38,7 @@ function simulate(s,distinct){
 }
 const s=fixture(2026);E.setupSeason(s);A.equal(s.v18402Ven.format,'quadrangular');
 const regular=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18402VEN);
-A.equal(regular.length,182);A(s.schedule.length<=160);
+A.equal(regular.length,182);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);
 A.equal(E._repair(s,true).missing,0);A(!E._pending(s).some(f=>f.country==='ven'&&f.division===1));
 for(const id of s.v18402Ven.ids){const games=regular.filter(f=>f.home===id||f.away===id);A.equal(games.length,26);A.equal(games.filter(f=>f.home===id).length,13);}
 const all=simulate(s,true);A.equal(all.length,234);A(s.v18402Ven.absolute);A.equal(s.v18402Ven.absolute.winner,s.v18402Ven.absolute.b);
@@ -46,7 +46,7 @@ const packed=JSON.parse(E.pack(s)).data;A.deepEqual(packed.v18402Ven,s.v18402Ven
 const old={year:2026,day:4,teams:s.teams.filter(t=>t.country==='ven'&&t.division===1),schedule:E.roundRobin(s.v18402Ven.ids,true).map((gs,i)=>({round:i+1,type:'league',fixtures:gs.map((f,j)=>({...f,id:'legacy-'+i+'-'+j,country:'ven',division:1,result:null}))})),history:[{year:2025}]};
 const prior=JSON.stringify(old.schedule);A.equal(E._repair(old,true).missing,0);A.equal(JSON.stringify(old.schedule),prior);A.equal(E._pending(old).length,182);
 const n=fixture(2027);n.v18402VenPrevious={year:2026,champion:s.v18402Ven.champion,finalists:[...new Set(V.flatMap(k=>[s.v18402Ven.periods[k].champion,s.v18402Ven.periods[k].runnerUp]))]};
-n.previousPlacements={ven:E.table(s,'ven',1).map(t=>t.id)};n.internationalHistory=[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}];E.setupSeason(n);A.equal(n.v18402Ven.format,'knockout');A(n.competitions.lib.directGroup.includes(s.v18402Ven.champion));A(n.schedule.length<=160);
+n.previousPlacements={ven:E.table(s,'ven',1).map(t=>t.id)};n.internationalHistory=[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}];E.setupSeason(n);A.equal(n.v18402Ven.format,'knockout');A(n.competitions.lib.directGroup.includes(s.v18402Ven.champion));A(n.schedule.filter(d=>d.type!=='leaguecup').length<=160&&n.schedule.filter(d=>d.type==='leaguecup').length<=10);
 const now=simulate(n,true);A.equal(now.length,212);A(n.v18402Ven.absolute);
 console.log(JSON.stringify({calendar2026:true,calendar2027:true,roundRobin182:true,quadrangular48:true,correctTwoLegKnockout:true,absoluteAggregateWinner:true,championsArchived:true,compactCalendar:true,legacyPreserved:true,packedModel:true,annualRegularOnly:true,continentalChampionPriority:true,stages2026:s.schedule.length,stages2027:n.schedule.length}));
 """
@@ -199,3 +199,4 @@ def main():
  report.update(ok=True,version='18.402.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'south-america-formats-18402-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

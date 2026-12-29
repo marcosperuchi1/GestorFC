@@ -30,6 +30,8 @@ A(cs.every(Boolean),JSON.stringify(Object.keys(s.competitions)));
 A.equal(cs[2].participants.length,8);
 A.equal(cs[1].groups.length,8);
 const days=s.schedule.filter(d=>d.type==='leaguecup');A(days.length<=10&&days.length>=9);
+A(s.schedule.length-days.length<=160,'Legacy dates exceeded the previous budget');
+A.equal(new Set(days.map(d=>d.round)).size,days.length,'League cup dates must occupy unique shared slots');
 const played=new Set();let bonus=0,semi=0;
 for(const d of days){s.day=s.schedule.indexOf(d);E.prepareStage(s);const n=d.fixtures.length;E.prepareStage(s);A.equal(d.fixtures.length,n);let used=new Set();
  for(const f of d.fixtures){
@@ -67,6 +69,42 @@ A.deepEqual(sections.map(s=>s.key),['club','scorer']);A.deepEqual(sections[0].gr
 
 # Regression against the real compact decoder shapes, after applying the
 # published 18.420 uniform-lateral patch. Both edits must reverse exactly.
+def calendar_budget_preflight():
+ # Keep the old limit exactly as it was for all pre-existing competitions.
+ # Test the predicates actually present in the inherited suites, including
+ # the cases that were not reached after the first failing assertion.
+ import re
+ directory=Path(__file__).resolve().parent
+ names=('test_club_update_18400.py','test_argentina_tournaments_18401.py',
+  'test_south_america_formats_18402.py','test_colombia_tournaments_18404.py',
+  'test_rio_plata_leagues_18405.py','test_andean_leagues_18406.py',
+  'test_bolivia_chile_18407.py','test_mexico_costa_rica_18408.py',
+  'test_europe_standings_18410.py','test_portugal_turkey_18412.py',
+  'test_northwest_europe_18413.py')
+ checks=[]
+ for name in names:
+  source=(directory/name).read_text(encoding='utf8')
+  assert not re.search(r'\b\w+\.schedule\.length\s*<=\s*160\b',source),name+' still counts league cups against legacy dates'
+  expected=2 if name=='test_south_america_formats_18402.py' else 1
+  predicate=re.compile(r"\b([sn])\.schedule\.filter\(d=>d\.type!=='leaguecup'\)\.length<=160&&\1\.schedule\.filter\(d=>d\.type==='leaguecup'\)\.length<=10")
+  found=list(predicate.finditer(source))
+  assert len(found)==expected,(name,len(found),expected)
+  for m in found:
+   checks.append('('+m.group(1)+')=>'+m.group(0))
+  compile(source,str(directory/name),'exec')
+ js="const A=require('node:assert/strict');const checks=["+','.join(checks)+"];"
+ js+=r"""
+ function fixture(legacy,cups){return {schedule:[...Array.from({length:legacy},()=>({type:'league'})),...Array.from({length:cups},()=>({type:'leaguecup'}))]};}
+ for(const check of checks){
+  A(check(fixture(160,0)));A(check(fixture(160,10)));A(check(fixture(151,10)));
+  A(!check(fixture(161,0)));A(!check(fixture(161,1)));A(!check(fixture(160,11)));A(!check(fixture(140,11)));
+ }
+ console.log(JSON.stringify({ok:true,calendarAssertions:checks.length,legacyCap:160,leagueCupCap:10}));
+ """
+ result=run(js)
+ assert result['calendarAssertions']==12
+ return result
+
 def compatibility_preflight():
  from test_laterals_18420 import DECODER_V1,DECODER_V2,decoder_patch
  from normalize_laterals_18420 import CANON
@@ -116,9 +154,10 @@ def main():
  ui=run(UI_TEST+UI.replace('const v18429OldEnsure=v640EnsureState;','const v18429OldEnsure=v640EnsureState;').replace("v640EnsureState=function(s=state)","let v640EnsureStateUnused=function(s=state)")+UI_CHECK)
  if pre:
   assert compatibility_preflight()
+  budget=calendar_budget_preflight()
   # Parse native source without actual runtime, then run honest fixtures.
   run(ENGINE+'\nconsole.log(JSON.stringify({ok:true}))')
-  print(json.dumps({'ok':True,'name':name,'organizedHonors':ui['organizedHonors'],'publishedLateralDecoderAndGeneratorCompatible':True}));return
+  print(json.dumps({'ok':True,'name':name,'organizedHonors':ui['organizedHonors'],'publishedLateralDecoderAndGeneratorCompatible':True,'calendarBudget':budget}));return
  from test_supercups_18428 import native_source
  if local:
   from add_supercups_18428 import EDITS as previous

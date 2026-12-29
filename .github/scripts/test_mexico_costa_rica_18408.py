@@ -11,7 +11,7 @@ A.equal(active.find(t=>t.id==='v691_mex_atlante-f-c_127sas5').division,1);
 A.equal(active.find(t=>t.id==='x_mex_16').division,2);
 let previous;
 for(const year of [2026,2027]){
- const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.length<=160);A.equal(E._repair(s,true).missing,0);
+ const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);A.equal(E._repair(s,true).missing,0);
  A(!E._pending(s).some(f=>['mex','crc'].includes(f.country)&&f.division===1));
  const {mex:M,crc:C}=s.v18408North;A(M&&C);A.equal(M.ids.length,18);A.equal(C.ids.length,10);A.equal(s.cupProgress.mex.length,0);A.equal(s.cupProgress.crc.length,0);
  const reg=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18408NC?.phase==='regular');A.equal(reg.length,486);
@@ -139,3 +139,4 @@ def main():
  report.update(ok=True,version='18.408.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'mexico-costa-rica-18408-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

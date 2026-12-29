@@ -466,10 +466,15 @@ jobs:
             'test_player_roster_updates_18418.py',
             'test_manual_transfers_18419.py'
           )
+          $failures = @()
           foreach ($test in $tests) {
             python (Join-Path '.github/scripts' $test) "$env:FUTBR_PROJECT"
-            if ($LASTEXITCODE -ne 0) { throw "Final candidate regression failed: $test" }
+            if ($LASTEXITCODE -ne 0) {
+              $failures += $test
+              Write-Warning "Final candidate regression failed: $test"
+            }
           }
+          if ($failures.Count -gt 0) { throw "Final candidate regressions failed: $($failures -join ', ')" }
       - name: Chromium UI regression for grouped monetary fields and automatic startup install
         shell: pwsh
         run: |

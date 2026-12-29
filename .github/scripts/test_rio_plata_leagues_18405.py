@@ -11,7 +11,7 @@ let prior=null;
 for(const year of [2026,2027]){
  const s=fixture(year,year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[]);
  if(prior){s.v18405Previous=prior;s.worldHistory=[{year:2026,countries:Object.entries(prior).map(([country,p])=>({country,cup:p.order.at(-1),cupRunner:p.order.at(-2)}))}];}
- E.setupSeason(s);A(s.schedule.length<=160);A.equal(E._repair(s,true).missing,0);
+ E.setupSeason(s);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);A.equal(E._repair(s,true).missing,0);
  A(!E._pending(s).some(f=>['uru','par'].includes(f.country)&&f.division===1));
  const {uru:U,par:P}=s.v18405RP;A(U&&P);A.equal(U.ids.length,16);A.equal(P.ids.length,12);
  const before=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18405RP);
@@ -151,4 +151,5 @@ def main():
  report.update(ok=True,version='18.405.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'rio-plata-leagues-18405-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+
 

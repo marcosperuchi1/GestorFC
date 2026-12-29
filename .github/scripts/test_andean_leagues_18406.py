@@ -9,7 +9,7 @@ const active=E.WorldCatalog.clubs.filter(t=>!t.v18397Inactive),fresh=()=>({p:0,w
 const fixture=(year,previous)=>({year,seed:406,teams:active.map(t=>({...t,roster:[],academy:[],proReserve:[],ledger:[],stats:fresh()})),playerIndex:{},players:{},free:[],coaches:{},user:active.find(t=>t.country==='per'&&t.division===1).id,userCoachId:'test',schedule:[],worldHistory:previous?[{year:2026,countries:Object.entries(previous).map(([country,p])=>({country,cup:p.order[5],cupRunner:p.order[6]}))}]:[],internationalHistory:year===2027?[{year:2026,id:'lib',champion:'t0'},{year:2026,id:'sud',champion:'t321'}]:[],v18406Previous:previous,cupWinners:{},cupRunners:{},news:[]});
 let previous;
 for(const year of [2026,2027]){
- const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.length<=160);A.equal(E._repair(s,true).missing,0);
+ const s=fixture(year,previous);E.setupSeason(s);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10);A.equal(E._repair(s,true).missing,0);
  A(!E._pending(s).some(f=>['per','ecu'].includes(f.country)&&f.division===1));
  const {ecu:Q,per:P}=s.v18406Andes;A(Q&&P);A.equal(P.ids.length,18);A.equal(Q.ids.length,16);
  const reg=s.schedule.flatMap(d=>d.fixtures).filter(f=>f.v18406AN&&f.v18406AN.phase==='regular');
@@ -140,3 +140,4 @@ def main():
  report.update(ok=True,version='18.406.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'andean-leagues-18406-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+
