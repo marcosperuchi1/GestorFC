@@ -126,8 +126,8 @@ def main():
  if root:
   s=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  from add_supercups_18428 import verify_18428_inventory
-  assert verify_18428_inventory(s,audit)==128
+  from organize_honors_names_cups_18429 import verify_18429_inventory
+  assert verify_18429_inventory(s,audit)==128
   code=extract(s)
  else:
   code=json.loads(Path(__file__).with_name('title_history_fixture_18425.json').read_text(encoding='utf8'))['sections']

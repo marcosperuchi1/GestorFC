@@ -124,8 +124,11 @@ def main():
   from equalize_league_ranking_18426 import verify_18426_inventory,restore_predecessor_18426
   from add_lower_division_trophies_18427 import verify_18427_inventory,restore_predecessor_18427
   from add_supercups_18428 import verify_18428_inventory,restore_predecessor_18428
+  from organize_honors_names_cups_18429 import verify_18429_inventory,restore_predecessor_18429
+  assert verify_18429_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18429(source)
   assert verify_18428_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18428(source)
+  source=restore_predecessor_18428(source)
   assert verify_18427_inventory(source,audit)==128
   source=restore_predecessor_18427(source)
   assert verify_18426_inventory(source,audit)==128
