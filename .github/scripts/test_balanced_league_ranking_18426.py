@@ -132,7 +132,8 @@ def main():
  if root:
   s=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18426_inventory(s,audit)==128
+  from add_lower_division_trophies_18427 import verify_18427_inventory
+  assert verify_18427_inventory(s,audit)==128
   code=extract(s)
  else:
   code=json.loads(Path(__file__).with_name('ranking_fixture_18426.json').read_text(encoding='utf8'))['sections']

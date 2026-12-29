@@ -15,8 +15,11 @@ def main():
   from improve_trophies_18424 import verify_18424_inventory,restore_predecessor_18424
   from fix_split_title_history_18425 import verify_18425_inventory,restore_predecessor_18425
   from equalize_league_ranking_18426 import verify_18426_inventory,restore_predecessor_18426
+  from add_lower_division_trophies_18427 import verify_18427_inventory,restore_predecessor_18427
+  assert verify_18427_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18427(source)
   assert verify_18426_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18426(source)
+  source=restore_predecessor_18426(source)
   assert verify_18425_inventory(source,audit)==128
   source=restore_predecessor_18425(source)
   assert verify_18424_inventory(source,audit)==128
