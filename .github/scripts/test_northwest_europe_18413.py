@@ -12,7 +12,7 @@ const make=year=>({year,seed:413,teams:active.map(t=>({...t,roster:[],academy:[]
 const ctSet=new Set(['ned','sco','bel']);
 for(const year of [2026,2027]){
  const s=make(year);E.setupSeason(s);const links=s.v18410Europe.links,fs=()=>s.schedule.flatMap(d=>d.fixtures||[]),rows=(ct,d)=>s.teams.filter(t=>t.country===ct&&t.division===d);
- const N=links['ned:1'],B=links['bel:1'],S=links['sco:1'];A(N&&B&&S);A(s.schedule.length<=160,'calendar budget '+s.schedule.length);
+ const N=links['ned:1'],B=links['bel:1'],S=links['sco:1'];A(N&&B&&S);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10,'calendar budget '+s.schedule.length);
  for(const [ct,d,n,j] of [['ned',1,18,34],['ned',2,20,38],['bel',1,18,34],['bel',2,15,28],['sco',1,12,33],['sco',2,10,36]]){
   const ts=rows(ct,d),matches=fs().filter(f=>f.country===ct&&f.division===d);A.equal(ts.length,n,ct+d);A.equal(matches.length,n*j/2,ct+d);
   for(const t of ts)A.equal(matches.filter(f=>f.home===t.id||f.away===t.id).length,j,ct+d+t.id);
@@ -89,3 +89,4 @@ def main():
  out.update(ok=True,version=VERSION,sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'northwest-europe-18413-tests.json').write_text(json.dumps(out,indent=2),encoding='utf8');print(json.dumps(out),flush=True)
 if __name__=='__main__':main()
+

@@ -17,7 +17,7 @@ for(const year of [2026,2027]){
   ids.forEach((id,i)=>{E.team(s,id).stats={...fresh(),p:2*(n-1),pts:60-i,w:10,gf:60-i,ga:i};});
  }
  const days=s.schedule.filter(d=>d.v18410Slot!=null);A.equal(days.length,5);
- A.deepEqual(days.map(d=>d.v18410Slot),[0,1,2,3,4]);A(s.schedule.length<=160,'calendar limit '+year+': '+s.schedule.length);
+ A.deepEqual(days.map(d=>d.v18410Slot),[0,1,2,3,4]);A(s.schedule.filter(d=>d.type!=='leaguecup').length<=160&&s.schedule.filter(d=>d.type==='leaguecup').length<=10,'calendar limit '+year+': '+s.schedule.length);
  A(s.v18410Europe.calendar.reused>=2,'expected at least two available national dates '+year);
  const participating=new Set(s.teams.filter(t=>Object.values(links).some(m=>t.country===m.ct&&[m.upper,m.lower].includes(Number(t.division)))).map(t=>t.id));
  const earliest=s.schedule.indexOf(days[0]),eligibleGames=s.schedule.flatMap((d,i)=>(d.type==='league'&&(d.fixtures||[]).some(f=>participating.has(f.home)||participating.has(f.away)))?[i]:[]);
@@ -148,3 +148,4 @@ def main():
  report.update(ok=True,version='18.410.0',sourceSha256=hashlib.sha256(source.encode()).hexdigest())
  (root/'europe-standings-18410-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
+

@@ -64,14 +64,61 @@ UI_CHECK=r"""
 const before=JSON.stringify(rows),sections=v18429HonorSections(rows),html=v123Honors({id:'p'});
 A.deepEqual(sections.map(s=>s.key),['club','scorer']);A.deepEqual(sections[0].groups.map(x=>x.key),['league:esp:1','cup:esp']);A(html.indexOf('Títulos por clubes')<html.indexOf('Artilharias'));A.equal(JSON.stringify(rows),before);A(html.includes('2036')&&html.includes('4 gols'));console.log(JSON.stringify({organizedHonors:true,html}));
 """
+
+# Regression against the real compact decoder shapes, after applying the
+# published 18.420 uniform-lateral patch. Both edits must reverse exactly.
+def compatibility_preflight():
+ from test_laterals_18420 import DECODER_V1,DECODER_V2,decoder_patch
+ from normalize_laterals_18420 import CANON
+ from optimize_runtime_18421 import apply_edits
+ e={label:(a,b,label) for a,b,label in edits()}
+ decoder_edits=[e['self-contained worker and local roster decoder'],e['clean base rows before any use']]
+ check="""
+ const A=require('node:assert/strict');
+ const row=['Fictício FJP 25','LE',24,'ROU',81,7,'2002-01-02','source-id','identity',null,null,null,{naturalPosition:'LD',secondaryPositions:['LB','MD'],custom:{a:5},star:true},{game:'fixture',ovr:89},2,94];
+ const real=[...row];real[0]='Actual Player';
+ const out=v310DecodeCompactRoster({_p:[row,real]}).players,expected=beforeDecode({_p:[row,real]}).players;
+ A(!/fict|\\d/i.test(out[0].name));A.equal(out[0].real,false);A.equal(out[0].pos,'LAT');
+ A.deepEqual({...out[0],name:expected[0].name,real:undefined,localized:undefined,supportFictional:undefined},{...expected[0],real:undefined,localized:undefined,supportFictional:undefined});
+ A.deepEqual(out[1],expected[1]);
+ A.equal(out[0].identityKey,'identity');A.equal(out[0].ratingRef.ovr,89);
+ if(expected[0].potential!=null){A.equal(out[0].prebuiltSquad,'youth');A.equal(out[0].potential,94);}
+ console.log(JSON.stringify({ok:true}));
+ """
+ for old in (DECODER_V1,DECODER_V2):
+  previous=decoder_patch(old)
+  patched=apply_edits(previous,decoder_edits)
+  assert apply_edits(patched,decoder_edits,True)==previous
+  run('const V310_ROSTER_SOURCES=[];\n'+previous.replace('function v310DecodeCompactRoster','function beforeDecode',1)+'\n'+patched+'\n'+check)
+ # Test the exact createPlayer wrapper delivered in 18.420, not an obsolete
+ # pre-lateral fixture. A placeholder and an ordinary player both keep traits.
+ generator_edit=e['guard generated players']
+ previous=generator_edit[0]
+ patched=apply_edits(previous,[generator_edit])
+ assert apply_edits(patched,[generator_edit],True)==previous
+ run(CANON+NAME_JS+"""
+ const A=require('node:assert/strict');
+ function player(s,id){return s.players[id]}
+ function v4_createPlayer(s,pos,base,age){const id='p'+Object.keys(s.players).length;s.players[id]={id,pos,base,age,natCode:'ROU',name:s.name};return id;}
+ function initTraits(p){p.trait='kept'}
+ function v10SecondaryPositions(pos,id){return ['MD','ME']}
+ """+patched+"""
+ const s={players:{},name:'Fictício FJP 25'},p=player(s,createPlayer(s,'LE',74,24));
+ A(!/fict|\\d/i.test(p.name));A.equal(p.pos,'LAT');A.equal(p.naturalPosition,'LAT');A.deepEqual(p.secondaryPositions,['MD','ME']);A.equal(p.trait,'kept');A.equal(p.base,74);A.equal(p.age,24);
+ s.name='Actual Player';const q=player(s,createPlayer(s,'ATA',82,25));A.equal(q.name,'Actual Player');A.equal(q.pos,'ATA');A.equal(q.trait,'kept');
+ console.log(JSON.stringify({ok:true}));
+ """)
+ return True
+
 def main():
  pre=sys.argv[1]=='--preflight';local=sys.argv[1]=='--local-base';root=None if pre or local else Path(sys.argv[1])
  name=run(NAME_JS+NAMES_TEST)
  ui=run(UI_TEST+UI.replace('const v18429OldEnsure=v640EnsureState;','const v18429OldEnsure=v640EnsureState;').replace("v640EnsureState=function(s=state)","let v640EnsureStateUnused=function(s=state)")+UI_CHECK)
  if pre:
+  assert compatibility_preflight()
   # Parse native source without actual runtime, then run honest fixtures.
   run(ENGINE+'\nconsole.log(JSON.stringify({ok:true}))')
-  print(json.dumps({'ok':True,'name':name,'organizedHonors':ui['organizedHonors']}));return
+  print(json.dumps({'ok':True,'name':name,'organizedHonors':ui['organizedHonors'],'publishedLateralDecoderAndGeneratorCompatible':True}));return
  from test_supercups_18428 import native_source
  if local:
   from add_supercups_18428 import EDITS as previous
