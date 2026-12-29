@@ -119,6 +119,9 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from improve_trophies_18424 import verify_18424_inventory,restore_predecessor_18424
+  assert verify_18424_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18424(source)
   assert verify_18423_inventory(source,audit)==128
   assert source.count(gallery_helper())==source.count(NATIONAL_HTML)==1
   previous=restore_predecessor_18423(source)
@@ -129,7 +132,7 @@ def main():
  results=worker_test(old,new,loader);gallery=gallery_test(source if root else None)
  report={'ok':True,'version':VERSION,'fewerNativeRequests':True,'boundedNonPlayerWrites':True,'playersStillIsolated':True,'noParallelTransactions':True,'sameShardBoundaries':True,'failedGroupedWritePreserved':True,'completeHistoryRoundTrip':True,'offlineTrophies':True,'hiddenCreditsAccessible':True,'recopaMundialPreserved':True,'nationalTabAndTitleHistoryPreserved':True,'splitSeasonArtAliases':True,'newTrophyCount':len(asset_map()),'storageBenchmark':results,'gallery':gallery}
  if root:
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'runtime-gallery-18423-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=='__main__':main()

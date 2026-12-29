@@ -12,8 +12,11 @@ def main():
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
   from improve_runtime_18423 import verify_18423_inventory,restore_predecessor_18423
+  from improve_trophies_18424 import verify_18424_inventory,restore_predecessor_18424
+  assert verify_18424_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18424(source)
   assert verify_18423_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18423(source)
+  source=restore_predecessor_18423(source)
   assert verify_18422_inventory(source,audit)==128
   assert source.count(NEW_DRAG)==source.count(DRAG_HELPER)==source.count(trophies)==source.count(NEW_YIELD)==source.count(WORKER_YIELD)==source.count(NEW_WORKER_YIELD)==source.count(NEW_PAINT)==1
   # The predecessor is reconstructed byte-for-byte: the live drop and
