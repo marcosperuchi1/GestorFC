@@ -220,8 +220,8 @@ def main():
  else:
   source=(root/'src/index.html').read_text(encoding='utf8');assert source.count(MARK)==1
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  from improve_trophies_18424 import verify_18424_inventory
-  assert verify_18424_inventory(source,audit)==128
+  from fix_split_title_history_18425 import verify_18425_inventory
+  assert verify_18425_inventory(source,audit)==128
   revised=slice_code(source,'/* FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','/* FUTBR_SAVE_MEMORY_RUNTIME_18373_END */')
   new_codec=codec_from_source(source,'v18191u')
   assert NEW_PALETTE in source and OLD_PALETTE not in source;palette=NEW_PALETTE
