@@ -124,9 +124,12 @@ def main():
   from equalize_league_ranking_18426 import verify_18426_inventory,restore_predecessor_18426
   from add_lower_division_trophies_18427 import verify_18427_inventory,restore_predecessor_18427
   from add_supercups_18428 import verify_18428_inventory,restore_predecessor_18428
+  from fast_career_io_18435 import verify_18435_inventory,restore_predecessor_18435
+  assert verify_18435_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18435(source)
   from premium_welcome_18434 import verify_18434_inventory,restore_predecessor_18434
   assert verify_18434_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18434(source)
+  source=restore_predecessor_18434(source)
   from history_scroll_fast_codec_18433 import verify_18433_inventory,restore_predecessor_18433
   assert verify_18433_inventory(source,audit)==128
   source=restore_predecessor_18433(source)

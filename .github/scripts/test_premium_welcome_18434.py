@@ -113,7 +113,8 @@ def main():
  root=None if sys.argv[1]=='--preflight' else Path(sys.argv[1]);source=None
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8');audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18434_inventory(source,audit)==128
+  from fast_career_io_18435 import verify_18435_inventory
+  assert verify_18435_inventory(source,audit)==128
  with sync_playwright() as pw:
   kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
   if os.getenv('FUTBR_PREFLIGHT_CHROMIUM'):kwargs['executable_path']=os.environ['FUTBR_PREFLIGHT_CHROMIUM']

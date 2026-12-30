@@ -14,7 +14,9 @@ def extract(s,a,b):
 def main():
  if len(sys.argv)!=2:raise SystemExit('usage: test_career_sync_load_18382.py <game-root>')
  root=Path(sys.argv[1]).resolve()
- source=(root/'src/index.html').read_text(encoding='utf-8')
+ final_source=(root/'src/index.html').read_text(encoding='utf-8')
+ from fast_career_io_18435 import restore_predecessor_18435
+ source=restore_predecessor_18435(final_source)
  copy=extract(source,'/* FUTBR_CAREER_SYNC_LOAD_BOUNDED_18382','\nfunction block(text){')
  hydrate=extract(source,' async function hydrateManifest(manifest,progress=null){',' async function loadDirect(progress=null,allowOwner=false){')
  sync=extract(source,'/* FUTBR_CAREER_SYNC_LOW_ALLOC_18382','const v53Base={render,renderWelcome,act,persist,guardManage,loadLocal,helpPage,vacationPage,commitDay,downloadFile};')
@@ -218,8 +220,9 @@ console.log('SYNC_OK '+JSON.stringify({playerCount:total,batches:v18382SyncMetri
   'syncNoExtraWorldClone':True,'workerAckGuardPreserved':True,
   'yearHistoriesPreserved':True,
   'copy':copy_report,'load':load_report,'sync':sync_report,
-  'sourceSha256':hashlib.sha256(source.encode()).hexdigest()
+  'sourceSha256':hashlib.sha256(final_source.encode()).hexdigest()
  }
  (root/'career-sync-load-18382-tests.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
  print(json.dumps(report,ensure_ascii=False))
 if __name__=='__main__':main()
+

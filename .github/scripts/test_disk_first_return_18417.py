@@ -31,7 +31,7 @@ function v18373PreparePackedPlayers(rows){return {packed:rows,text:JSON.stringif
 async function v18343Fingerprint(rows){return crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex')}
 async function v18373PackedPlayerHash(p){return crypto.createHash('sha256').update(p.text).digest('hex')}
 async function v18191wEncodePlayerChunk(raw,p){return {format:'packed',data:zlib.gzipSync(v8.serialize(p.packed)).toString('base64')}}
-async function v18191uDecodePlayerChunk(o){return v8.deserialize(zlib.gunzipSync(Buffer.from(o.data,'base64')))}
+async function v18191uDecodePlayerChunk(o,apply=null){const rows=v8.deserialize(zlib.gunzipSync(Buffer.from(o.data,'base64')));if(apply){for(const [id,p] of rows)apply(p);return null;}return rows;}
 const yieldUI=()=>Promise.resolve();
 function applyLegacyArchive(){throw Error('Unexpected legacy archive')}
 let session=1,world=null,baseline={},v150ManualSavePromise=null,v18117SyncSeq=0,v126TeamSig,v126RosterSig,v126CoachSig,v126CompSig,v126AllSig,v126CompetitionSig,v131TeamIndex;
@@ -82,3 +82,4 @@ def main():
  print(json.dumps(report),flush=True)
  if root:(root/'disk-first-return-18417-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 if __name__=='__main__':main()
+
