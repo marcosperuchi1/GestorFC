@@ -95,6 +95,9 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from premium_welcome_18434 import verify_18434_inventory,restore_predecessor_18434
+  assert verify_18434_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18434(source)
   assert verify_18433_inventory(source,audit)==128
   assert SCROLL_NEW in source and CSS in source
  with sync_playwright() as pw:
@@ -107,7 +110,7 @@ def main():
   assert not errors,errors
  assert all(report.get(x) is True for x in FIELDS),report
  if root:
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'history-scroll-fast-codec-18433-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

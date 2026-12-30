@@ -140,11 +140,11 @@ def main():
   for a,b,_ in EDITS:
    if source.count(a)==1:source=source.replace(a,b,1)
  else:
-  from history_scroll_fast_codec_18433 import verify_18433_inventory
+  from premium_welcome_18434 import verify_18434_inventory
   from add_lower_division_trophies_18427 import asset_map
   source=(root/'src/index.html').read_text(encoding='utf8')
   a=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18433_inventory(source,a)==128 and set(NAMES)<=set(asset_map())
+  assert verify_18434_inventory(source,a)==128 and set(NAMES)<=set(asset_map())
   assert "if(cat==='R')return k.includes('supercopa')||k.startsWith('supercup_')?4:7;" in source
  result['native']=run(NATIVE,native_source(source))
  if root:

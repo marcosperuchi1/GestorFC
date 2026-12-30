@@ -192,9 +192,12 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from premium_welcome_18434 import verify_18434_inventory,restore_predecessor_18434
+  assert verify_18434_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18434(source)
   from history_scroll_fast_codec_18433 import verify_18433_inventory,restore_predecessor_18433
   assert verify_18433_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18433(source)
+  source=restore_predecessor_18433(source)
   assert verify_18432_inventory(source,audit)==128
  report={'ok':True,'version':VERSION,**storage_test(source)}
  if sys.argv[1]=='--logic-only':print(json.dumps(report));return
