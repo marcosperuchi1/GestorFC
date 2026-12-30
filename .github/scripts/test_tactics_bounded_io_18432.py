@@ -35,7 +35,7 @@ async function v171DecodeManifest(x){
 # Test actual host bridge against a mock native Tauri storage API.
 BRIDGE_STUB=r"""
 async function v53HostStorage(m){
- if(window.FutBRDesktop?.available){
+ if(window.FutBRDesktop?.available&&window.FutBRDesktop?.directStorage){
   """+HOST_OLD+r"""
  }
  const d=await openDB();
@@ -85,10 +85,31 @@ TEST=r"""
  A.equal(cost({format:'FUTBR_PLAYERS_PACKED_GZIP_V1',encoding:'json',data:'x'},100,true),null);
  A.equal(cost({},384*1024+1,false),null);
  A.equal(cost({format:'FUTBR_PLAYERS_PACKED_GZIP_V1',encoding:'gzip-base64',data:'x'.repeat(300000)},1,true)>1536*1024,true);
- const result=await v53HostStorage({operation:'raw-read-many',keys:manifest.collections.players.keys.slice(0,4)});
- A.equal(result.length,4);
+ // Native batching must actually exercise native readMany, not IndexedDB.
+ const keys=safe.collections.players.keys.slice(0,4),expected=keys.map(k=>clone(disk.get(k)));
+ A.equal(keys.length,4);A(keys.every(k=>disk.has(k)),'Bridge test must use live shards');
+ const beforeNative=readRequests;
+ const result=await v53HostStorage({operation:'raw-read-many',keys});
+ A.deepEqual(result,expected);A.equal(readRequests-beforeNative,1);
+ A.equal(browserTransactions,0,'Native storage incorrectly routed to browser');
  await A.rejects(v53HostStorage({operation:'raw-read-many',keys:Array(5).fill('bad')}),/inválido/);
- console.log(JSON.stringify({compressedWriteGroups:true,storedBytesBounded:true,exactHashReuse:true,workerReadGroups:true,noConcurrentBatches:true,legacyReadCompatible:true,oversizeAlone:true,missingShardRejected:true,atomicFailureRecovery:true,completeCareerRoundTrip:true,nativeBridgeValidated:true,players:Object.keys(original.players).length,workerWritesBefore:oldWrites,workerWritesAfter:newWrites,playerWriteRequestsBefore:oldPlayerWrites,playerWriteRequestsAfter:newPlayerWrites,uiPlayerWriteRequestsBefore:oldUiRequests,uiPlayerWriteRequestsAfter:newUiRequests,workerReadsBefore:legacyReadRequests,workerReadsAfter:nativeReadRequests}));
+ // Older native implementations can lack readMany: still read ordered keys.
+ const native=window.FutBRDesktop;
+ window.FutBRDesktop={available:true,directStorage:true,read};
+ A.deepEqual(await v53HostStorage({operation:'raw-read-many',keys}),expected);
+ A.equal(browserTransactions,0);
+ // Separately exercise the browser transaction and verify one transaction,
+ // ordered values, missing-key behavior, and rejection on a failed read.
+ window.FutBRDesktop={available:false,directStorage:false};
+ A.deepEqual(await v53HostStorage({operation:'raw-read-many',keys}),expected);
+ A.equal(browserTransactions,1);
+ const withMissing=await v53HostStorage({operation:'raw-read-many',keys:[keys[0],'__missing__',keys[1]]});
+ A.deepEqual(withMissing,[expected[0],undefined,expected[1]]);
+ browserReadFailure=true;
+ await A.rejects(v53HostStorage({operation:'raw-read-many',keys}),/injected browser read/);
+ browserReadFailure=false;
+ window.FutBRDesktop=native;
+ console.log(JSON.stringify({compressedWriteGroups:true,storedBytesBounded:true,exactHashReuse:true,workerReadGroups:true,noConcurrentBatches:true,legacyReadCompatible:true,oversizeAlone:true,missingShardRejected:true,atomicFailureRecovery:true,completeCareerRoundTrip:true,nativeBridgeValidated:true,browserBridgeValidated:true,legacyNativeFallbackValidated:true,players:Object.keys(original.players).length,workerWritesBefore:oldWrites,workerWritesAfter:newWrites,playerWriteRequestsBefore:oldPlayerWrites,playerWriteRequestsAfter:newPlayerWrites,uiPlayerWriteRequestsBefore:oldUiRequests,uiPlayerWriteRequestsAfter:newUiRequests,workerReadsBefore:legacyReadRequests,workerReadsAfter:nativeReadRequests}));
 })().catch(e=>{console.error(e);process.exitCode=1;});
 """
 def storage_test(source=None):
@@ -117,7 +138,27 @@ def storage_test(source=None):
  stub=stub.replace('const v18181RawWriteMany=writeMany,read=async k=>disk.has(k)?clone(disk.get(k)):null,readRaw=read,readMany=async keys=>{A(keys.length<=4);return Promise.all(keys.map(read))};',"""let readRequests=0,readGroupMax=0;const v18181RawWriteMany=writeMany,read=async k=>{readRequests++;return disk.has(k)?clone(disk.get(k)):null},readRaw=read,readMany=async keys=>{A(keys.length<=4);readRequests++;readGroupMax=Math.max(readGroupMax,keys.length);return keys.map(k=>disk.has(k)?clone(disk.get(k)):null)};""")
  stub=stub.replace("const hostRequest=async(op,{snapshot,meta})=>commitData(snapshot,await read(STORE),meta,()=>{});","const hostRequest=async(op,{snapshot,meta,keys})=>op==='raw-read-many'?v53HostStorage({operation:op,keys}):commitData(snapshot,await read(STORE),meta,()=>{});")
  stub=stub.replace('requests=rowsWritten=maxBatch=maxActive=playerRequests=0;','requests=rowsWritten=maxBatch=maxActive=playerRequests=readRequests=readGroupMax=0;')
- stub+=r"""const window={FutBRDesktop:{available:true,readMany,read}};const v18352ApplyArchivedRow=(d,e)=>{if(e[1]===null)d[e[0]]=e[2];else (d[e[0]]??={})[e[1]]=e[2];};"""
+ stub+=r"""
+// Match the real desktop bridge capability flags. The preflight's simplified
+// guard must not hide a missing directStorage flag in the assembled test.
+const window={FutBRDesktop:{available:true,directStorage:true,readMany,read}};
+let browserTransactions=0,browserReadFailure=false;
+async function openDB(){
+ A(!window.FutBRDesktop?.available&&!window.FutBRDesktop?.directStorage,'Native storage unexpectedly entered IndexedDB');
+ return {transaction:(store,mode)=>{
+  A.equal(store,'saves');A.equal(mode,'readonly');browserTransactions++;
+  const tx={objectStore(name){
+   A.equal(name,'saves');
+   return {get(key){
+    const q={};queueMicrotask(()=>{q.result=disk.has(key)?clone(disk.get(key)):undefined;q.onsuccess?.();});return q;
+   }};
+  }};
+  setImmediate(()=>{if(browserReadFailure){tx.error=Error('injected browser read');tx.onerror?.();}else tx.oncomplete?.();});
+  return tx;
+ }};
+}
+const v18352ApplyArchivedRow=(d,e)=>{if(e[1]===null)d[e[0]]=e[2];else (d[e[0]]??={})[e[1]]=e[2];};
+"""
  # Avoid duplicate actual lexical Worker yield helper.
  if 'const v18422WorkerYield=' in ow:stub=stub.replace(',v18422WorkerYield=yieldUI','')
  def worker(name,w,c,new):
