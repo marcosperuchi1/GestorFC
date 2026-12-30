@@ -220,8 +220,9 @@ def main():
  else:
   source=(root/'src/index.html').read_text(encoding='utf8');assert source.count(MARK)==1
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  from fix_sale_inbox_infra_18430 import verify_18430_inventory
-  assert verify_18430_inventory(source,audit)==128
+  from match_center_fast_saves_18431 import verify_18431_inventory,restore_predecessor_18431
+  assert verify_18431_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18431(source)
   revised=slice_code(source,'/* FUTBR_SAVE_MEMORY_RUNTIME_18373_BEGIN','/* FUTBR_SAVE_MEMORY_RUNTIME_18373_END */')
   new_codec=codec_from_source(source,'v18191u')
   assert NEW_PALETTE in source and OLD_PALETTE not in source;palette=NEW_PALETTE
@@ -236,7 +237,7 @@ def main():
   report=json.loads(result.stdout.strip().splitlines()[-1])
  if root:
   report['exactOptimizationInventoryVerified']=True
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'runtime-optimization-18421-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

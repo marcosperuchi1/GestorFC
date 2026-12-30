@@ -132,8 +132,8 @@ def main():
  if root:
   s=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  from fix_sale_inbox_infra_18430 import verify_18430_inventory
-  assert verify_18430_inventory(s,audit)==128
+  from match_center_fast_saves_18431 import verify_18431_inventory
+  assert verify_18431_inventory(s,audit)==128
   code=extract(s)
  else:
   code=json.loads(Path(__file__).with_name('ranking_fixture_18426.json').read_text(encoding='utf8'))['sections']
