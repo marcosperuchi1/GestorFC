@@ -55,7 +55,7 @@ def main():
         Path('/tmp/futbr-18434-validated.html').write_text(candidate,encoding='utf8')
         return
     from playwright.sync_api import sync_playwright
-    from test_premium_welcome_18434 import visual,codecs
+    from test_premium_welcome_18434 import test
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
         page=browser.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
