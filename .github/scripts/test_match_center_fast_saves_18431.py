@@ -176,13 +176,16 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from tactics_bounded_io_18432 import verify_18432_inventory,restore_predecessor_18432
+  assert verify_18432_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18432(source)
   assert verify_18431_inventory(source,audit)==128
   for _,new,_ in edits():assert new in source
  report={'ok':True,'version':VERSION,**run(PRELUDE+TITLE+SCORE_NEW+TITLE_TEST),**storage_test(source)}
  if sys.argv[1]=='--logic-only':print(json.dumps(report));return
  report.update(browser_test());assert all(report.get(k) is True for k in FIELDS)
  if root:
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'match-center-fast-saves-18431-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

@@ -17,9 +17,12 @@ def main():
   from equalize_league_ranking_18426 import verify_18426_inventory,restore_predecessor_18426
   from add_lower_division_trophies_18427 import verify_18427_inventory,restore_predecessor_18427
   from add_supercups_18428 import verify_18428_inventory,restore_predecessor_18428
+  from tactics_bounded_io_18432 import verify_18432_inventory,restore_predecessor_18432
+  assert verify_18432_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18432(source)
   from match_center_fast_saves_18431 import verify_18431_inventory,restore_predecessor_18431
   assert verify_18431_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18431(source)
+  source=restore_predecessor_18431(source)
   from fix_sale_inbox_infra_18430 import verify_18430_inventory,restore_predecessor_18430
   assert verify_18430_inventory(source,audit)==128
   source=restore_predecessor_18430(source)

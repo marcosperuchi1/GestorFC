@@ -148,9 +148,9 @@ def main():
   code=ui_source(result);engine=ENGINE
  else:
   root=Path(sys.argv[1]);src=(root/'src/index.html').read_text(encoding='utf8')
-  from match_center_fast_saves_18431 import verify_18431_inventory
+  from tactics_bounded_io_18432 import verify_18432_inventory
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18431_inventory(src,audit)==128 and CSS in src
+  assert verify_18432_inventory(src,audit)==128 and CSS in src
   a=src.index('  /* '+MARK+' */');b=src.index('return {v18395Record,',a)
   engine=src[a:b];assert ENGINE.strip()==engine.strip()
   code=ui_source(src)

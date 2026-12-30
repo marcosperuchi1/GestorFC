@@ -169,9 +169,9 @@ def main():
    if source.count(a)==1:source=source.replace(a,b,1)
  else:
   source=(root/'src/index.html').read_text(encoding='utf8')
-  from match_center_fast_saves_18431 import verify_18431_inventory
+  from tactics_bounded_io_18432 import verify_18432_inventory
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  assert verify_18431_inventory(source,audit)==128
+  assert verify_18432_inventory(source,audit)==128
   from playwright.sync_api import sync_playwright
   with sync_playwright() as p:
    browser=p.chromium.launch(headless=True,args=['--disable-dev-shm-usage'])
