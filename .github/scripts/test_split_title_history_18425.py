@@ -126,8 +126,8 @@ def main():
  if root:
   s=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
-  from tactics_bounded_io_18432 import verify_18432_inventory
-  assert verify_18432_inventory(s,audit)==128
+  from history_scroll_fast_codec_18433 import verify_18433_inventory
+  assert verify_18433_inventory(s,audit)==128
   code=extract(s)
  else:
   code=json.loads(Path(__file__).with_name('title_history_fixture_18425.json').read_text(encoding='utf8'))['sections']

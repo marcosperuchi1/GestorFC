@@ -10,8 +10,8 @@ def main():
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
   from fix_split_title_history_18425 import verify_18425_inventory
-  from tactics_bounded_io_18432 import verify_18432_inventory
-  assert verify_18432_inventory(source,audit)==128
+  from history_scroll_fast_codec_18433 import verify_18433_inventory
+  assert verify_18433_inventory(source,audit)==128
   assert source.count(gallery_helper())==1
  data=asset_map();old=old_assets()
  html='<style>.v510-trophy-real{position:relative;height:114px;background:#122622;overflow:hidden}.v510-trophy-real>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}.v510-trophy-source{position:absolute;bottom:4px;right:4px;z-index:3}</style><div id="gallery"></div>'

@@ -176,9 +176,12 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from history_scroll_fast_codec_18433 import verify_18433_inventory,restore_predecessor_18433
+  assert verify_18433_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18433(source)
   from tactics_bounded_io_18432 import verify_18432_inventory,restore_predecessor_18432
   assert verify_18432_inventory(source,audit)==128
-  final_source=source;source=restore_predecessor_18432(source)
+  source=restore_predecessor_18432(source)
   assert verify_18431_inventory(source,audit)==128
   for _,new,_ in edits():assert new in source
  report={'ok':True,'version':VERSION,**run(PRELUDE+TITLE+SCORE_NEW+TITLE_TEST),**storage_test(source)}

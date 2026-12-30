@@ -192,12 +192,15 @@ def main():
  if root:
   source=(root/'src/index.html').read_text(encoding='utf8')
   audit=json.loads((root/'career-start-preview-18394-install.json').read_text(encoding='utf8'))['scriptRetirementAudit']
+  from history_scroll_fast_codec_18433 import verify_18433_inventory,restore_predecessor_18433
+  assert verify_18433_inventory(source,audit)==128
+  final_source=source;source=restore_predecessor_18433(source)
   assert verify_18432_inventory(source,audit)==128
  report={'ok':True,'version':VERSION,**storage_test(source)}
  if sys.argv[1]=='--logic-only':print(json.dumps(report));return
  report.update(browser_test());assert all(report.get(k) is True for k in FIELDS),report
  if root:
-  report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
+  report['sourceSha256']=hashlib.sha256(final_source.encode()).hexdigest()
   (root/'tactics-bounded-io-18432-tests.json').write_text(json.dumps(report,indent=2),encoding='utf8')
  print(json.dumps(report),flush=True)
 if __name__=='__main__':main()
