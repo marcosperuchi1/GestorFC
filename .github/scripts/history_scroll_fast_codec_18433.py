@@ -30,7 +30,7 @@ CSS=r"""
   flex:1 1 0!important;display:flex!important;flex-direction:column!important;
   height:auto!important;max-height:none!important;min-height:0!important;overflow:hidden!important;
  }
- body #v555-page .v636-career-page>.v636-career-head{flex:0 0 auto!important;}
+ body #v555-page .v636-career-page>:is(.v636-career-head,.v18365-career-note){flex:0 0 auto!important;}
  body #v555-page .v636-career-page>.v636-career-table-panel{
   flex:1 1 0!important;display:flex!important;flex-direction:column!important;
   height:auto!important;max-height:none!important;min-height:0!important;overflow:hidden!important;
@@ -42,7 +42,10 @@ CSS=r"""
  }
 }
 @media (max-width:900px),(max-height:599px){
- /* Small windows can scroll to the controls; the actual history stays bounded. */
+ /* Small windows scroll the main shell even in the fixed desktop viewport. */
+ body .main-wrap:has(#v555-page .v636-career-page){
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+ }
  body #main-content:has(.v636-career-page){height:auto!important;max-height:none!important;overflow:visible!important;}
  body #main-content>#v555-page:has(>.v636-career-page),body #v555-page>.v636-career-page{height:auto!important;max-height:none!important;overflow:visible!important;}
  body #v555-page .v636-career-table-panel{height:auto!important;min-height:0!important;overflow:hidden!important;}
@@ -82,12 +85,12 @@ body #v555-page .v54-competition-shell>.panel>.table-scroll:has(>table>tbody>tr:
 STYLE='<style id="futbr-player-honors-grouped-18384">'
 # Preserve the actual scroll offset only when refreshing this same view.
 # Switching tabs or creating another shell starts at the top as before.
-RENDER_OLD='notices.innerHTML=v555NoticesHTML();page.innerHTML=renderPage();v555Perf.pageRenders++;'
+RENDER_OLD='page.innerHTML=v18220PageHTML;/* 18.320: previous rank warm-up disabled */v555Perf.pageRenders++;'
 RENDER_NEW='''const careerScroll18433=view==='career'&&v555LastView===view?page.querySelector('.v636-career-scroll'):null;
  const top18433=careerScroll18433?.scrollTop||0,left18433=careerScroll18433?.scrollLeft||0;
- notices.innerHTML=v555NoticesHTML();page.innerHTML=renderPage();
+ page.innerHTML=v18220PageHTML;
  if(top18433||left18433){const next18433=page.querySelector('.v636-career-scroll');if(next18433){next18433.scrollTop=top18433;next18433.scrollLeft=left18433;}}
- v555Perf.pageRenders++;'''
+ /* 18.320: previous rank warm-up disabled */v555Perf.pageRenders++;'''
 SCROLL_OLD='<div class="v636-career-scroll"><table class="v636-career-table">'
 SCROLL_NEW='<div class="v636-career-scroll" tabindex="0" role="region" aria-label="Histórico da carreira"><table class="v636-career-table">'
 def codec_edits(prefix):

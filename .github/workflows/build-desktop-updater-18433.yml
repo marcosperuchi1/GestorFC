@@ -104,6 +104,15 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+      - name: Obtain immutable verified 18.432 installer for exact source preflight
+        uses: actions/download-artifact@v4
+        with:
+          name: FutBR-18.432-Verified-Windows-52758267887
+          run-id: 52758267887
+          github-token: ${{ github.token }}
+          path: exact-18432
+      - name: Apply and test 18.433 against exact previously published source
+        run: python .github/scripts/preflight_exact_source_18433.py exact-18432/artifacts/FutBR-Manager-18.432-Windows.exe
       - name: Verify existing visual fixes, full packed-player return and injected 46 percent failure
         run: |
           python .github/scripts/test_badges_world_cup_18415.py --preflight

@@ -26,7 +26,7 @@ def js_render(source):
   a=source.index('function v555RenderPage(root){')
   b=source.index('let v555PaletteScheduled=',a)
   return source[a:b].strip()
- return 'function v555RenderPage(root){const page=root.querySelector("#v555-page"),notices=root.querySelector("#v555-notices");'+RENDER_NEW+'v555LastView=view;}'
+ return 'function v555RenderPage(root){const page=root.querySelector("#v555-page"),notices=root.querySelector("#v555-notices");notices.innerHTML=v555NoticesHTML();let v18220PageHTML=renderPage();'+RENDER_NEW+'v555LastView=view;}'
 def visual(page,source):
  h='<style>'+CSS+'</style><style>'+LEGACY+'</style><div class="main-wrap"><header class="topbar">FutBR Manager</header><main id="main-content" class="main"><div id="v555-notices"></div><div id="v555-page"></div></main></div>'
  render=js_render(source)
