@@ -32,14 +32,18 @@ def visual(page,source):
  render=js_render(source)
  for w,hgt in [(1920,1080),(1366,768),(1024,600),(800,600),(1200,550)]:
   for note in ('','Treinador livre. O histórico permanece disponível.'):
-   page.set_viewport_size({'width':w,'height':hgt});page.set_content(h);page.evaluate('document.body.className="v636-career-view"')
+   # set_content replaces the DOM, but can retain global lexical bindings.
+   # Isolate each fixture even when the same browser page is reused.
+   page.goto('about:blank');page.set_viewport_size({'width':w,'height':hgt});page.set_content(h);page.evaluate('document.body.className="v636-career-view"')
    page.evaluate("""({html,note,render})=>{
     const script=document.createElement('script');script.textContent=
-    'let view="career",v555LastView="career",v555Perf={pageRenders:0};'+
+    '(()=>{let view="career",v555LastView="career",v555Perf={pageRenders:0};'+
     'const renderPage=()=>'+JSON.stringify(html)+',v555NoticesHTML=()=>'+JSON.stringify(note)+';'+
     'const v551CleanScreen=()=>{},v554CleanLegacyCopy=()=>{},v548ApplyFeatureLocks=()=>{},v1882EnhanceCountrySelects=()=>{},v54ApplyPositionOrder=()=>{},v5MarkSelection=()=>{},v510ApplyTrophyPhotos=()=>{},v555ScheduleDecor=()=>{};'+render+
-    'window.repaintCareer=()=>v555RenderPage(document.body);window.repaintCareer();';document.body.appendChild(script);
+    'window.repaintCareer=()=>v555RenderPage(document.body);window.repaintCareer();})();';document.body.appendChild(script);
+    if(!document.querySelector('.v636-career-scroll'))throw Error('Career fixture failed to render');
    }""",{'html':markup(),'note':note,'render':render})
+   assert page.locator('.v636-career-scroll tbody tr').count()==80,(w,hgt,note,'fixture rows missing')
    report=page.evaluate("""()=>{const el=document.querySelector('.v636-career-scroll'),head=el.querySelector('thead'),last=el.querySelector('tbody tr:last-child'),content=document.querySelector('#main-content'),summary=document.querySelector('.v636-career-head');
    const before=summary.getBoundingClientRect().top,scroll=el.scrollHeight-el.clientHeight;el.scrollTop=scroll;
    const v=el.getBoundingClientRect(),t=last.getBoundingClientRect(),header=head.getBoundingClientRect(),outer=content.getBoundingClientRect();
@@ -97,8 +101,10 @@ def main():
   kwargs={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
   if os.getenv('FUTBR_PREFLIGHT_CHROMIUM'):kwargs['executable_path']=os.environ['FUTBR_PREFLIGHT_CHROMIUM']
   browser=pw.chromium.launch(**kwargs);page=browser.new_page()
+  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   report={'ok':True,'version':VERSION,**visual(page,source),**codecs(page,source)}
   browser.close()
+  assert not errors,errors
  assert all(report.get(x) is True for x in FIELDS),report
  if root:
   report['sourceSha256']=hashlib.sha256(source.encode()).hexdigest()
